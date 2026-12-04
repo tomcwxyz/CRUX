@@ -164,16 +164,16 @@ export function EvidenceEditor({
                 {evidenceKindOptions.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
               </select>
             </div>
+          </div>
+        </details>
             <div className="field">
-              <label htmlFor={"evidence-disclosure-" + claimId}>Who may see this evidence?</label>
+              <label htmlFor={"evidence-disclosure-" + claimId}>Who may see this evidence description and any source link?</label>
               <select id={"evidence-disclosure-" + claimId} className="select" value={selectedDisclosure}
                 onChange={(event) => setDisclosure(event.target.value as DisclosureLevel)}>
                 {allowed.map((audience) => <option key={audience} value={audience}>{disclosureLabels[audience]}</option>)}
               </select>
-              <small>Internal only by default. Only audiences already allowed to see this AI use and statement are offered.</small>
+              <small>Choose Public explanation to include this description in your downloaded public HTML. This does not upload underlying material. Review any source link and private details first.</small>
             </div>
-          </div>
-        </details>
         <p className="small muted">This is evidence supplied by your organisation, not independently verified by CRUX. Sharing it requires a separate disclosure decision.</p>
         {error ? <div className="error-box" role="alert" style={{ margin: "14px 0" }}>{error}</div> : null}
         <button className="btn primary" type="submit" disabled={!claim || !summary.trim() || !relationship}>Add evidence description</button>
