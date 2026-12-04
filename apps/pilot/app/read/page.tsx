@@ -18,27 +18,8 @@ export default function ReadPage() {
   async function open(file: File) {
     setRecord(null); setDigest(""); setExpected(""); setError(""); setBusy(true);
     try {
-      if (file.size > limit) throw new Error("Choose a record smaller than 5 MB.");
-      let payload = await file.text();
-      let declared = "";
-      // Extract only the exact escaped payload emitted by CRUX. Never parse or mount imported HTML.
-      if (payload.trimStart().startsWith("<")) {
-        const p = payload.match(/<pre id="crux-payload">([\s\S]*?)<\/pre>/);
-        const h = payload.match(/<code id="crux-digest">([a-f0-9]{64})<\/code>/);
-        if (!p || !h) throw new Error("This HTML does not contain a supported CRUX payload and fingerprint.");
-        const entities: Record<string,string> = {"&amp;":"&","&lt;":"<","&gt;":">","&quot;":'"',"&#39;":"'"};
-        payload = p[1]!.replace(/&(?:amp|lt|gt|quot|#39);/g, m => entities[m] ?? m);
-        declared = h[1]!;
-      }
-      const data: unknown = JSON.parse(payload);
-      if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Not a CRUX disclosure.");
-      const r = data as Row;
-      if (r.format !== "crux-disclosure/0.1" || r.source_format !== "crux-bundle/0.1") throw new Error("Open a CRUX disclosure, not a private working bundle.");
-      if (!["public","affected_party","trusted","internal"].includes(str(r.disclosure_level))) throw new Error("Unrecognised disclosure level.");
-      for (const key of ["organisations","ai_uses","systems","system_versions","claims","evidence","claim_evidence_links","trace_views","observations"]) {
-        if (!Array.isArray(r[key]) || rows(r[key]).length !== (r[key] as unknown[]).length) throw new Error("Invalid collection: "+key);
-      }
-      setDigest(await sha256(payload)); setExpected(declared); setRecord(r);
+      const result=await readDisclosure(file);
+      setRecord(result.record);setDigest(result.digest);setExpected(result.expected);
     } catch (e) { setError(e instanceof Error ? e.message : "Could not read this file."); }
     finally { setBusy(false); }
   }
