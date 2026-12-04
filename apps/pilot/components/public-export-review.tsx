@@ -1,0 +1,37 @@
+"use client";
+import {useState} from "react";
+import {redactBundle,portableBundleSchema,validateBundleReferences,type CruxPortableBundle} from "@crux/formats";
+import {availableEvidenceDisclosures} from "../lib/evidence-disclosure";
+export function PublicExportReview({bundle,onChange,onExport,busy}:{bundle:CruxPortableBundle;onChange:(b:CruxPortableBundle)=>void;onExport:()=>void;busy:boolean}){
+ const [error,setError]=useState("");
+ const publicRecord=redactBundle(bundle,"public");
+ const visibleEvidence=new Set(publicRecord.evidence.map(e=>e.id));
+ const visibleComponents=new Set(publicRecord.system_versions.flatMap(v=>v.components.map(c=>c.id)));
+ const components=bundle.system_versions.flatMap(v=>v.components.filter(c=>c.kind==="model"||c.kind==="application").map(c=>({version:v.id,component:c})));
+ function update(edit:(b:CruxPortableBundle)=>void){
+  try{const next=structuredClone(bundle);edit(next);const parsed=portableBundleSchema.parse(next);if(!validateBundleReferences(parsed).valid)throw new Error("Invalid record references");onChange(parsed);setError("");}catch(e){setError(e instanceof Error?e.message:"Could not update disclosure.");}
+ }
+ return <section style={{display:"grid",gap:12,border:"1px solid var(--line)",borderRadius:16,padding:20}}>
+ <h3>Review what will be included in your public HTML</h3>
+ <p>Nothing is uploaded. Choose which existing descriptions to include. An evidence description can be public even when the original material is private.</p>
+ <h4>AI tools and models</h4>
+ {components.map(({version,component:c})=><div key={version+c.id}>
+ <label><input type="checkbox" checked={c.disclosure==="public"} onChange={e=>{const checked=e.target.checked;update(b=>{const item=b.system_versions.find(v=>v.id===version)?.components.find(x=>x.id===c.id);if(item)item.disclosure=checked?"public":"internal";});}}/> {c.name}{c.model_identifier?.status==="known"?" · "+c.model_identifier.value:""}</label>
+ <p className="small muted">{visibleComponents.has(c.id)?"Included in export":"Not included in export"}</p>
+ </div>)}
+ <h4>Evidence descriptions</h4>
+ {!bundle.evidence.length&&<p>No evidence recorded yet.</p>}
+ {bundle.evidence.map(e=>{
+ const links=bundle.evidence_links.filter(l=>l.evidence_ref===e.id);
+ const canShare=links.length>0&&links.every(l=>availableEvidenceDisclosures(bundle,l.claim_ref).includes("public"));
+ return <div key={e.id} style={{borderTop:"1px solid var(--line)",paddingTop:12}}>
+ <label><input type="checkbox" checked={e.disclosure==="public"} disabled={!canShare} onChange={event=>{const checked=event.target.checked;update(b=>{const item=b.evidence.find(x=>x.id===e.id);if(item)item.disclosure=checked?"public":"internal";});}}/> {e.summary}</label>
+ {e.external_refs.length>0&&<p className="small muted">Includes source references: {e.external_refs.join(", ")}. Check these before sharing.</p>}
+ <p className="small muted">{visibleEvidence.has(e.id)?"Included in export":canShare?"Not included in export":"Not eligible for public disclosure under the linked claims."}</p>
+ </div>;
+ })}
+ {error&&<p role="alert">{error}</p>}
+ <p>{publicRecord.claims.length} declarations · {publicRecord.evidence.length} evidence descriptions · {visibleComponents.size} disclosed components</p>
+ <button className="btn primary" disabled={busy} onClick={onExport}>{busy?"Preparing…":"Download reviewed public HTML"}</button>
+ </section>;
+}
