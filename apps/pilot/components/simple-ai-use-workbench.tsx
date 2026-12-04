@@ -24,6 +24,7 @@ import {
 } from "../lib/simple-ai-use";
 import { SimpleUseCard } from "./simple-use-card";
 import { EvidenceEditor } from "./evidence-editor";
+import { DeclaredPracticeEditor } from "./declared-practice-editor";
 import { DisclosurePreview } from "./disclosure-preview";
 import { GithubDiscoveryExperience } from "./github-discovery-experience";
 import { MentalModelWorkbench } from "./mental-model-workbench";
@@ -182,7 +183,7 @@ export function SimpleAIUseWorkbench() {
   const reviseDraft = () => {
     // Recreating an authored record would discard evidence and observations.
     // Once either exists, preserve the record and edit it with the full editor.
-    if (bundle && (bundle.evidence.length || bundle.events.length || bundle.observations.length || bundle.runs.length)) {
+    if (bundle && (bundle.claims.some(c=>c.id.startsWith("claim:practice-")) || bundle.system_versions.some(v=>v.components.some(c=>c.kind==="application" || c.model_identifier?.status==="known")) || bundle.evidence.length || bundle.events.length || bundle.observations.length || bundle.runs.length)) {
       setError("This record has linked information. Download it and use the detailed editor rather than starting again.");
       return;
     }
@@ -497,6 +498,7 @@ export function SimpleAIUseWorkbench() {
             <input id="known-model" className="input" maxLength={500} value={modelName} onChange={e=>setModelName(e.target.value)} placeholder="For example: GPT-5.6" />
             <button className="btn" disabled={!modelName.trim()} onClick={recordModel}>Record model</button>
           </section>}
+          {canonical && <DeclaredPracticeEditor bundle={canonical} onChange={setBundle} />}
           <section className={styles.next}>
             <h3>Keep or share your explanation</h3>
             <p>Your draft is retained in this tab. Save it in this browser for later, or download a standalone public record to review and share. Print that file to PDF if needed. No automatic publication.</p>
@@ -531,10 +533,9 @@ export function SimpleAIUseWorkbench() {
             </div>
           </div>
 
-          {canonical ? <details className={styles.preview}>
-            <summary>Preview public and affected-person explanations</summary>
+          {canonical ? <div className={styles.preview}>
             <DisclosurePreview bundle={canonical} />
-          </details> : <p className={styles.small}>This draft is not ready for an external explanation.</p>}
+          </div> : <p className={styles.small}>This draft is not ready for an external explanation.</p>}
           <p className={styles.small}>Browser saves are optional and stay on this device. CRUX does not automatically refresh observations. <Link href="/records">See your saved records →</Link></p>
           <button className="btn ghost" type="button" onClick={() => { if (!window.confirm("Start another use? Save or download this draft first if you want to keep it.")) return; setStage("describe"); setBundle(null); setImported(false); setAnswers(defaultAnswers); setImpactAnswered(false); setShowEvidence(false); setPreviousDraft(null); setPreviousImported(false); setSavedRecordId(null); setSavedFingerprint(null); setPreviousSavedRecordId(null); setPreviousSavedFingerprint(null); setSavedMessage(""); setError(""); }}>Start another use</button>
         </section>
