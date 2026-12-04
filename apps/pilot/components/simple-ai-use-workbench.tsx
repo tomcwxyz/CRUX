@@ -3,11 +3,13 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  redactBundle,
   parsePortableBundle,
   portableBundleSchema,
   validateBundleReferences,
   type CruxPortableBundle,
 } from "@crux/formats";
+import { portableRecord } from "../lib/portable-record";
 import { buildReaderModel } from "../lib/reader-model";
 import { putBrowserRecord } from "../lib/browser-records";
 import { observedBehaviourForVersion } from "../lib/observed";
@@ -75,7 +77,29 @@ export function SimpleAIUseWorkbench() {
   const [showEvidence, setShowEvidence] = useState(false);
   const [targetClaim, setTargetClaim] = useState("");
 
+  const [restored, setRestored] = useState(false);
+  const [modelName, setModelName] = useState("");
+  const [exporting, setExporting] = useState(false);
   useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem("crux:active-author-draft");
+      if (raw) {
+        const draft = JSON.parse(raw);
+        setAnswers(draft.answers ?? defaultAnswers);
+        setImpactAnswered(Boolean(draft.impactAnswered));
+        if (draft.bundle) {
+          const value = parsePortableBundle(draft.bundle);
+          if (validateBundleReferences(value).valid) {
+            setBundle(value); setImported(Boolean(draft.imported));
+            setTargetClaim(evidenceTarget(value) ?? "");
+            setSavedRecordId(draft.savedRecordId ?? null);
+            setSavedFingerprint(draft.savedFingerprint ?? null);
+            setStage("review");
+          }
+        } else if (draft.stage === "clarify") setStage("clarify");
+      }
+    } catch { setError("Could not restore this tab's draft."); }
+    setRestored(true);
     const saved = takePendingBrowserRecord();
     if (saved) {
       setBundle(saved.bundle);
@@ -107,6 +131,13 @@ export function SimpleAIUseWorkbench() {
     setImported(true);
     setError("");
   }, []);
+
+  useEffect(() => {
+    if (!restored) return;
+    try {
+      sessionStorage.setItem("crux:active-author-draft", JSON.stringify({stage,answers,impactAnswered,bundle,imported,savedRecordId,savedFingerprint}));
+    } catch { setError("This tab could not preserve your draft. Save or download a copy before leaving."); }
+  }, [restored,stage,answers,impactAnswered,bundle,imported,savedRecordId,savedFingerprint]);
 
   const canonical = useMemo(() => {
     if (!bundle) return null;
@@ -203,6 +234,32 @@ export function SimpleAIUseWorkbench() {
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not save in this browser. Download a JSON backup instead.");
     }
+  };
+
+  const exportExplanation = async () => {
+    if (!canonical) return;
+    setExporting(true);
+    try {
+      const {html} = await portableRecord(redactBundle(canonical,"public"));
+      const url = URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));
+      const a = document.createElement("a"); a.href=url; a.download="crux-public-record.html"; a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+      setSavedMessage("Public record downloaded. Open it to review before sharing.");
+      setError("");
+    } catch(e) {setError(e instanceof Error?e.message:"Could not download explanation.");}
+    finally {setExporting(false);}
+  };
+
+  const recordModel = () => {
+    if (!canonical || !modelName.trim()) return;
+    const next = structuredClone(canonical);
+    const system=next.systems.find(s=>next.ai_uses[0]?.system_refs.includes(s.id));
+    const version=next.system_versions.find(v=>v.id===system?.current_version_ref);
+    const component=version?.components.find(c=>c.kind==="model" && c.model_identifier?.status==="unknown");
+    if(!component)return;
+    component.model_identifier={status:"known",value:modelName.trim()};
+    if (!portableBundleSchema.safeParse(next).success) {setError("Check the model name.");return;}
+    setBundle(next);setModelName("");setError("");
   };
 
   const continueDetailed = () => {
@@ -425,13 +482,28 @@ export function SimpleAIUseWorkbench() {
           }
             actions={
               <>
-                <button className="btn primary" type="button" onClick={connectProject}>Check a project →</button>
+                <button className="btn primary" type="button" disabled={!canonical || exporting} onClick={()=>void exportExplanation()}>{exporting?"Preparing…":"Download public record (HTML)"}</button>
+                <button className="btn" type="button" onClick={connectProject}>Check a project (optional)</button>
                 <button className="btn" type="button" onClick={() => setShowEvidence((old) => !old)}>+ Add evidence</button>
                 <button className="btn" type="button" onClick={saveInBrowser} disabled={!canonical}>Save in this browser</button>
                 {canonical ? <button className="btn ghost" type="button" onClick={() => download(canonical, "crux-ai-use.json")}>Download JSON backup</button> : null}
               </>
             } />
 
+          {model.unknowns.some(u=>u.includes("which AI model")) && <section className={styles.evidence}>
+            <h3>Know which AI model you use?</h3>
+            <p>Add the exact model if you know it. This is self-reported and stays internal unless explicitly disclosed. Leave it unknown if you only know the application.</p>
+            <label className={styles.label} htmlFor="known-model">Model identifier</label>
+            <input id="known-model" className="input" maxLength={500} value={modelName} onChange={e=>setModelName(e.target.value)} placeholder="For example: GPT-5.6" />
+            <button className="btn" disabled={!modelName.trim()} onClick={recordModel}>Record model</button>
+          </section>}
+          <section className={styles.next}>
+            <h3>Keep or share your explanation</h3>
+            <p>Your draft is retained in this tab. Save it in this browser for later, or download a standalone public record to review and share. Print that file to PDF if needed. No automatic publication.</p>
+            <button className="btn primary" disabled={!canonical||exporting} onClick={()=>void exportExplanation()}>Download public HTML</button>
+            <Link className="btn ghost" href="/records">Your saved records</Link>
+            {savedMessage && <p role="status">{savedMessage}</p>}
+          </section>
           {showEvidence ? (
             <section className={styles.evidence} aria-label="Add evidence">
               <h3>What backs up your explanation?</h3>
@@ -464,7 +536,7 @@ export function SimpleAIUseWorkbench() {
             <DisclosurePreview bundle={canonical} />
           </details> : <p className={styles.small}>This draft is not ready for an external explanation.</p>}
           <p className={styles.small}>Browser saves are optional and stay on this device. CRUX does not automatically refresh observations. <Link href="/records">See your saved records →</Link></p>
-          <button className="btn ghost" type="button" onClick={() => { setStage("describe"); setBundle(null); setImported(false); setAnswers(defaultAnswers); setImpactAnswered(false); setShowEvidence(false); setPreviousDraft(null); setPreviousImported(false); setSavedRecordId(null); setSavedFingerprint(null); setPreviousSavedRecordId(null); setPreviousSavedFingerprint(null); setSavedMessage(""); setError(""); }}>Start another use</button>
+          <button className="btn ghost" type="button" onClick={() => { if (!window.confirm("Start another use? Save or download this draft first if you want to keep it.")) return; setStage("describe"); setBundle(null); setImported(false); setAnswers(defaultAnswers); setImpactAnswered(false); setShowEvidence(false); setPreviousDraft(null); setPreviousImported(false); setSavedRecordId(null); setSavedFingerprint(null); setPreviousSavedRecordId(null); setPreviousSavedFingerprint(null); setSavedMessage(""); setError(""); }}>Start another use</button>
         </section>
       ) : null}
     </div>
