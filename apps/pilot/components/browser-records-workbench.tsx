@@ -7,6 +7,8 @@ import {
   browserRecordLabel, deleteBrowserRecord, readBrowserRecords, reviewSignals, type BrowserRecord,
 } from "../lib/browser-records";
 import { savePendingBrowserRecord } from "../lib/connection-handoff";
+import { redactBundle } from "@crux/formats";
+import { portableRecord } from "../lib/portable-record";
 import styles from "./browser-records-workbench.module.css";
 
 const dateLabel = (value: string) =>
@@ -52,6 +54,22 @@ export function BrowserRecordsWorkbench() {
       router.push("/author");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not open this record.");
+    }
+  };
+
+  const exportPublic = async (record: BrowserRecord) => {
+    try {
+      const projection = redactBundle(record.bundle, "public");
+      const { html } = await portableRecord(projection);
+      const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = "crux-public-" + record.id.replace(/[^a-z0-9-]/gi, "-") + ".html";
+      anchor.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setError("");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not export the record.");
     }
   };
 
@@ -132,7 +150,8 @@ export function BrowserRecordsWorkbench() {
                   ) : null}
                   <div className={styles.actions}>
                     <button className="btn primary" type="button" onClick={() => open(record)}>Open and review →</button>
-                    <button className="btn ghost" type="button" onClick={() => downloadRecord(record)}>Download JSON</button>
+                    <button className="btn ghost" type="button" onClick={() => downloadRecord(record)}>Download private JSON backup</button>
+                    <button className="btn ghost" type="button" onClick={() => void exportPublic(record)}>Download public HTML for review</button>
                     <button className="btn ghost" type="button" onClick={() => setRemoving(record.id)}>Remove from browser</button>
                   </div>
                   {removing === record.id ? <div className={styles.removeConfirm}>
