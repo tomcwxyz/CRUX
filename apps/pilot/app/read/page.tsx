@@ -3,12 +3,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { ResponseReplyEditor } from "../../components/response-reply";
 import { RecordResponseEditor } from "../../components/record-response";
-import { sha256 } from "../../lib/portable-record";
+import { readDisclosure, rows, str, type Row } from "../../lib/read-disclosure";
+import { DisclosureComparison } from "../../components/disclosure-comparison";
 
-type Row = Record<string, unknown>;
-const rows = (v: unknown): Row[] => Array.isArray(v) ? v.filter((x): x is Row => !!x && typeof x === "object" && !Array.isArray(x)) : [];
-const str = (v: unknown) => typeof v === "string" ? v : "";
-const limit = 5 * 1024 * 1024;
 export default function ReadPage() {
   const [record, setRecord] = useState<Row | null>(null);
   const [digest, setDigest] = useState("");
@@ -47,6 +44,7 @@ export default function ReadPage() {
         <section><h3>UNKNOWN · Questions worth asking</h3>{questions.map((q,i)=><p key={i}>{q}</p>)}{evidence.flatMap(e=>Array.isArray(e.limitations)?e.limitations.filter(x=>typeof x==="string"):[]).map((l,i)=><p key={i}>{l}</p>)}<p>What is missing, withheld or out of date? Who can answer further questions?</p></section>
         <RecordResponseEditor key={digest} digest={digest} targets={[...claims.map(c=>({id:str(c.id),label:"Declaration: "+str(c.statement)})),...evidence.map(e=>({id:str(e.id),label:"Evidence: "+str(e.summary)})),...rows(record.system_versions).map(v=>({id:str(v.id),label:"System version: "+str(v.version)}))].filter(t=>t.id)} />
         <ResponseReplyEditor key={"reply-"+digest} digest={digest} targetRefs={[...claims,...evidence,...rows(record.system_versions)].map(t=>str(t.id)).filter(Boolean)} />
+        <DisclosureComparison key={"compare-"+digest} original={record} digest={digest} />
         <details><summary>Inspect original disclosure data</summary><pre style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{JSON.stringify(record,null,2)}</pre></details>
       </article>}
     </section>
