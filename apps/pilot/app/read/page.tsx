@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { ResponseReplyEditor } from "../../components/response-reply";
 import { RecordResponseEditor } from "../../components/record-response";
 import { sha256 } from "../../lib/portable-record";
 
@@ -64,6 +65,7 @@ export default function ReadPage() {
         <section><h3>HAPPENED</h3><p>{rows(record.trace_views).length} disclosed case views; {rows(record.observations).length} observation records. These are not proof of all behaviour.</p></section>
         <section><h3>UNKNOWN · Questions worth asking</h3>{questions.map((q,i)=><p key={i}>{q}</p>)}{evidence.flatMap(e=>Array.isArray(e.limitations)?e.limitations.filter(x=>typeof x==="string"):[]).map((l,i)=><p key={i}>{l}</p>)}<p>What is missing, withheld or out of date? Who can answer further questions?</p></section>
         <RecordResponseEditor key={digest} digest={digest} targets={[...claims.map(c=>({id:str(c.id),label:"Declaration: "+str(c.statement)})),...evidence.map(e=>({id:str(e.id),label:"Evidence: "+str(e.summary)})),...rows(record.system_versions).map(v=>({id:str(v.id),label:"System version: "+str(v.version)}))].filter(t=>t.id)} />
+        <ResponseReplyEditor key={"reply-"+digest} digest={digest} targetRefs={[...claims,...evidence,...rows(record.system_versions)].map(t=>str(t.id)).filter(Boolean)} />
         <details><summary>Inspect original disclosure data</summary><pre style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{JSON.stringify(record,null,2)}</pre></details>
       </article>}
     </section>
