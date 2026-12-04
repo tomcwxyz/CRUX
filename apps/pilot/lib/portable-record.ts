@@ -10,6 +10,7 @@ export async function portableRecord(record: CruxDisclosureBundle) {
   const title = record.ai_uses.map(u=>u.name).join(" / ") || "AI use record";
   const sections = [
     ["Where AI is involved", list(record.ai_uses.map(u=>"<strong>"+escape(u.name)+"</strong> — "+escape(u.public_summary ?? "No public summary supplied")), "No AI use disclosed.")],
+    ["AI tools and models (declared)", list(record.system_versions.flatMap(v=>v.components.filter(c=>c.kind==="application"||c.kind==="model").map(c=>escape(c.name)+(c.kind==="model"?" — "+escape(c.model_identifier?.status==="known"?c.model_identifier.value:"Exact model not disclosed"):" — application")+" (version "+escape(v.version)+")")), "No tool or model details disclosed.")],
     ["Who has authority", list(record.system_versions.flatMap(v=>v.decisions.map(d=>escape(d.name)+" — authority: "+escape(d.authority)+" (system version "+escape(v.version)+")")), "No decision authority disclosed.")],
     ["SAYS · Declarations", list(record.claims.map(c=>escape(c.statement)+" <small>"+escape(c.id)+" · "+escape(c.status)+"</small>"), "No declarations disclosed.")],
     ["SHOWS · Evidence", list(record.evidence.map(e=>escape(e.summary)+" <small>"+escape(e.id)+" · "+escape(e.kind)+"</small>"), "No evidence disclosed.") + list(record.claim_evidence_links.map(l=>escape(l.claim_ref)+" — "+escape(l.relationship)+" — "+escape(l.evidence_ref)), "No claim-to-evidence links disclosed.")],
