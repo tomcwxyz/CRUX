@@ -25,6 +25,7 @@ import {
 import { SimpleUseCard } from "./simple-use-card";
 import { EvidenceEditor } from "./evidence-editor";
 import { DeclaredPracticeEditor } from "./declared-practice-editor";
+import { PublicExportReview } from "./public-export-review";
 import { DisclosurePreview } from "./disclosure-preview";
 import { GithubDiscoveryExperience } from "./github-discovery-experience";
 import { MentalModelWorkbench } from "./mental-model-workbench";
@@ -79,6 +80,7 @@ export function SimpleAIUseWorkbench() {
   const [targetClaim, setTargetClaim] = useState("");
 
   const [restored, setRestored] = useState(false);
+  const [modelPublic,setModelPublic] = useState(false);
   const [modelName, setModelName] = useState("");
   const [exporting, setExporting] = useState(false);
   useEffect(() => {
@@ -259,8 +261,9 @@ export function SimpleAIUseWorkbench() {
     const component=version?.components.find(c=>c.kind==="model" && c.model_identifier?.status==="unknown");
     if(!component)return;
     component.model_identifier={status:"known",value:modelName.trim()};
+    if(modelPublic)component.disclosure="public";
     if (!portableBundleSchema.safeParse(next).success) {setError("Check the model name.");return;}
-    setBundle(next);setModelName("");setError("");
+    setBundle(next);setModelName("");setModelPublic(false);setError("");
   };
 
   const continueDetailed = () => {
@@ -483,7 +486,7 @@ export function SimpleAIUseWorkbench() {
           }
             actions={
               <>
-                <button className="btn primary" type="button" disabled={!canonical || exporting} onClick={()=>void exportExplanation()}>{exporting?"Preparing…":"Download public record (HTML)"}</button>
+                <a className="btn primary" href="#public-export-review">Review and download public record</a>
                 <button className="btn" type="button" onClick={connectProject}>Check a project (optional)</button>
                 <button className="btn" type="button" onClick={() => setShowEvidence((old) => !old)}>+ Add evidence</button>
                 <button className="btn" type="button" onClick={saveInBrowser} disabled={!canonical}>Save in this browser</button>
@@ -496,13 +499,14 @@ export function SimpleAIUseWorkbench() {
             <p>Add the exact model if you know it. This is self-reported and stays internal unless explicitly disclosed. Leave it unknown if you only know the application.</p>
             <label className={styles.label} htmlFor="known-model">Model identifier</label>
             <input id="known-model" className="input" maxLength={500} value={modelName} onChange={e=>setModelName(e.target.value)} placeholder="For example: GPT-5.6" />
+            <label><input type="checkbox" checked={modelPublic} onChange={e=>setModelPublic(e.target.checked)}/> Include model in public record</label>
             <button className="btn" disabled={!modelName.trim()} onClick={recordModel}>Record model</button>
           </section>}
           {canonical && <DeclaredPracticeEditor bundle={canonical} onChange={setBundle} />}
           <section className={styles.next}>
             <h3>Keep or share your explanation</h3>
             <p>Your draft is retained in this tab. Save it in this browser for later, or download a standalone public record to review and share. Print that file to PDF if needed. No automatic publication.</p>
-            <button className="btn primary" disabled={!canonical||exporting} onClick={()=>void exportExplanation()}>Download public HTML</button>
+            <div id="public-export-review">{canonical && <PublicExportReview bundle={canonical} onChange={setBundle} onExport={()=>void exportExplanation()} busy={exporting}/>}</div>
             <Link className="btn ghost" href="/records">Your saved records</Link>
             {savedMessage && <p role="status">{savedMessage}</p>}
           </section>
