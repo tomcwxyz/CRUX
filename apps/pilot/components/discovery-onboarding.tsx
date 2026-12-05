@@ -148,10 +148,14 @@ export function DiscoveryOnboarding({
     });
   }, [report, candidate, canConfirm, organisationName, purpose, affected, consequential, power, actionControl, decisionAuthority]);
 
-  const confirmedBundle = useMemo(
-    () => declaration ? portableBundleFromDiscoveryDeclaration(declaration) : null,
-    [declaration],
-  );
+  const confirmedBundle = useMemo(() => {
+    if (!declaration || !candidate) return null;
+    const bundle=portableBundleFromDiscoveryDeclaration(declaration);
+    const models=discoveryPrefill(report,candidate).models;
+    const version=bundle.system_versions[0];
+    if(version) models.forEach((model,index)=>version.components.push({id:"component:configured-model-"+(index+1),kind:"model",name:"Configured model (source scan)",model_identifier:{status:"known",value:model.name},externally_provided:true,disclosure:"internal",external_refs:[]}));
+    return bundle;
+  }, [declaration,report,candidate]);
   const confirmedModel = useMemo(
     () => confirmedBundle ? buildReaderModel({ kind: "working", bundle: confirmedBundle }) : null,
     [confirmedBundle],
@@ -393,7 +397,7 @@ export function DiscoveryOnboarding({
                   })}
                 </div>
                 <div>
-                  <h4>CRUX still needs you</h4>
+                  <h4>CRUX still needs you</h4>{suggestion.models.length>0 && <p className="detail">Configured model candidates: {suggestion.models.map(m=>m.name).join(", ")}. Runtime selection may differ. These remain private in the draft.</p>}
                   {candidate.unanswered.map((question) => <div className="unknown" key={question}><b>○</b><span>{questionCopy[question]}</span></div>)}
                   <div className="detail">These are not scanner failures. They are questions whose answers belong to people, not source code.</div>
                 </div>
