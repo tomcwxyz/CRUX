@@ -15,6 +15,7 @@ export type SimpleUseAnswers = {
   consequential: boolean;
   peopleAffected: string;
   tools?: string;
+  models?: string;
   practice?: string;
   evidence?: string;
 };
@@ -141,6 +142,11 @@ export function makeSimpleAIUseRecord(
   if (tools.length) {
     // Keep the process-linked model placeholder: an application name is not an exact model identifier.
     tools.forEach((name,index)=>version.components.push({id:"component:declared-tool-"+(index+1),kind:"application",name:name.slice(0,240),externally_provided:true,disclosure:"internal",external_refs:[]}));
+  }
+  const models=(answers.models??"").split(/\n/).map(s=>s.trim()).filter(Boolean);
+  if(models.length){
+    version.components[0]!.model_identifier={status:"known",value:models[0]!.slice(0,500)};
+    models.slice(1).forEach((value,index)=>version.components.push({id:"component:declared-model-"+(index+2),kind:"model",name:"AI model",model_identifier:{status:"known",value:value.slice(0,500)},externally_provided:true,disclosure:"internal",external_refs:[]}));
   }
   if (answers.practice?.trim()) bundle.claims.push({...primaryClaim,id:"claim:practice-initial",statement:answers.practice.trim(),disclosure:"internal"});
   if (answers.evidence?.trim()) bundle=appendManualEvidence(bundle,primaryClaim.id,{summary:answers.evidence.trim(),kind:"other",relationship:"inconclusive",disclosure:"internal",limitations:["Material described by the author; availability and independent examination have not been established."]},now).bundle;
