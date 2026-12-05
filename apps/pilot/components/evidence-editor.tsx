@@ -23,17 +23,18 @@ const relationshipHelp: Record<EvidenceRelationship, string> = {
 };
 
 export function EvidenceEditor({
-  bundle, claimId, onBundleChange,
+  bundle, claimId, onBundleChange, compact = false,
 }: {
   bundle: CruxPortableBundle;
   claimId: string;
+  compact?: boolean;
   onBundleChange: (bundle: CruxPortableBundle) => void;
 }) {
   const [summary, setSummary] = useState("");
-  const [relationship, setRelationship] = useState<EvidenceRelationship | "">("");
+  const [relationship, setRelationship] = useState<EvidenceRelationship | "">(compact ? "inconclusive" : "");
   const [sourceMode, setSourceMode] = useState<"review" | "record">("review");
   const [sourceUri, setSourceUri] = useState("");
-  const [kind, setKind] = useState<EvidenceKind>("human_review");
+  const [kind, setKind] = useState<EvidenceKind>(compact ? "other" : "human_review");
   const [disclosure, setDisclosure] = useState<DisclosureLevel>("internal");
   const [availability, setAvailability] = useState<"described" | "private" | "shared">("described");
   const [reviewed, setReviewed] = useState(false);
@@ -43,7 +44,7 @@ export function EvidenceEditor({
   const claim = bundle.claims.find((item) => item.id === claimId);
   const suggestions = evidenceSuggestions(bundle.ai_uses.map(u=>u.name+" "+u.purpose).join(" ")+" "+(claim?.statement??""), bundle.ai_uses.some(u=>u.consequential));
   const allowed = useMemo(() => availableEvidenceDisclosures(bundle, claimId), [bundle, claimId]);
-  const selectedDisclosure = allowed.includes(disclosure) ? disclosure : "internal";
+  const selectedDisclosure = !compact && allowed.includes(disclosure) ? disclosure : "internal";
   const linked = useMemo(() => {
     const byId = new Map(bundle.evidence.map((item) => [item.id, item]));
     return bundle.evidence_links
@@ -78,7 +79,7 @@ export function EvidenceEditor({
       });
       onBundleChange(result.bundle);
       setSummary("");
-      setRelationship("");
+      setRelationship(compact ? "inconclusive" : "");
       setSourceUri("");
       setLimitations("");
       setDisclosure("internal");
@@ -88,6 +89,21 @@ export function EvidenceEditor({
       setError(caught instanceof Error ? caught.message : "Could not record the evidence.");
     }
   };
+
+  if (compact) return <form onSubmit={submit} style={{display:"grid",gap:12}}>
+    <label htmlFor={"compact-evidence-"+claimId}>What could someone examine, and what does it show?</label>
+    <textarea id={"compact-evidence-"+claimId} className="textarea" rows={3} maxLength={4000} value={summary} onChange={e=>setSummary(e.target.value)} placeholder="Describe existing notes, drafts, records or examples."/>
+    <details><summary>What counts as evidence?</summary><ul>{suggestions.map(s=><li key={s}>{s}</li>)}</ul></details>
+    <details><summary>Optional evidence details</summary>
+      <label>Does it support the statement?<select className="select" value={relationship} onChange={e=>setRelationship(e.target.value as EvidenceRelationship)}>{relationshipOptions.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
+      <label>Availability<select className="select" value={availability} onChange={e=>{setAvailability(e.target.value as typeof availability);setSourceUri("");}}><option value="described">Description only</option><option value="private">Exists, not shared</option><option value="shared">Available to intended readers</option></select></label>
+      {availability==="shared" && <label>Source link (optional)<input className="input" type="url" value={sourceUri} onChange={e=>{setSourceMode("record");setSourceUri(e.target.value);}}/></label>}
+      <label><input type="checkbox" checked={reviewed} onChange={e=>setReviewed(e.target.checked)}/> Independently examined (self-reported)</label>
+      <label>Limitations<textarea className="textarea" rows={2} value={limitations} onChange={e=>setLimitations(e.target.value)}/></label>
+    </details>
+    {error && <p role="alert">{error}</p>}
+    <button className="btn" disabled={!claim||!summary.trim()} type="submit">Add evidence</button>
+  </form>;
 
   return (
     <div>
