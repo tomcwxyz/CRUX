@@ -2,7 +2,7 @@
 import {useState} from "react";
 import {portableBundleSchema,validateBundleReferences,type CruxPortableBundle} from "@crux/formats";
 
-export function DeclaredPracticeEditor({bundle,onChange}:{bundle:CruxPortableBundle;onChange:(b:CruxPortableBundle)=>void}){
+export function DeclaredPracticeEditor({bundle,onChange,mode="both"}:{bundle:CruxPortableBundle;onChange:(b:CruxPortableBundle)=>void;mode?:"both"|"practice"|"tools"}){
  const [practice,setPractice]=useState("");
  const [tool,setTool]=useState("");
  const [model,setModel]=useState("");
@@ -21,13 +21,14 @@ export function DeclaredPracticeEditor({bundle,onChange}:{bundle:CruxPortableBun
    return true;
   }catch(e){setError(e instanceof Error?e.message:"Could not update record.");return false;}
  };
- return <section style={{display:"grid",gap:12,borderTop:"1px solid var(--line)",paddingTop:20}}>
-  <h3>How do you work with AI?</h3>
+ return <section style={{display:"grid",gap:12,paddingTop:12}}>
+  {mode!=="tools" && <>
   <p>Record your own working practices under SAYS. These are declarations, not evidence that the practices always happen.</p>
   <label htmlFor="practice">Working practice</label>
   <textarea id="practice" className="textarea" rows={3} maxLength={2000} value={practice} onChange={e=>setPractice(e.target.value)} placeholder="For example: Every blog is written and checked by a person."/>
   <button className="btn" disabled={!practice.trim()} onClick={()=>{if(commit((n,v)=>{n.claims.push({schema_version:"0.1",id:"claim:practice-"+crypto.randomUUID(),type:"descriptive",statement:practice.trim(),applies_to:[{kind:"system_version",ref:v.id}],status:"active",disclosure:"public",created_at:new Date().toISOString()});}))setPractice("");}}>Add public declaration</button>
-  <h3>Which AI tools do you use?</h3>
+  </>}
+  {mode!=="practice" && <>
   <p>You can name an application without knowing its underlying model. Add each tool separately. Tool information is self-reported.</p>
   {version.components.filter(c=>c.kind==="application"||c.kind==="model").map(c=><p key={c.id}>{c.name}{c.model_identifier?.status==="known"?" · "+c.model_identifier.value:c.kind==="model"?" · Model unknown":""} · {c.disclosure==="public"?"Public":"Not public"} <label><input type="checkbox" checked={c.disclosure==="public"} onChange={e=>{const checked=e.target.checked;commit((_n,v)=>{const item=v.components.find(x=>x.id===c.id);if(item)item.disclosure=checked?"public":"internal";});}}/> Include in public record</label></p>)}
   <label htmlFor="tool-name">Application or tool</label><input id="tool-name" className="input" maxLength={240} value={tool} onChange={e=>setTool(e.target.value)} placeholder="ChatGPT, Claude, etc."/>
@@ -38,6 +39,7 @@ export function DeclaredPracticeEditor({bundle,onChange}:{bundle:CruxPortableBun
    v.components.push({id:"component:tool-"+id,kind:"application",name:tool.trim(),externally_provided:true,disclosure,external_refs:[]});
    if(model.trim())v.components.push({id:"component:model-"+id,kind:"model",name:tool.trim(),model_identifier:{status:"known",value:model.trim()},externally_provided:true,disclosure,external_refs:[]});
   })){setTool("");setModel("");setShare(false);}}}>Add AI tool</button>
+  </>}
   {error&&<p role="alert">{error}</p>}
  </section>;
 }
