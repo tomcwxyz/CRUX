@@ -477,70 +477,31 @@ export function SimpleAIUseWorkbench() {
               {!imported ? <button className="btn ghost" type="button" onClick={reviseDraft}>Change answers</button> : null}
             </div>
           </div>
-          <SimpleUseCard model={model} observed={runtime} note={
-            savedRecordId
-              ? (savedFingerprint === JSON.stringify(canonical)
-                ? savedMessage || "Saved locally. No account or cloud sync."
-                : "You have unsaved changes in this browser. Save again to keep them.")
-              : "Not saved to an account. Save in this browser or download a JSON copy to return later."
-          }
-            actions={
-              <>
-                <a className="btn primary" href="#public-export-review">Review and download public record</a>
-                <button className="btn" type="button" onClick={connectProject}>Check a project (optional)</button>
-                <button className="btn" type="button" onClick={() => setShowEvidence((old) => !old)}>+ Add evidence</button>
-                <button className="btn" type="button" onClick={saveInBrowser} disabled={!canonical}>Save in this browser</button>
-                {canonical ? <button className="btn ghost" type="button" onClick={() => download(canonical, "crux-ai-use.json")}>Download JSON backup</button> : null}
-              </>
-            } />
-
-          {model.unknowns.some(u=>u.includes("which AI model")) && <section className={styles.evidence}>
-            <h3>Know which AI model you use?</h3>
-            <p>Add the exact model if you know it. This is self-reported and stays internal unless explicitly disclosed. Leave it unknown if you only know the application.</p>
-            <label className={styles.label} htmlFor="known-model">Model identifier</label>
-            <input id="known-model" className="input" maxLength={500} value={modelName} onChange={e=>setModelName(e.target.value)} placeholder="For example: GPT-5.6" />
-            <label><input type="checkbox" checked={modelPublic} onChange={e=>setModelPublic(e.target.checked)}/> Include model in public record</label>
-            <button className="btn" disabled={!modelName.trim()} onClick={recordModel}>Record model</button>
-          </section>}
-          {canonical && <DeclaredPracticeEditor bundle={canonical} onChange={setBundle} />}
-          <section className={styles.next}>
-            <h3>Keep or share your explanation</h3>
-            <p>Your draft is retained in this tab. Save it in this browser for later, or download a standalone public record to review and share. Print that file to PDF if needed. No automatic publication.</p>
-            <div id="public-export-review">{canonical && <PublicExportReview bundle={canonical} onChange={setBundle} onExport={()=>void exportExplanation()} busy={exporting}/>}</div>
-            <Link className="btn ghost" href="/records">Your saved records</Link>
+          <SimpleUseCard model={model} observed={runtime} editor={{
+            declarations: canonical && <details className={styles.inlineEdit}><summary>+ Add a working practice</summary><DeclaredPracticeEditor mode="practice" bundle={canonical} onChange={setBundle}/></details>,
+            tools: canonical && <details className={styles.inlineEdit}><summary>AI tools and models · view or edit</summary><DeclaredPracticeEditor mode="tools" bundle={canonical} onChange={setBundle}/></details>,
+            evidence: <button className="btn ghost" type="button" onClick={()=>setShowEvidence(old=>!old)}>{showEvidence?"Close evidence editor":"+ Add evidence"}</button>,
+            unknowns: <>
+              {model.unknowns.some(u=>u.includes("which AI model")) && <details className={styles.inlineEdit}><summary>+ Record the missing model</summary><label className={styles.label} htmlFor="known-model">Exact model identifier</label><input id="known-model" className="input" maxLength={500} value={modelName} onChange={e=>setModelName(e.target.value)} placeholder="For example: GPT-6.2"/><label className={styles.checkLine}><input type="checkbox" checked={modelPublic} onChange={e=>setModelPublic(e.target.checked)}/> Include in public record</label><button className="btn" disabled={!modelName.trim()} onClick={recordModel}>Save model</button></details>}
+              {model.claims.some(c=>!c.evidence.length) && !showEvidence && <button className="btn ghost" type="button" onClick={()=>{setTargetClaim(model.claims.find(c=>!c.evidence.length)?.id??"");setShowEvidence(true);}}>+ Add evidence for a gap</button>}
+              {showEvidence && <div className={styles.inlineEdit}>
+                {bundle.claims.length>1 && <><label className={styles.label} htmlFor="evidence-target">Which statement?</label><select id="evidence-target" className="select" value={targetClaim} onChange={e=>setTargetClaim(e.target.value)}>{bundle.claims.map(c=><option key={c.id} value={c.id}>{c.statement}</option>)}</select></>}
+                {targetClaim && <EvidenceEditor key={targetClaim} bundle={bundle} claimId={targetClaim} onBundleChange={next=>{setBundle(next);setShowEvidence(false);setError("");}}/>}
+              </div>}
+            </>
+          }} note={savedRecordId && savedFingerprint===JSON.stringify(canonical)?"Saved on this device.":"Draft retained in this tab. Save to keep it on this device."}
+            actions={<><a className="btn primary" href="#public-export-review">Review and download</a><button className="btn" type="button" onClick={saveInBrowser} disabled={!canonical}>Save record</button></>}
+          />
+          {error && <p role="alert" className={styles.error}>{error}</p>}
+          <div className={styles.next} id="public-export-review">
+            <h3>Share your record</h3>
+            {canonical && <PublicExportReview bundle={canonical} onChange={setBundle} onExport={()=>void exportExplanation()} busy={exporting}/>}
             {savedMessage && <p role="status">{savedMessage}</p>}
-          </section>
-          {showEvidence ? (
-            <section className={styles.evidence} aria-label="Add evidence">
-              <h3>What backs up your explanation?</h3>
-              {bundle.claims.length > 1 ? (
-                <>
-                  <label className={styles.label} htmlFor="evidence-target">Which statement are you checking?</label>
-                  <select id="evidence-target" className="select" value={targetClaim}
-                    onChange={(event) => setTargetClaim(event.target.value)}>
-                    {bundle.claims.map((claim) => <option key={claim.id} value={claim.id}>{claim.statement}</option>)}
-                  </select>
-                </>
-              ) : null}
-              {targetClaim ? <EvidenceEditor key={targetClaim} bundle={bundle} claimId={targetClaim}
-                onBundleChange={(next) => { setBundle(next); setShowEvidence(false); setError(""); }} />
-                : <p>No statement has been recorded for this use yet. Add one using the detailed editor.</p>}
-              <button className="btn ghost" type="button" onClick={() => setShowEvidence(false)}>Close</button>
-            </section>
-          ) : error ? <p role="alert" className={styles.error}>{error}</p> : null}
-
-          <div className={styles.next}>
-            <h3>What happens next?</h3>
-            <p>Check a project for real AI activity, or add evidence to support your description. What you say remains separate from what CRUX observes.</p>
-            <div className={styles.actions}>
-              <Link className="btn ghost" href="/live">See an interactive observation example</Link>
-            </div>
+            <details className={styles.inlineEdit}><summary>Other options</summary>
+              <div className={styles.actions}><button className="btn" onClick={connectProject}>Connect a project (optional)</button>{canonical && <button className="btn" onClick={()=>download(canonical,"crux-ai-use.json")}>Download editable backup</button>}<Link className="btn ghost" href="/records">Saved records</Link></div>
+              {canonical && <details className={styles.inlineEdit}><summary>Preview public or affected-person record</summary><DisclosurePreview bundle={canonical}/></details>}
+            </details>
           </div>
-
-          {canonical ? <div className={styles.preview}>
-            <DisclosurePreview bundle={canonical} />
-          </div> : <p className={styles.small}>This draft is not ready for an external explanation.</p>}
-          <p className={styles.small}>Browser saves are optional and stay on this device. CRUX does not automatically refresh observations. <Link href="/records">See your saved records →</Link></p>
           <button className="btn ghost" type="button" onClick={() => { if (!window.confirm("Start another use? Save or download this draft first if you want to keep it.")) return; setStage("describe"); setBundle(null); setImported(false); setAnswers(defaultAnswers); setImpactAnswered(false); setShowEvidence(false); setPreviousDraft(null); setPreviousImported(false); setSavedRecordId(null); setSavedFingerprint(null); setPreviousSavedRecordId(null); setPreviousSavedFingerprint(null); setSavedMessage(""); setError(""); }}>Start another use</button>
         </section>
       ) : null}
