@@ -1,9 +1,13 @@
 "use client";
 import {useState} from "react";
 import {redactBundle,portableBundleSchema,validateBundleReferences,type CruxPortableBundle} from "@crux/formats";
+import {portableEmbed} from "../lib/portable-embed";
 import {availableEvidenceDisclosures} from "../lib/evidence-disclosure";
 export function PublicExportReview({bundle,onChange,onExport,busy}:{bundle:CruxPortableBundle;onChange:(b:CruxPortableBundle)=>void;onExport:()=>void;busy:boolean}){
  const [error,setError]=useState("");
+ const [copied,setCopied]=useState("");
+ function saveFile(content:string,name:string,type:string){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+ async function exportEmbed(copy=false){try{const result=await portableEmbed(publicRecord);if(copy){await navigator.clipboard.writeText(result.fragment);setCopied("Embed HTML copied.");}else saveFile(result.fragment,"crux-embed.html","text/html;charset=utf-8");setError("");}catch(e){setError(e instanceof Error?e.message:"Could not prepare embed.");}}
  const publicRecord=redactBundle(bundle,"public");
  const visibleEvidence=new Set(publicRecord.evidence.map(e=>e.id));
  const visibleComponents=new Set(publicRecord.system_versions.flatMap(v=>v.components.map(c=>c.id)));
@@ -12,7 +16,7 @@ export function PublicExportReview({bundle,onChange,onExport,busy}:{bundle:CruxP
   try{const next=structuredClone(bundle);edit(next);const parsed=portableBundleSchema.parse(next);if(!validateBundleReferences(parsed).valid)throw new Error("Invalid record references");onChange(parsed);setError("");}catch(e){setError(e instanceof Error?e.message:"Could not update disclosure.");}
  }
  return <section style={{display:"grid",gap:12,border:"1px solid var(--line)",borderRadius:16,padding:20}}>
- <h3>Review what will be included in your public HTML</h3>
+ <h3>Review what will be included in your public record</h3>
  <p>Nothing is uploaded. Choose which existing descriptions to include. An evidence description can be public even when the original material is private.</p>
  <h4>Declarations</h4>
  {bundle.claims.map(c=><label key={c.id}><input type="checkbox" checked={c.disclosure==="public"} onChange={e=>{const checked=e.target.checked;update(b=>{const item=b.claims.find(x=>x.id===c.id);if(item)item.disclosure=checked?"public":"internal";if(!checked)for(const link of b.evidence_links.filter(l=>l.claim_ref===c.id)){const evidence=b.evidence.find(x=>x.id===link.evidence_ref);if(evidence)evidence.disclosure="internal";}});}}/> {c.statement}</label>)}
@@ -35,5 +39,6 @@ export function PublicExportReview({bundle,onChange,onExport,busy}:{bundle:CruxP
  {error&&<p role="alert">{error}</p>}
  <p>{publicRecord.claims.length} declarations · {publicRecord.evidence.length} evidence descriptions · {visibleComponents.size} disclosed components</p>
  <button className="btn primary" disabled={busy} onClick={onExport}>{busy?"Preparing…":"Download reviewed public HTML"}</button>
+ <details><summary>Website and developer options</summary><p>Paste the HTML into your website or application. Host the JSON alongside it, for example at /.well-known/crux.json for a single disclosure. These are static snapshots; regenerate them when the record changes.</p><div style={{display:"grid",gap:8}}><button className="btn" onClick={()=>saveFile(JSON.stringify(publicRecord,null,2),"crux.json","application/json")}>Download public JSON</button><button className="btn" onClick={()=>void exportEmbed(true)}>Copy accessible embed HTML</button><button className="btn" onClick={()=>void exportEmbed()}>Download embed HTML</button></div>{copied&&<p role="status">{copied}</p>}</details>
  </section>;
 }
