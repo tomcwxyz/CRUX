@@ -14,6 +14,8 @@ export function PublicExportReview({bundle,onChange,onExport,busy}:{bundle:CruxP
  return <section style={{display:"grid",gap:12,border:"1px solid var(--line)",borderRadius:16,padding:20}}>
  <h3>Review what will be included in your public HTML</h3>
  <p>Nothing is uploaded. Choose which existing descriptions to include. An evidence description can be public even when the original material is private.</p>
+ <h4>Declarations</h4>
+ {bundle.claims.map(c=><label key={c.id}><input type="checkbox" checked={c.disclosure==="public"} onChange={e=>{const checked=e.target.checked;update(b=>{const item=b.claims.find(x=>x.id===c.id);if(item)item.disclosure=checked?"public":"internal";if(!checked)for(const link of b.evidence_links.filter(l=>l.claim_ref===c.id)){const evidence=b.evidence.find(x=>x.id===link.evidence_ref);if(evidence)evidence.disclosure="internal";}});}}/> {c.statement}</label>)}
  <h4>AI tools and models</h4>
  {components.map(({version,component:c})=><div key={version+c.id}>
  <label><input type="checkbox" checked={c.disclosure==="public"} onChange={e=>{const checked=e.target.checked;update(b=>{const item=b.system_versions.find(v=>v.id===version)?.components.find(x=>x.id===c.id);if(item)item.disclosure=checked?"public":"internal";});}}/> {c.name}{c.model_identifier?.status==="known"?" · "+c.model_identifier.value:""}</label>
