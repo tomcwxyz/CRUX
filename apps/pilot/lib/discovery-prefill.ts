@@ -10,5 +10,6 @@ export function discoveryPrefill(report: DiscoveryReport, candidate: DiscoveryCa
   const purpose = calls.length
     ? "AI is used in the " + (hints.length ? hints.join(", ") : candidate.name) + " workflow via " + technologies.join(", ") + ". Describe what this contributes to the work and why it is used."
     : "";
-  return { purpose, paths, technologies };
+  const models = signals.filter(s=>s.kind==="provider_configuration" && s.scope_hint==="use" && s.label.startsWith("Configured model: ")).map(s=>({name:s.label.slice("Configured model: ".length),sources:s.evidence.map(e=>({path:e.path,line:e.line}))}));
+  return { purpose, paths, technologies, models };
 }
