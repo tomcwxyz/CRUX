@@ -31,7 +31,7 @@ import { GithubDiscoveryExperience } from "./github-discovery-experience";
 import { MentalModelWorkbench } from "./mental-model-workbench";
 import styles from "./simple-ai-use-workbench.module.css";
 
-type Stage = "describe" | "clarify" | "review" | "connect" | "detailed";
+type Stage = "describe" | "tools" | "evidence" | "clarify" | "review" | "connect" | "detailed";
 
 const defaultAnswers: SimpleUseAnswers = {
   name: "", description: "", organisation: "", role: "unsure",
@@ -76,6 +76,7 @@ export function SimpleAIUseWorkbench() {
   const [previousSavedFingerprint, setPreviousSavedFingerprint] = useState<string | null>(null);
   const [savedMessage, setSavedMessage] = useState("");
   const [error, setError] = useState("");
+  const [sharing,setSharing] = useState(false);
   const [showEvidence, setShowEvidence] = useState(false);
   const [targetClaim, setTargetClaim] = useState("");
 
@@ -99,7 +100,7 @@ export function SimpleAIUseWorkbench() {
             setSavedFingerprint(draft.savedFingerprint ?? null);
             setStage("review");
           }
-        } else if (draft.stage === "clarify") setStage("clarify");
+        } else if (["clarify","tools","evidence"].includes(draft.stage)) setStage(draft.stage);
       }
     } catch { setError("Could not restore this tab's draft."); }
     setRestored(true);
@@ -358,7 +359,7 @@ export function SimpleAIUseWorkbench() {
   return (
     <div className={styles.workbench}>
       <nav className={styles.journey} aria-label="AI use journey">
-        <span className={stage === "describe" || stage === "clarify" ? styles.current : ""}>1 · Describe</span>
+        <span className={["describe","tools","clarify","evidence"].includes(stage) ? styles.current : ""}>1 · Describe</span>
         <span className={stage === "connect" ? styles.current : ""}>2 · Check (optional)</span>
         <span className={stage === "review" ? styles.current : ""}>3 · Explain</span>
       </nav>
@@ -379,7 +380,7 @@ export function SimpleAIUseWorkbench() {
         </>
       ) : stage !== "review" ? (
         <section className={styles.form}>
-          <div className={styles.progress}>Step {stage === "describe" ? "1" : "2"} of 2</div>
+          <div className={styles.progress}>Step {stage === "describe" ? 1 : stage === "tools" ? 2 : stage === "clarify" ? 3 : 4} of 4</div>
           {stage === "describe" ? (
             <>
               <h2>What do you use AI to do?</h2>
@@ -394,7 +395,7 @@ export function SimpleAIUseWorkbench() {
               <div className={styles.actions}>
                 <button className="btn primary" type="button" onClick={() => {
                   if (!answers.description.trim()) { setError("Start with one sentence about what AI does."); return; }
-                  setError(""); setStage("clarify");
+                  setError(""); setStage("tools");
                 }}>Continue →</button>
                 <button className="btn ghost" type="button" onClick={connectProject}>Or connect a project</button>
                 <label className="btn file-label">Open an existing record
@@ -402,9 +403,29 @@ export function SimpleAIUseWorkbench() {
                 </label>
               </div>
             </>
+          ) : stage === "tools" ? (
+            <>
+              <h2>Which AI tools or models do you use?</h2>
+              <p>Both are optional. You can name an application without knowing the model.</p>
+              <label className={styles.label} htmlFor="initial-tools">Applications or tools (one per line)</label>
+              <textarea id="initial-tools" className="textarea" rows={2} value={answers.tools??""} onChange={e=>change({tools:e.target.value})} placeholder="ChatGPT, Claude"/>
+              <label className={styles.label} htmlFor="initial-models">Exact models, if known (one per line)</label>
+              <textarea id="initial-models" className="textarea" rows={2} value={answers.models??""} onChange={e=>change({models:e.target.value})} placeholder="GPT-6.2"/>
+              <div className={styles.actions}><button className="btn ghost" onClick={()=>setStage("describe")}>Back</button><button className="btn primary" onClick={()=>setStage("clarify")}>Continue</button></div>
+            </>
+          ) : stage === "evidence" ? (
+            <>
+              <h2>What could someone look at to understand this?</h2>
+              <p>Optional. Describe material you already have; nothing needs uploading.</p>
+              <textarea aria-label="Evidence description" className="textarea" rows={4} maxLength={4000} value={answers.evidence??""} onChange={e=>change({evidence:e.target.value})} placeholder="Original notes, revision histories, examples of work…"/>
+              {error && <p role="alert">{error}</p>}
+              <div className={styles.actions}><button className="btn ghost" onClick={()=>setStage("clarify")}>Back</button><button className="btn primary" onClick={finish}>Review record</button></div>
+            </>
           ) : (
             <>
-              <h2>What can AI do here?</h2>
+              <h2>How does it work in practice?</h2>
+              <label className={styles.label} htmlFor="initial-practice">Describe your working practice (optional)</label>
+              <textarea id="initial-practice" className="textarea" rows={3} maxLength={2000} value={answers.practice??""} onChange={e=>change({practice:e.target.value})} placeholder="I develop the arguments and retain editorial control."/>
               <fieldset className={styles.fieldset}>
                 <legend>AI's role</legend>
                 <div className={styles.options}>
@@ -459,8 +480,8 @@ export function SimpleAIUseWorkbench() {
               ) : null}
               {error ? <p role="alert" className={styles.error}>{error}</p> : null}
               <div className={styles.actions}>
-                <button className="btn ghost" type="button" onClick={() => { setStage("describe"); setError(""); }}>← Back</button>
-                <button className="btn primary" type="button" disabled={needsDetailedAuthoring(answers)} onClick={finish}>See your explanation →</button>
+                <button className="btn ghost" type="button" onClick={() => { setStage("tools"); setError(""); }}>← Back</button>
+                <button className="btn primary" type="button" disabled={needsDetailedAuthoring(answers)} onClick={()=>{if(!impactAnswered){setError("Please answer the impact question.");return;}setStage("evidence");}}>Continue →</button>
               </div>
             </>
           )}
@@ -479,23 +500,23 @@ export function SimpleAIUseWorkbench() {
           </div>
           <SimpleUseCard model={model} observed={runtime} editor={{
             declarations: canonical && <details className={styles.inlineEdit}><summary>+ Add a working practice</summary><DeclaredPracticeEditor mode="practice" bundle={canonical} onChange={setBundle}/></details>,
-            tools: canonical && <details className={styles.inlineEdit}><summary>AI tools and models · view or edit</summary><DeclaredPracticeEditor mode="tools" bundle={canonical} onChange={setBundle}/></details>,
-            evidence: <button className="btn ghost" type="button" onClick={()=>setShowEvidence(old=>!old)}>{showEvidence?"Close evidence editor":"+ Add evidence"}</button>,
+            tools: canonical && <details id="record-tools" className={styles.inlineEdit}><summary>AI tools and models · view or edit</summary><DeclaredPracticeEditor mode="tools" bundle={canonical} onChange={setBundle}/></details>,
+            evidence: <button id="record-evidence" className="btn ghost" type="button" onClick={()=>setShowEvidence(old=>!old)}>{showEvidence?"Close evidence editor":"+ Add evidence"}</button>,
             unknowns: <>
-              {model.unknowns.some(u=>u.includes("which AI model")) && <details className={styles.inlineEdit}><summary>+ Record the missing model</summary><label className={styles.label} htmlFor="known-model">Exact model identifier</label><input id="known-model" className="input" maxLength={500} value={modelName} onChange={e=>setModelName(e.target.value)} placeholder="For example: GPT-6.2"/><label className={styles.checkLine}><input type="checkbox" checked={modelPublic} onChange={e=>setModelPublic(e.target.checked)}/> Include in public record</label><button className="btn" disabled={!modelName.trim()} onClick={recordModel}>Save model</button></details>}
-              {model.claims.some(c=>!c.evidence.length) && !showEvidence && <button className="btn ghost" type="button" onClick={()=>{setTargetClaim(model.claims.find(c=>!c.evidence.length)?.id??"");setShowEvidence(true);}}>+ Add evidence for a gap</button>}
+              {model.unknowns.some(u=>u.includes("which AI model")) && <a href="#record-tools" className="btn ghost">Clarify model</a>}
+              {model.claims.some(c=>!c.evidence.length) && !showEvidence && <a href="#record-evidence" className="btn ghost">Add supporting evidence</a>}
               {showEvidence && <div className={styles.inlineEdit}>
                 {bundle.claims.length>1 && <><label className={styles.label} htmlFor="evidence-target">Which statement?</label><select id="evidence-target" className="select" value={targetClaim} onChange={e=>setTargetClaim(e.target.value)}>{bundle.claims.map(c=><option key={c.id} value={c.id}>{c.statement}</option>)}</select></>}
                 {targetClaim && <EvidenceEditor key={targetClaim} bundle={bundle} claimId={targetClaim} onBundleChange={next=>{setBundle(next);setShowEvidence(false);setError("");}}/>}
               </div>}
             </>
           }} note={savedRecordId && savedFingerprint===JSON.stringify(canonical)?"Saved on this device.":"Draft retained in this tab. Save to keep it on this device."}
-            actions={<><a className="btn primary" href="#public-export-review">Review and download</a><button className="btn" type="button" onClick={saveInBrowser} disabled={!canonical}>Save record</button></>}
+            actions={<><button className="btn primary" onClick={()=>setSharing(s=>!s)}>{sharing?"Close sharing":"Share record"}</button><button className="btn" type="button" onClick={saveInBrowser} disabled={!canonical}>Save record</button></>}
           />
           {error && <p role="alert" className={styles.error}>{error}</p>}
           <div className={styles.next} id="public-export-review">
-            <h3>Share your record</h3>
-            {canonical && <PublicExportReview bundle={canonical} onChange={setBundle} onExport={()=>void exportExplanation()} busy={exporting}/>}
+            {sharing && <h3>Share your record</h3>}
+            {sharing && canonical && <PublicExportReview bundle={canonical} onChange={setBundle} onExport={()=>void exportExplanation()} busy={exporting}/>}
             {savedMessage && <p role="status">{savedMessage}</p>}
             <details className={styles.inlineEdit}><summary>Other options</summary>
               <div className={styles.actions}><button className="btn" onClick={connectProject}>Connect a project (optional)</button>{canonical && <button className="btn" onClick={()=>download(canonical,"crux-ai-use.json")}>Download editable backup</button>}<Link className="btn ghost" href="/records">Saved records</Link></div>
