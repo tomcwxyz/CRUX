@@ -81,8 +81,6 @@ export function SimpleAIUseWorkbench() {
   const [targetClaim, setTargetClaim] = useState("");
 
   const [restored, setRestored] = useState(false);
-  const [modelPublic,setModelPublic] = useState(false);
-  const [modelName, setModelName] = useState("");
   const [exporting, setExporting] = useState(false);
   useEffect(() => {
     try {
@@ -252,19 +250,6 @@ export function SimpleAIUseWorkbench() {
       setError("");
     } catch(e) {setError(e instanceof Error?e.message:"Could not download explanation.");}
     finally {setExporting(false);}
-  };
-
-  const recordModel = () => {
-    if (!canonical || !modelName.trim()) return;
-    const next = structuredClone(canonical);
-    const system=next.systems.find(s=>next.ai_uses[0]?.system_refs.includes(s.id));
-    const version=next.system_versions.find(v=>v.id===system?.current_version_ref);
-    const component=version?.components.find(c=>c.kind==="model" && c.model_identifier?.status==="unknown");
-    if(!component)return;
-    component.model_identifier={status:"known",value:modelName.trim()};
-    if(modelPublic)component.disclosure="public";
-    if (!portableBundleSchema.safeParse(next).success) {setError("Check the model name.");return;}
-    setBundle(next);setModelName("");setModelPublic(false);setError("");
   };
 
   const continueDetailed = () => {
@@ -500,15 +485,17 @@ export function SimpleAIUseWorkbench() {
           </div>
           <SimpleUseCard model={model} observed={runtime} editor={{
             declarations: canonical && <details className={styles.inlineEdit}><summary>+ Add a working practice</summary><DeclaredPracticeEditor mode="practice" bundle={canonical} onChange={setBundle}/></details>,
-            tools: canonical && <details id="record-tools" className={styles.inlineEdit}><summary>AI tools and models · view or edit</summary><DeclaredPracticeEditor mode="tools" bundle={canonical} onChange={setBundle}/></details>,
-            evidence: <button id="record-evidence" className="btn ghost" type="button" onClick={()=>setShowEvidence(old=>!old)}>{showEvidence?"Close evidence editor":"+ Add evidence"}</button>,
-            unknowns: <>
-              {model.unknowns.some(u=>u.includes("which AI model")) && <a href="#record-tools" className="btn ghost">Clarify model</a>}
-              {model.claims.some(c=>!c.evidence.length) && !showEvidence && <a href="#record-evidence" className="btn ghost">Add supporting evidence</a>}
+            tools: canonical && <details id="record-tools" className={styles.inlineEdit}><summary>AI tools and models · {canonical.system_versions.flatMap(v=>v.components).filter(c=>c.kind==="application"||c.model_identifier?.status==="known").map(c=>c.model_identifier?.status==="known"?c.model_identifier.value:c.name).join(", ")||"Not yet declared"}</summary><DeclaredPracticeEditor mode="tools" bundle={canonical} onChange={setBundle}/></details>,
+            evidence: <div id="record-evidence">
+              <button className="btn ghost" type="button" onClick={()=>{setTargetClaim(evidenceTarget(bundle)??"");setShowEvidence(old=>!old);}}>{showEvidence?"Cancel":"+ Add evidence"}</button>
               {showEvidence && <div className={styles.inlineEdit}>
                 {bundle.claims.length>1 && <><label className={styles.label} htmlFor="evidence-target">Which statement?</label><select id="evidence-target" className="select" value={targetClaim} onChange={e=>setTargetClaim(e.target.value)}>{bundle.claims.map(c=><option key={c.id} value={c.id}>{c.statement}</option>)}</select></>}
-                {targetClaim && <EvidenceEditor key={targetClaim} bundle={bundle} claimId={targetClaim} onBundleChange={next=>{setBundle(next);setShowEvidence(false);setError("");}}/>}
+                {targetClaim && <EvidenceEditor compact key={targetClaim} bundle={bundle} claimId={targetClaim} onBundleChange={next=>{setBundle(next);setShowEvidence(false);setError("");}}/>}
               </div>}
+            </div>,
+            unknowns: <>
+              {model.unknowns.some(u=>u.includes("which AI model")) && <button className="btn ghost" type="button" onClick={()=>{const el=document.getElementById("record-tools") as HTMLDetailsElement|null;if(el){el.open=true;el.scrollIntoView({block:"center"});}}}>Clarify model</button>}
+              {model.claims.some(c=>!c.evidence.length) && !showEvidence && <button className="btn ghost" type="button" onClick={()=>{setTargetClaim(model.claims.find(c=>!c.evidence.length)?.id??"");setShowEvidence(true);requestAnimationFrame(()=>document.getElementById("record-evidence")?.scrollIntoView({block:"center"}));}}>Add evidence for a gap</button>}
             </>
           }} note={savedRecordId && savedFingerprint===JSON.stringify(canonical)?"Saved on this device.":"Draft retained in this tab. Save to keep it on this device."}
             actions={<><button className="btn primary" onClick={()=>setSharing(s=>!s)}>{sharing?"Close sharing":"Share record"}</button><button className="btn" type="button" onClick={saveInBrowser} disabled={!canonical}>Save record</button></>}
