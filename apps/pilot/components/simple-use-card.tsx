@@ -14,6 +14,7 @@ type SimpleUseCardProps = {
   observed?: PilotObservedBehaviour | undefined;
   /** Example route already has a process and key facts; avoid repeating them. */
   showOverview?: boolean;
+  editor?: { declarations?: ReactNode; evidence?: ReactNode; unknowns?: ReactNode; tools?: ReactNode };
 };
 
 function CaseSummary({ item }: { item: ReaderCase }) {
@@ -30,7 +31,7 @@ function CaseSummary({ item }: { item: ReaderCase }) {
 }
 
 /** A concise explanation, with the complete, audience-safe reader underneath. */
-export function SimpleUseCard({ model, actions, note, observed, showOverview = true }: SimpleUseCardProps) {
+export function SimpleUseCard({ model, actions, note, observed, showOverview = true, editor }: SimpleUseCardProps) {
   const overview = summariseVisibleEvidence(model);
   const cases = model.cases;
   const caseNote = caseVisibilityCopy(model);
@@ -64,6 +65,7 @@ export function SimpleUseCard({ model, actions, note, observed, showOverview = t
         </>
       ) : null}
 
+      {editor?.tools}
       {affected && cases.length > 0 ? <CaseSummary item={cases[0]!} /> : null}
 
       <section className={styles.check} aria-label="Claims and evidence">
@@ -72,16 +74,17 @@ export function SimpleUseCard({ model, actions, note, observed, showOverview = t
           <div className={styles.reasonRow}>
             <div className={styles.reasonLabel}>SAYS <span>What the organisation declares</span></div>
             <div>
-              {overview.claims ? model.claims.slice(0, 2).map((claim) => <p key={claim.id}>{claim.statement}</p>) : <p>No statement has been recorded.</p>}
-              {overview.claims > 2 ? <small>More statements appear in the full explanation.</small> : null}
+              {overview.claims ? (editor ? model.claims : model.claims.slice(0, 2)).map((claim) => <p key={claim.id}>{claim.statement}</p>) : <p>No statement has been recorded.</p>}
+              {!editor && overview.claims > 2 ? <small>More statements appear in the full explanation.</small> : null}
             </div>
+            {editor?.declarations}
           </div>
           <div className={styles.reasonRow}>
             <div className={styles.reasonLabel}>SHOWS <span>What the visible evidence says</span></div>
             <div>
               {overview.items ? (
                 <div className={styles.checkItems}>
-                  {model.claims.flatMap((claim) => claim.evidence.map((item) => ({ claim, item }))).slice(0, 3).map(({ claim, item }) => (
+                  {model.claims.flatMap((claim) => claim.evidence.map((item) => ({ claim, item }))).slice(0, editor ? undefined : 3).map(({ claim, item }) => (
                     <div key={claim.id + item.id}>
                       <p>{item.summary}</p>
                       <small>{evidenceRelationshipCopy(item)} · about “{claim.statement}”</small>
@@ -89,19 +92,21 @@ export function SimpleUseCard({ model, actions, note, observed, showOverview = t
                       {item.sourceUrl ? <a className={styles.source} href={item.sourceUrl} target="_blank" rel="noopener noreferrer">Open source ↗</a> : null}
                     </div>
                   ))}
-                  {overview.items > 3 ? <small>More evidence is in the full explanation.</small> : null}
+                  {!editor && overview.items > 3 ? <small>More evidence is in the full explanation.</small> : null}
                 </div>
               ) : <p>{model.audience === "internal" ? "No evidence is attached to the statements above yet." : "No evidence is visible in this explanation yet."} These remain statements, not proof.</p>}
               {overview.caveats ? <p className={styles.attention}>Some evidence adds a caveat, challenges a statement or leaves the question unsettled.</p> : null}
             </div>
+            {editor?.evidence}
           </div>
-          {anyGaps ? (
+          {anyGaps || editor?.unknowns ? (
             <div className={styles.reasonRow}>
               <div className={styles.reasonLabel}>UNKNOWN <span>What still needs an answer</span></div>
               <div>
                 {overview.withoutEvidence > 0 ? <p>{overview.withoutEvidence} statement{overview.withoutEvidence === 1 ? "" : "s"} without visible evidence in this view.</p> : null}
-                {model.unknowns.slice(0, 2).map((item) => <p key={item}>{item}</p>)}
-                {model.unknowns.length > 2 ? <small>More open questions are in the full explanation.</small> : null}
+                {(editor ? model.unknowns : model.unknowns.slice(0, 2)).map((item) => <p key={item}>{item}</p>)}
+                {!editor && model.unknowns.length > 2 ? <small>More open questions are in the full explanation.</small> : null}
+                {editor?.unknowns}
               </div>
             </div>
           ) : null}
@@ -112,7 +117,7 @@ export function SimpleUseCard({ model, actions, note, observed, showOverview = t
       {!affected && cases.length > 0 && model.audience !== "public" ? <CaseSummary item={cases[0]!} /> : null}
       {caseNote && model.use?.consequential ? <div className={styles.caseNote}><strong>HAPPENED</strong> {caseNote}</div> : null}
 
-      {model.audience === "internal" ? (
+      {model.audience === "internal" && (!editor || observations || attached || model.use?.consequential) ? (
         <section className={styles.check}>
           <div className={styles.checkHeader}><h3>What's actually happening?</h3><span>{observations || attached ? "System data available" : "Not connected"}</span></div>
           {observations || attached ? (
@@ -129,10 +134,10 @@ export function SimpleUseCard({ model, actions, note, observed, showOverview = t
 
       {note ? <p className={styles.note}>{note}</p> : null}
       {actions ? <div className={styles.actions}>{actions}</div> : null}
-      <details className={styles.more}>
+      {!editor && <details className={styles.more}>
         <summary>See the full explanation and evidence</summary>
         <CruxReader model={model} framed={false} />
-      </details>
+      </details>}
     </article>
   );
 }
