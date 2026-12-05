@@ -31,7 +31,7 @@ import { GithubDiscoveryExperience } from "./github-discovery-experience";
 import { MentalModelWorkbench } from "./mental-model-workbench";
 import styles from "./simple-ai-use-workbench.module.css";
 
-type Stage = "describe" | "clarify" | "review" | "connect" | "detailed";
+type Stage = "describe" | "tools" | "evidence" | "clarify" | "review" | "connect" | "detailed";
 
 const defaultAnswers: SimpleUseAnswers = {
   name: "", description: "", organisation: "", role: "unsure",
@@ -76,12 +76,11 @@ export function SimpleAIUseWorkbench() {
   const [previousSavedFingerprint, setPreviousSavedFingerprint] = useState<string | null>(null);
   const [savedMessage, setSavedMessage] = useState("");
   const [error, setError] = useState("");
+  const [sharing,setSharing] = useState(false);
   const [showEvidence, setShowEvidence] = useState(false);
   const [targetClaim, setTargetClaim] = useState("");
 
   const [restored, setRestored] = useState(false);
-  const [modelPublic,setModelPublic] = useState(false);
-  const [modelName, setModelName] = useState("");
   const [exporting, setExporting] = useState(false);
   useEffect(() => {
     try {
@@ -99,7 +98,7 @@ export function SimpleAIUseWorkbench() {
             setSavedFingerprint(draft.savedFingerprint ?? null);
             setStage("review");
           }
-        } else if (draft.stage === "clarify") setStage("clarify");
+        } else if (["clarify","tools","evidence"].includes(draft.stage)) setStage(draft.stage);
       }
     } catch { setError("Could not restore this tab's draft."); }
     setRestored(true);
@@ -253,19 +252,6 @@ export function SimpleAIUseWorkbench() {
     finally {setExporting(false);}
   };
 
-  const recordModel = () => {
-    if (!canonical || !modelName.trim()) return;
-    const next = structuredClone(canonical);
-    const system=next.systems.find(s=>next.ai_uses[0]?.system_refs.includes(s.id));
-    const version=next.system_versions.find(v=>v.id===system?.current_version_ref);
-    const component=version?.components.find(c=>c.kind==="model" && c.model_identifier?.status==="unknown");
-    if(!component)return;
-    component.model_identifier={status:"known",value:modelName.trim()};
-    if(modelPublic)component.disclosure="public";
-    if (!portableBundleSchema.safeParse(next).success) {setError("Check the model name.");return;}
-    setBundle(next);setModelName("");setModelPublic(false);setError("");
-  };
-
   const continueDetailed = () => {
     try {
       savePendingAdvancedAnswers(answers);
@@ -358,7 +344,7 @@ export function SimpleAIUseWorkbench() {
   return (
     <div className={styles.workbench}>
       <nav className={styles.journey} aria-label="AI use journey">
-        <span className={stage === "describe" || stage === "clarify" ? styles.current : ""}>1 · Describe</span>
+        <span className={["describe","tools","clarify","evidence"].includes(stage) ? styles.current : ""}>1 · Describe</span>
         <span className={stage === "connect" ? styles.current : ""}>2 · Check (optional)</span>
         <span className={stage === "review" ? styles.current : ""}>3 · Explain</span>
       </nav>
@@ -379,7 +365,7 @@ export function SimpleAIUseWorkbench() {
         </>
       ) : stage !== "review" ? (
         <section className={styles.form}>
-          <div className={styles.progress}>Step {stage === "describe" ? "1" : "2"} of 2</div>
+          <div className={styles.progress}>Step {stage === "describe" ? 1 : stage === "tools" ? 2 : stage === "clarify" ? 3 : 4} of 4</div>
           {stage === "describe" ? (
             <>
               <h2>What do you use AI to do?</h2>
@@ -394,7 +380,7 @@ export function SimpleAIUseWorkbench() {
               <div className={styles.actions}>
                 <button className="btn primary" type="button" onClick={() => {
                   if (!answers.description.trim()) { setError("Start with one sentence about what AI does."); return; }
-                  setError(""); setStage("clarify");
+                  setError(""); setStage("tools");
                 }}>Continue →</button>
                 <button className="btn ghost" type="button" onClick={connectProject}>Or connect a project</button>
                 <label className="btn file-label">Open an existing record
@@ -402,9 +388,29 @@ export function SimpleAIUseWorkbench() {
                 </label>
               </div>
             </>
+          ) : stage === "tools" ? (
+            <>
+              <h2>Which AI tools or models do you use?</h2>
+              <p>Both are optional. You can name an application without knowing the model.</p>
+              <label className={styles.label} htmlFor="initial-tools">Applications or tools (one per line)</label>
+              <textarea id="initial-tools" className="textarea" rows={2} value={answers.tools??""} onChange={e=>change({tools:e.target.value})} placeholder="ChatGPT, Claude"/>
+              <label className={styles.label} htmlFor="initial-models">Exact models, if known (one per line)</label>
+              <textarea id="initial-models" className="textarea" rows={2} value={answers.models??""} onChange={e=>change({models:e.target.value})} placeholder="GPT-6.2"/>
+              <div className={styles.actions}><button className="btn ghost" onClick={()=>setStage("describe")}>Back</button><button className="btn primary" onClick={()=>setStage("clarify")}>Continue</button></div>
+            </>
+          ) : stage === "evidence" ? (
+            <>
+              <h2>What could someone look at to understand this?</h2>
+              <p>Optional. Describe material you already have; nothing needs uploading.</p>
+              <textarea aria-label="Evidence description" className="textarea" rows={4} maxLength={4000} value={answers.evidence??""} onChange={e=>change({evidence:e.target.value})} placeholder="Original notes, revision histories, examples of work…"/>
+              {error && <p role="alert">{error}</p>}
+              <div className={styles.actions}><button className="btn ghost" onClick={()=>setStage("clarify")}>Back</button><button className="btn primary" onClick={finish}>Review record</button></div>
+            </>
           ) : (
             <>
-              <h2>What can AI do here?</h2>
+              <h2>How does it work in practice?</h2>
+              <label className={styles.label} htmlFor="initial-practice">Describe your working practice (optional)</label>
+              <textarea id="initial-practice" className="textarea" rows={3} maxLength={2000} value={answers.practice??""} onChange={e=>change({practice:e.target.value})} placeholder="I develop the arguments and retain editorial control."/>
               <fieldset className={styles.fieldset}>
                 <legend>AI's role</legend>
                 <div className={styles.options}>
@@ -459,8 +465,8 @@ export function SimpleAIUseWorkbench() {
               ) : null}
               {error ? <p role="alert" className={styles.error}>{error}</p> : null}
               <div className={styles.actions}>
-                <button className="btn ghost" type="button" onClick={() => { setStage("describe"); setError(""); }}>← Back</button>
-                <button className="btn primary" type="button" disabled={needsDetailedAuthoring(answers)} onClick={finish}>See your explanation →</button>
+                <button className="btn ghost" type="button" onClick={() => { setStage("tools"); setError(""); }}>← Back</button>
+                <button className="btn primary" type="button" disabled={needsDetailedAuthoring(answers)} onClick={()=>{if(!impactAnswered){setError("Please answer the impact question.");return;}setStage("evidence");}}>Continue →</button>
               </div>
             </>
           )}
@@ -477,70 +483,33 @@ export function SimpleAIUseWorkbench() {
               {!imported ? <button className="btn ghost" type="button" onClick={reviseDraft}>Change answers</button> : null}
             </div>
           </div>
-          <SimpleUseCard model={model} observed={runtime} note={
-            savedRecordId
-              ? (savedFingerprint === JSON.stringify(canonical)
-                ? savedMessage || "Saved locally. No account or cloud sync."
-                : "You have unsaved changes in this browser. Save again to keep them.")
-              : "Not saved to an account. Save in this browser or download a JSON copy to return later."
-          }
-            actions={
-              <>
-                <a className="btn primary" href="#public-export-review">Review and download public record</a>
-                <button className="btn" type="button" onClick={connectProject}>Check a project (optional)</button>
-                <button className="btn" type="button" onClick={() => setShowEvidence((old) => !old)}>+ Add evidence</button>
-                <button className="btn" type="button" onClick={saveInBrowser} disabled={!canonical}>Save in this browser</button>
-                {canonical ? <button className="btn ghost" type="button" onClick={() => download(canonical, "crux-ai-use.json")}>Download JSON backup</button> : null}
-              </>
-            } />
-
-          {model.unknowns.some(u=>u.includes("which AI model")) && <section className={styles.evidence}>
-            <h3>Know which AI model you use?</h3>
-            <p>Add the exact model if you know it. This is self-reported and stays internal unless explicitly disclosed. Leave it unknown if you only know the application.</p>
-            <label className={styles.label} htmlFor="known-model">Model identifier</label>
-            <input id="known-model" className="input" maxLength={500} value={modelName} onChange={e=>setModelName(e.target.value)} placeholder="For example: GPT-5.6" />
-            <label><input type="checkbox" checked={modelPublic} onChange={e=>setModelPublic(e.target.checked)}/> Include model in public record</label>
-            <button className="btn" disabled={!modelName.trim()} onClick={recordModel}>Record model</button>
-          </section>}
-          {canonical && <DeclaredPracticeEditor bundle={canonical} onChange={setBundle} />}
-          <section className={styles.next}>
-            <h3>Keep or share your explanation</h3>
-            <p>Your draft is retained in this tab. Save it in this browser for later, or download a standalone public record to review and share. Print that file to PDF if needed. No automatic publication.</p>
-            <div id="public-export-review">{canonical && <PublicExportReview bundle={canonical} onChange={setBundle} onExport={()=>void exportExplanation()} busy={exporting}/>}</div>
-            <Link className="btn ghost" href="/records">Your saved records</Link>
+          <SimpleUseCard model={model} observed={runtime} editor={{
+            declarations: canonical && <details className={styles.inlineEdit}><summary>+ Add a working practice</summary><DeclaredPracticeEditor mode="practice" bundle={canonical} onChange={setBundle}/></details>,
+            tools: canonical && <details id="record-tools" className={styles.inlineEdit}><summary>AI tools and models · {canonical.system_versions.flatMap(v=>v.components).filter(c=>c.kind==="application"||c.model_identifier?.status==="known").map(c=>c.model_identifier?.status==="known"?c.model_identifier.value:c.name).join(", ")||"Not yet declared"}</summary><DeclaredPracticeEditor mode="tools" bundle={canonical} onChange={setBundle}/></details>,
+            evidence: <div id="record-evidence">
+              <button className="btn ghost" type="button" onClick={()=>{setTargetClaim(evidenceTarget(bundle)??"");setShowEvidence(old=>!old);}}>{showEvidence?"Cancel":"+ Add evidence"}</button>
+              {showEvidence && <div className={styles.inlineEdit}>
+                {bundle.claims.length>1 && <><label className={styles.label} htmlFor="evidence-target">Which statement?</label><select id="evidence-target" className="select" value={targetClaim} onChange={e=>setTargetClaim(e.target.value)}>{bundle.claims.map(c=><option key={c.id} value={c.id}>{c.statement}</option>)}</select></>}
+                {targetClaim && <EvidenceEditor compact key={targetClaim} bundle={bundle} claimId={targetClaim} onBundleChange={next=>{setBundle(next);setShowEvidence(false);setError("");}}/>}
+              </div>}
+            </div>,
+            unknowns: <>
+              {model.unknowns.some(u=>u.includes("which AI model")) && <button className="btn ghost" type="button" onClick={()=>{const el=document.getElementById("record-tools") as HTMLDetailsElement|null;if(el){el.open=true;el.scrollIntoView({block:"center"});}}}>Clarify model</button>}
+              {model.claims.some(c=>!c.evidence.length) && !showEvidence && <button className="btn ghost" type="button" onClick={()=>{setTargetClaim(model.claims.find(c=>!c.evidence.length)?.id??"");setShowEvidence(true);requestAnimationFrame(()=>document.getElementById("record-evidence")?.scrollIntoView({block:"center"}));}}>Add evidence for a gap</button>}
+            </>
+          }} note={savedRecordId && savedFingerprint===JSON.stringify(canonical)?"Saved on this device.":"Draft retained in this tab. Save to keep it on this device."}
+            actions={<><button className="btn primary" onClick={()=>setSharing(s=>!s)}>{sharing?"Close sharing":"Share record"}</button><button className="btn" type="button" onClick={saveInBrowser} disabled={!canonical}>Save record</button></>}
+          />
+          {error && <p role="alert" className={styles.error}>{error}</p>}
+          <div className={styles.next} id="public-export-review">
+            {sharing && <h3>Share your record</h3>}
+            {sharing && canonical && <PublicExportReview bundle={canonical} onChange={setBundle} onExport={()=>void exportExplanation()} busy={exporting}/>}
             {savedMessage && <p role="status">{savedMessage}</p>}
-          </section>
-          {showEvidence ? (
-            <section className={styles.evidence} aria-label="Add evidence">
-              <h3>What backs up your explanation?</h3>
-              {bundle.claims.length > 1 ? (
-                <>
-                  <label className={styles.label} htmlFor="evidence-target">Which statement are you checking?</label>
-                  <select id="evidence-target" className="select" value={targetClaim}
-                    onChange={(event) => setTargetClaim(event.target.value)}>
-                    {bundle.claims.map((claim) => <option key={claim.id} value={claim.id}>{claim.statement}</option>)}
-                  </select>
-                </>
-              ) : null}
-              {targetClaim ? <EvidenceEditor key={targetClaim} bundle={bundle} claimId={targetClaim}
-                onBundleChange={(next) => { setBundle(next); setShowEvidence(false); setError(""); }} />
-                : <p>No statement has been recorded for this use yet. Add one using the detailed editor.</p>}
-              <button className="btn ghost" type="button" onClick={() => setShowEvidence(false)}>Close</button>
-            </section>
-          ) : error ? <p role="alert" className={styles.error}>{error}</p> : null}
-
-          <div className={styles.next}>
-            <h3>What happens next?</h3>
-            <p>Check a project for real AI activity, or add evidence to support your description. What you say remains separate from what CRUX observes.</p>
-            <div className={styles.actions}>
-              <Link className="btn ghost" href="/live">See an interactive observation example</Link>
-            </div>
+            <details className={styles.inlineEdit}><summary>Other options</summary>
+              <div className={styles.actions}><button className="btn" onClick={connectProject}>Connect a project (optional)</button>{canonical && <button className="btn" onClick={()=>download(canonical,"crux-ai-use.json")}>Download editable backup</button>}<Link className="btn ghost" href="/records">Saved records</Link></div>
+              {canonical && <details className={styles.inlineEdit}><summary>Preview public or affected-person record</summary><DisclosurePreview bundle={canonical}/></details>}
+            </details>
           </div>
-
-          {canonical ? <div className={styles.preview}>
-            <DisclosurePreview bundle={canonical} />
-          </div> : <p className={styles.small}>This draft is not ready for an external explanation.</p>}
-          <p className={styles.small}>Browser saves are optional and stay on this device. CRUX does not automatically refresh observations. <Link href="/records">See your saved records →</Link></p>
           <button className="btn ghost" type="button" onClick={() => { if (!window.confirm("Start another use? Save or download this draft first if you want to keep it.")) return; setStage("describe"); setBundle(null); setImported(false); setAnswers(defaultAnswers); setImpactAnswered(false); setShowEvidence(false); setPreviousDraft(null); setPreviousImported(false); setSavedRecordId(null); setSavedFingerprint(null); setPreviousSavedRecordId(null); setPreviousSavedFingerprint(null); setSavedMessage(""); setError(""); }}>Start another use</button>
         </section>
       ) : null}
