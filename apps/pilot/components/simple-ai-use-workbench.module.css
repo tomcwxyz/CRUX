@@ -48,3 +48,9 @@
 .notShared{padding:20px;border:1px solid var(--line);border-radius:17px;background:rgba(255,255,255,.5);line-height:1.5}
 .notShared p{color:var(--muted)}
 @media(max-width:620px){.previewChoices{display:grid}.previewChoices button{width:100%;white-space:normal}}
+
+.inlineEdit{margin:12px 0 0;padding:12px 0;border-top:1px solid var(--line);min-width:0;overflow-wrap:anywhere}
+.inlineEdit>summary{cursor:pointer;color:var(--moss);font-weight:700;font-size:14px}
+.inlineEdit[open]>summary{margin-bottom:12px}
+.inlineEdit :global(.input),.inlineEdit :global(.textarea),.inlineEdit :global(.select){width:100%;max-width:100%;box-sizing:border-box}
+.inlineEdit :global(.btn){white-space:normal;max-width:100%}
