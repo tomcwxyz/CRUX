@@ -8,11 +8,13 @@ import { EvidenceEditor } from "../components/evidence-editor";
 const funding = parsePortableBundle(fundingJson as unknown);
 
 describe("evidence and disclosure reading", () => {
-  it("starts manual evidence with two questions and internal visibility", () => {
+  it("starts manual evidence with contextual prompts and internal visibility", () => {
     const html = renderToStaticMarkup(
       <EvidenceEditor bundle={funding} claimId={funding.claims[0]!.id} onBundleChange={() => undefined} />,
     );
-    expect(html).toContain("What did you check or find?");
+    expect(html).toContain("What could someone examine, and what does it show?");
+    expect(html).toContain("Is the underlying material available?");
+    expect(html).toContain("Who may see this evidence description and any source link?");
     expect(html).toContain("Does it support what you");
     expect(html).toContain("Add source, limitations or sharing details");
     expect(html).toContain('value="internal" selected=""');

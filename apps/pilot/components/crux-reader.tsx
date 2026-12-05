@@ -49,7 +49,7 @@ const audiences: Audience[] = ["internal", "public", "affected_party"];
 const questions: Array<{ id: Question; number: string; title: string; copy: string }> = [
   { id: "where", number: "01", title: "Where is AI involved?", copy: "Follow the real-world process. AI should appear as one step in the work, not the whole story." },
   { id: "power", number: "02", title: "What power does it have?", copy: "What AI can influence or cause, and where human authority sits before anything consequential happens." },
-  { id: "believe", number: "03", title: "What supports this?", copy: "What the organisation says, kept separate from the evidence someone can actually inspect." },
+  { id: "believe", number: "03", title: "What supports this?", copy: "What the organisation says, kept separate from the evidence described or made available to the reader." },
   { id: "happened", number: "04", title: "What happened here?", copy: "A particular case is different from the general description: what AI contributed, who acted and what followed." },
 ];
 
@@ -246,7 +246,7 @@ function ClaimStack({ claim, audience }: { claim: ReaderClaim; audience: Audienc
       </div>
       {claim.evidence.length ? claim.evidence.map((evidence) => (
         <div className={`${styles.row} ${styles.showsRow}`} key={evidence.id}>
-          <Label tone="shows" text="SHOWS" hint="Evidence we can inspect" />
+          <Label tone="shows" text="SHOWS" hint="Evidence descriptions and available sources" />
           <div>
             <strong>{evidence.summary}</strong>
             <p><span className={evidence.tone === "supports" ? styles.supports : styles.caution}>{evidence.tone === "supports" ? "✓" : "△"} {evidence.relationship}</span> · {evidence.kind}</p>
