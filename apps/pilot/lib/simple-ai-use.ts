@@ -1,5 +1,6 @@
 import type { CruxPortableBundle } from "@crux/formats";
 import type { ProcessNode } from "@crux/schemas";
+import { appendManualEvidence } from "./authoring";
 import { createStarterBundle } from "./starter";
 
 export type SimpleRole = "assist" | "recommend" | "decide" | "act" | "unsure";
@@ -13,6 +14,9 @@ export type SimpleUseAnswers = {
   control: SimpleControl;
   consequential: boolean;
   peopleAffected: string;
+  tools?: string;
+  practice?: string;
+  evidence?: string;
 };
 
 /** Real agency/authority is never inferred from a name or a text description. */
@@ -34,7 +38,7 @@ export function makeSimpleAIUseRecord(
     throw new Error("Before creating this record, confirm the AI's powers and any action limits in the detailed editor.");
   }
 
-  const bundle = createStarterBundle(now);
+  let bundle = createStarterBundle(now);
   const organisation = bundle.organisations[0]!;
   const use = bundle.ai_uses[0]!;
   const system = bundle.systems[0]!;
@@ -133,6 +137,13 @@ export function makeSimpleAIUseRecord(
       applies_to: [{ kind: "system_version", ref: version.id }],
     });
   }
+  const tools = (answers.tools ?? "").split(/\n/).map(s=>s.trim()).filter(Boolean);
+  if (tools.length) {
+    // Keep the process-linked model placeholder: an application name is not an exact model identifier.
+    tools.forEach((name,index)=>version.components.push({id:"component:declared-tool-"+(index+1),kind:"application",name:name.slice(0,240),externally_provided:true,disclosure:"internal",external_refs:[]}));
+  }
+  if (answers.practice?.trim()) bundle.claims.push({...primaryClaim,id:"claim:practice-initial",statement:answers.practice.trim(),disclosure:"internal"});
+  if (answers.evidence?.trim()) bundle=appendManualEvidence(bundle,primaryClaim.id,{summary:answers.evidence.trim(),kind:"other",relationship:"inconclusive",disclosure:"internal",limitations:["Material described by the author; availability and independent examination have not been established."]},now).bundle;
   return bundle;
 }
 
