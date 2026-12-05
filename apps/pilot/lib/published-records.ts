@@ -33,3 +33,16 @@ export async function withdrawPublication(id:string,key:string){
  const rows=await db()`update crux_publications set withdrawn_at=now() where id=${id} and management_hash=${digest(key)} and withdrawn_at is null returning id`;
  return rows.length===1;
 }
+
+export async function appendPublication(id:string,key:string,record:CruxDisclosureBundle){
+ if(!validRecordId(id)||!validManagementKey(key)||record.disclosure_level!=="public")return null;
+ const full=await portableRecord(record),embed=await portableEmbed(record);
+ return db().begin(async sql=>{
+  const owned=await sql`select id from crux_publications where id=${id} and management_hash=${digest(key)} and withdrawn_at is null for update`;
+  if(!owned.length)return null;
+  const latest=await sql`select coalesce(max(version),0)::integer as version from crux_publication_versions where publication_id=${id}`;
+  const version=Number(latest[0]?.version)+1;
+  await sql`insert into crux_publication_versions (publication_id,version,payload,full_html,embed_html,fingerprint) values (${id},${version},${full.json},${full.html},${embed.fragment},${full.hash})`;
+  return {id,version,fingerprint:full.hash};
+ });
+}
