@@ -213,6 +213,13 @@ export const discoverAIFromSourceSnapshot = (input: SourceSnapshotInput): Discov
       });
     }
 
+    // Record only recognised model identifiers, never arbitrary config values or prompt text.
+    const modelPattern = /\bmodel\s*[:=]\s*["\x27]((?:claude|gpt|o[134]|gemini|mistral|llama|deepseek|qwen)[-\w.]{1,100})["\x27]/gi;
+    for (const match of file.content.matchAll(modelPattern)) {
+      const line = lineNumber(file.content, match.index!);
+      signals.push({id:idFor("model-config",file.path,line),kind:"provider_configuration",label:"Configured model: "+match[1]!,confidence:"medium",...(workflow?{workflow_hint:workflow.hint,candidate_label:workflow.label,scope_hint:"use" as const}:{scope_hint:"shared" as const}),evidence:[{path:file.path,line,detail:"Literal model configuration detected; actual runtime selection may differ."}]});
+    }
+
     const review = /\b(?:human[_ -]?review|reviewBeforeEffect|approve[A-Z_ -]?|reviewRecommendation)\b/i.exec(file.content);
     if (review) {
       const line = lineNumber(file.content, review.index);

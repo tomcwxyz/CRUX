@@ -1,0 +1,48 @@
+import postgres from "postgres";
+import { randomBytes, createHash } from "node:crypto";
+import { portableRecord } from "./portable-record";
+import { portableEmbed } from "./portable-embed";
+import type { CruxDisclosureBundle } from "@crux/formats";
+
+let connection: ReturnType<typeof postgres> | undefined;
+export const publicationConfigured = () => Boolean(process.env.CRUX_PUBLICATION_DATABASE_URL);
+const db = () => {
+ if (!process.env.CRUX_PUBLICATION_DATABASE_URL) throw new Error("Hosted publishing is not configured.");
+ return connection ??= postgres(process.env.CRUX_PUBLICATION_DATABASE_URL,{max:2,prepare:false});
+};
+const digest=(s:string)=>createHash("sha256").update(s).digest("hex");
+export const validRecordId=(s:string)=>/^[a-f0-9]{32}$/.test(s);
+export const validManagementKey=(s:string)=>/^[a-f0-9]{64}$/.test(s);
+export async function createPublication(record:CruxDisclosureBundle) {
+ if(record.format!=="crux-disclosure/0.1"||record.disclosure_level!=="public")throw new Error("Only a reviewed public disclosure may be published.");
+ const full=await portableRecord(record),embed=await portableEmbed(record);
+ const id=randomBytes(16).toString("hex"),key=randomBytes(32).toString("hex");
+ await db().begin(async sql=>{
+  await sql`insert into crux_publications (id, management_hash) values (${id},${digest(key)})`;
+  await sql`insert into crux_publication_versions (publication_id,version,payload,full_html,embed_html,fingerprint) values (${id},1,${full.json},${full.html},${embed.fragment},${full.hash})`;
+ });
+ return {id,key,version:1,fingerprint:full.hash};
+}
+export async function getPublication(id:string,version?:number){
+ if(!validRecordId(id))return null;
+ const rows=await db()`select v.version,v.payload,v.full_html,v.embed_html,v.fingerprint from crux_publication_versions v join crux_publications p on p.id=v.publication_id where p.id=${id} and p.withdrawn_at is null and (${version??null}::integer is null or v.version=${version??null}) order by v.version desc limit 1`;
+ return rows[0]??null;
+}
+export async function withdrawPublication(id:string,key:string){
+ if(!validRecordId(id)||!validManagementKey(key))return false;
+ const rows=await db()`update crux_publications set withdrawn_at=now() where id=${id} and management_hash=${digest(key)} and withdrawn_at is null returning id`;
+ return rows.length===1;
+}
+
+export async function appendPublication(id:string,key:string,record:CruxDisclosureBundle){
+ if(!validRecordId(id)||!validManagementKey(key)||record.disclosure_level!=="public")return null;
+ const full=await portableRecord(record),embed=await portableEmbed(record);
+ return db().begin(async sql=>{
+  const owned=await sql`select id from crux_publications where id=${id} and management_hash=${digest(key)} and withdrawn_at is null for update`;
+  if(!owned.length)return null;
+  const latest=await sql`select coalesce(max(version),0)::integer as version from crux_publication_versions where publication_id=${id}`;
+  const version=Number(latest[0]?.version)+1;
+  await sql`insert into crux_publication_versions (publication_id,version,payload,full_html,embed_html,fingerprint) values (${id},${version},${full.json},${full.html},${embed.fragment},${full.hash})`;
+  return {id,version,fingerprint:full.hash};
+ });
+}

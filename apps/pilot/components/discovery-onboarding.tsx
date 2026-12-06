@@ -8,6 +8,7 @@ import { portableBundleFromDiscoveryDeclaration, type CruxPortableBundle } from 
 import { actionControlLabel, actionControlOptions } from "../lib/labels";
 import { savePendingReviewRecord, takePendingConnection } from "../lib/connection-handoff";
 import { buildReaderModel } from "../lib/reader-model";
+import { discoveryPrefill } from "../lib/discovery-prefill";
 import { SimpleUseCard } from "./simple-use-card";
 import openRecsJson from "../../../examples/discovery/open-recs.json";
 
@@ -147,10 +148,14 @@ export function DiscoveryOnboarding({
     });
   }, [report, candidate, canConfirm, organisationName, purpose, affected, consequential, power, actionControl, decisionAuthority]);
 
-  const confirmedBundle = useMemo(
-    () => declaration ? portableBundleFromDiscoveryDeclaration(declaration) : null,
-    [declaration],
-  );
+  const confirmedBundle = useMemo(() => {
+    if (!declaration || !candidate) return null;
+    const bundle=portableBundleFromDiscoveryDeclaration(declaration);
+    const models=discoveryPrefill(report,candidate).models;
+    const version=bundle.system_versions[0];
+    if(version) models.forEach((model,index)=>version.components.push({id:"component:configured-model-"+(index+1),kind:"model",name:"Configured model (source scan)",model_identifier:{status:"known",value:model.name},externally_provided:true,disclosure:"internal",external_refs:[]}));
+    return bundle;
+  }, [declaration,report,candidate]);
   const confirmedModel = useMemo(
     () => confirmedBundle ? buildReaderModel({ kind: "working", bundle: confirmedBundle }) : null,
     [confirmedBundle],
@@ -160,6 +165,7 @@ export function DiscoveryOnboarding({
 
   const stageIndex = { connect: 0, discover: 1, confirm: 2, observe: 3 }[stage];
   const goDiscover = () => setStage("discover");
+  const suggestion = discoveryPrefill(report, candidate);
   const goConfirm = () => setStage("confirm");
   const repositoryName = (() => {
     if (report.source.external_ref) {
@@ -391,7 +397,7 @@ export function DiscoveryOnboarding({
                   })}
                 </div>
                 <div>
-                  <h4>CRUX still needs you</h4>
+                  <h4>CRUX still needs you</h4>{suggestion.models.length>0 && <p className="detail">Configured model candidates: {suggestion.models.map(m=>m.name).join(", ")}. Runtime selection may differ. These remain private in the draft.</p>}
                   {candidate.unanswered.map((question) => <div className="unknown" key={question}><b>○</b><span>{questionCopy[question]}</span></div>)}
                   <div className="detail">These are not scanner failures. They are questions whose answers belong to people, not source code.</div>
                 </div>
@@ -407,7 +413,7 @@ export function DiscoveryOnboarding({
                 {handoffName ? <p className="detail">We brought your description of “{handoffName}”. Check that this discovered workflow is the same use before confirming. Your earlier evidence is not automatically attached.</p> : null}
                 <div className="confirm-grid">
                   <div className="field full"><label>Which organisation is using this?</label><input value={organisationName} onChange={(event)=>setOrganisationName(event.target.value)} placeholder="Organisation name"/><div className="why">A repository owner or account name is not treated as organisational identity.</div></div>
-                  <div className="field full"><label>What is this AI use for?</label><textarea value={purpose} onChange={(event)=>setPurpose(event.target.value)} placeholder="For example: help staff extract recommendations from reports so they can review and track them."/><div className="why">CRUX deliberately did not infer purpose from model calls or filenames.</div></div>
+                  <div className="field full"><label>What is this AI use for?</label>{suggestion.purpose && <div className="why"><strong>Suggested technical starting point</strong><p>{suggestion.purpose}</p><p>Source: {suggestion.paths.join(", ") || "Scoped model-call signals"}</p><button className="btn ghost" type="button" onClick={()=>{if(!purpose.trim()||window.confirm("Replace your current purpose with this technical starting point?"))setPurpose(suggestion.purpose.replace(" Describe what this contributes to the work and why it is used.",""));}}>Use as starting point</button></div>}<textarea value={purpose} onChange={(event)=>setPurpose(event.target.value)} placeholder="For example: help staff extract recommendations from reports so they can review and track them."/><div className="why">Confirm the organisational purpose yourself. Technical suggestions are not verified descriptions of intent.</div></div>
                   <div className="field"><label>Who can be affected by it?</label><input value={affected} onChange={(event)=>setAffected(event.target.value)} placeholder="Comma-separated, e.g. staff, report authors"/></div>
                   <div className="field"><label>Could it materially affect a person, service, opportunity or entitlement?</label><select value={consequential} onChange={(event)=>setConsequential(event.target.value)}><option value="">Choose…</option><option value="no">No</option><option value="yes">Yes</option></select></div>
                   <div className="field"><label>What can the AI do here?</label><select value={power} onChange={(event)=>setPower(event.target.value)}><option value="">Choose…</option><option value="suggest">Suggest</option><option value="recommend">Recommend</option><option value="decide">Decide</option><option value="act">Act</option></select><div className="why">This maps plain language to CRUX influence/agency underneath.</div></div>
