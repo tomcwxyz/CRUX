@@ -19,6 +19,9 @@ export function PublicExportReview({bundle,onChange,onExport,busy}:{bundle:CruxP
  return <section style={{display:"grid",gap:12,border:"1px solid var(--line)",borderRadius:16,padding:20}}>
  <h3>Review what will be included in your public record</h3>
  <p>Nothing is uploaded. Choose which existing descriptions to include. An evidence description can be public even when the original material is private.</p>
+ <h4>Record summary</h4>
+ {bundle.ai_uses.map(u=><p key={u.id}><strong>{u.name}</strong> · {u.public_summary||u.purpose}</p>)}
+ {bundle.ai_uses.some(u=>u.disclosure!=="public")&&<><p>This discovered record is private by default. Explicitly include its organisation, workflow name and confirmed summary before exporting.</p><button className="btn" type="button" onClick={()=>{if(!window.confirm("Make the organisation, workflow name, summary and basic process structure public? Review them for private project details first."))return;update(b=>{for(const o of b.organisations)o.disclosure="public";for(const u of b.ai_uses){u.disclosure="public";u.public_summary=u.purpose;}for(const s of b.systems)s.disclosure="public";for(const v of b.system_versions){v.disclosure="public";for(const n of v.process.nodes)if(["input","ai","output"].includes(n.type))n.disclosure="public";}});}}>Include record summary</button></>}
  <h4>Declarations</h4>
  {bundle.claims.map(c=><label key={c.id}><input type="checkbox" checked={c.disclosure==="public"} onChange={e=>{const checked=e.target.checked;update(b=>{const item=b.claims.find(x=>x.id===c.id);if(item)item.disclosure=checked?"public":"internal";if(!checked)for(const link of b.evidence_links.filter(l=>l.claim_ref===c.id)){const evidence=b.evidence.find(x=>x.id===link.evidence_ref);if(evidence)evidence.disclosure="internal";}});}}/> {c.statement}</label>)}
  <h4>AI tools and models</h4>
