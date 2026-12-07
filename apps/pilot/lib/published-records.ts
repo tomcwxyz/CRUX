@@ -5,10 +5,12 @@ import { portableEmbed } from "./portable-embed";
 import type { CruxDisclosureBundle } from "@crux/formats";
 
 let connection: ReturnType<typeof postgres> | undefined;
-export const publicationConfigured = () => Boolean(process.env.CRUX_PUBLICATION_DATABASE_URL);
+const publicationUrl = () => process.env.CRUX_PUBLICATION_DATABASE_URL || process.env.DATABASE_URL;
+export const publicationConfigured = () => Boolean(publicationUrl());
 const db = () => {
- if (!process.env.CRUX_PUBLICATION_DATABASE_URL) throw new Error("Hosted publishing is not configured.");
- return connection ??= postgres(process.env.CRUX_PUBLICATION_DATABASE_URL,{max:2,prepare:false});
+ const url=publicationUrl();
+ if (!url) throw new Error("Hosted publishing is not configured.");
+ return connection ??= postgres(url,{max:2,prepare:false});
 };
 const digest=(s:string)=>createHash("sha256").update(s).digest("hex");
 export const validRecordId=(s:string)=>/^[a-f0-9]{32}$/.test(s);
