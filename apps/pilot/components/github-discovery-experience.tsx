@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { discoveryConnectors } from "@crux/core";
 import { DiscoveryReportSchema, type DiscoveryReport } from "@crux/schemas";
 import { DiscoveryOnboarding } from "./discovery-onboarding";
 import type { CruxPortableBundle } from "@crux/formats";
@@ -39,11 +38,15 @@ type ConnectedRepository = {
 };
 
 const styles = `
-.gh-connect{border:1px solid var(--line);border-radius:24px;background:var(--chalk);overflow:hidden;margin-bottom:18px}.gh-top{padding:clamp(22px,4vw,38px);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,.75fr);gap:28px}.gh-top h2{font-family:Georgia,'Times New Roman',serif;font-size:clamp(34px,4vw,52px);font-weight:400;line-height:1.02;letter-spacing:-.035em;margin:5px 0 10px}.gh-top p{color:var(--muted);line-height:1.55;margin:0}.gh-form{display:grid;gap:10px;margin-top:22px}.repo-row{display:flex;gap:8px}.repo-input,.repo-select{flex:1;min-width:0;border:1px solid var(--line);border-radius:14px;background:white;padding:13px 14px;font:inherit}.repo-input:focus,.repo-select:focus{outline:2px solid rgba(64,88,74,.18);border-color:var(--moss)}.example-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:11px;color:var(--muted)}.example{border:0;background:transparent;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:inherit;padding:0}.boundary{border-left:3px solid var(--moss);padding-left:14px;font-size:12px;line-height:1.55;color:var(--muted)}.boundary strong{color:var(--ink)}.connector-mini{display:grid;gap:8px;margin-top:16px}.connector-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.connector-line:first-child{border-top:0}.connector-line span{font-size:12px}.connector-line small{font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.scan-note{padding:14px 18px;border-top:1px solid var(--line);background:rgba(64,88,74,.035);display:flex;justify-content:space-between;gap:14px;align-items:center;font-size:12px;color:var(--muted)}.scan-error{padding:12px 14px;border-radius:12px;background:rgba(168,76,50,.08);color:var(--rust);font-size:12px;line-height:1.45}.scan-summary{padding:12px 18px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.35);display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:14px}.scan-summary strong{display:block}.scan-summary small{display:block;color:var(--muted);margin-top:3px}.connection-box{margin-top:20px;border:1px solid var(--line);border-radius:17px;padding:16px;background:rgba(64,88,74,.035)}.connection-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.connection-head strong{font-family:Georgia,'Times New Roman',serif;font-size:19px;font-weight:400}.connection-head small{display:block;color:var(--muted);margin-top:3px}.connection-actions{display:flex;gap:8px;flex-wrap:wrap}.connection-box .repo-row{margin-top:13px}.or-divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;margin:18px 0 4px}.or-divider:before,.or-divider:after{content:'';height:1px;background:var(--line);flex:1}@media(max-width:760px){.gh-top{grid-template-columns:1fr}.repo-row,.connection-head{flex-direction:column;align-items:stretch}.scan-summary{align-items:flex-start;flex-direction:column}}
+.gh-connect{border:1px solid var(--line);border-radius:16px;background:var(--chalk);margin-bottom:18px;padding:clamp(18px,3vw,30px)}
+.gh-top{display:grid;gap:20px}.gh-top h2{font:400 clamp(27px,3vw,36px)/1.15 Georgia,serif;letter-spacing:-.025em;margin:4px 0 8px}.gh-top p{color:var(--muted);line-height:1.5;margin:0}
+.gh-methods{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}.gh-method{min-width:0;border-top:1px solid var(--line);padding-top:16px;display:grid;align-content:start;gap:10px}.gh-method h3{font:400 21px/1.3 Georgia,serif;margin:0}.gh-method .method-note{font-size:13px}
+.repo-row{display:grid;gap:8px}.repo-input,.repo-select{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--chalk);padding:11px 12px;font:inherit}.repo-input:focus,.repo-select:focus{outline:2px solid var(--moss);outline-offset:2px}.repo-row .btn{justify-self:start}.connection-head{display:flex;align-items:start;justify-content:space-between;gap:8px}.connection-head small{display:block;color:var(--muted);margin-top:5px}.gh-link{border:0;background:none;text-decoration:underline;text-underline-offset:3px;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;padding:4px}.gh-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.gh-status{font-size:13px;line-height:1.5;color:var(--muted)}.gh-error{border-left:3px solid var(--rust);padding:8px 12px;font-size:13px;color:var(--ink);overflow-wrap:anywhere}.gh-foot{border-top:1px solid var(--line);padding-top:12px;font-size:12px;line-height:1.5;color:var(--muted)}.gh-foot summary{cursor:pointer}.gh-foot p{margin:8px 0 0}.scan-summary{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px;overflow-wrap:anywhere}.scan-summary small{display:block;color:var(--muted);margin-top:3px}
+@media(max-width:700px){.gh-methods{grid-template-columns:1fr;gap:20px}.scan-summary{align-items:flex-start;flex-direction:column}}
 `;
 
 export function GithubDiscoveryExperience({ onReviewConfirmedUse, onBeforeGithubConnect }: { onReviewConfirmedUse?: (bundle: CruxPortableBundle) => void; onBeforeGithubConnect?: () => boolean } = {}) {
-  const [repo, setRepo] = useState("tomcwxyz/open-recs-local");
+  const [repo, setRepo] = useState("");
   const [report, setReport] = useState<DiscoveryReport | null>(null);
   const [scan, setScan] = useState<ScanResponse["scan"] | null>(null);
   const [loading, setLoading] = useState(false);
@@ -70,8 +73,9 @@ export function GithubDiscoveryExperience({ onReviewConfirmedUse, onBeforeGithub
         const repoResult = (await repoResponse.json()) as {
           ok: boolean;
           repositories?: ConnectedRepository[];
+          message?: string;
         };
-        if (!repoResponse.ok || !repoResult.ok) throw new Error("CRUX could not load accessible GitHub repositories. Reconnect your account and try again.");
+        if (!repoResponse.ok || !repoResult.ok) throw new Error("Could not load repositories. " + (repoResult.message?.includes("DECODER") ? "The App private key could not be read. Contact the CRUX administrator." : "Retry or reconnect GitHub."));
         const nextRepositories = repoResult.repositories ?? [];
         setRepositories(nextRepositories);
         setSelectedRepository((current) =>
@@ -95,13 +99,13 @@ export function GithubDiscoveryExperience({ onReviewConfirmedUse, onBeforeGithub
   useEffect(() => {
     const result = new URLSearchParams(window.location.search).get("github");
     const notices: Record<string, string> = {
-      connected: "GitHub authorised. You can now choose an accessible repository.",
+      connected: "",
       "no-repositories": "CRUX is authorised, but no repositories are available to this GitHub account and App installation. Check the App's selected repositories and reconnect.",
       "invalid-state": "GitHub authorisation did not complete securely. Please try connecting again.",
       error: "GitHub authorisation failed. Check that the App is installed and its callback URL is configured correctly.",
       denied: "GitHub authorisation was cancelled. No repositories were connected.",
     };
-    if (result && notices[result]) {
+    if (result && result in notices) {
       setConnectionNotice(notices[result]);
       const url = new URL(window.location.href);
       url.searchParams.delete("github");
@@ -161,7 +165,7 @@ export function GithubDiscoveryExperience({ onReviewConfirmedUse, onBeforeGithub
     await loadConnection();
   };
 
-  const github = discoveryConnectors.find((connector) => connector.id === "github-ship-check");
+
 
   if (report) {
     return (
@@ -200,109 +204,22 @@ export function GithubDiscoveryExperience({ onReviewConfirmedUse, onBeforeGithub
     <section className="gh-connect">
       <style>{styles}</style>
       <div className="gh-top">
-        <div>
-          <div className="eyebrow">01 · Connect</div>
-          <h2>Start with a project you already have.</h2>
-          <p>Use the GitHub App for authorised private repositories, or paste a public repository URL from GitHub, Framagit, GitLab, Codeberg, Gitea or Bitbucket.</p>
-
-          <div className="connection-box">
-            <div className="connection-head">
-              <div>
-                <strong>{status?.connected ? "GitHub connected" : "Choose from GitHub"}</strong>
-                <small>
-                  {connectionLoading
-                    ? "Checking this browser connection…"
-                    : status?.connected
-                      ? `${repositories.length} accessible repositor${repositories.length === 1 ? "y" : "ies"} · browser-scoped connection`
-                      : status?.configured
-                        ? "Authorise CRUX, then choose which repositories the GitHub App may access."
-                        : "Private GitHub access requires one-time administrator setup."}
-                </small>
-              </div>
-              <div className="connection-actions">
-                {status?.connected
-                  ? <button className="btn ghost" type="button" onClick={() => void disconnect()}>Disconnect</button>
-                  : status?.configured
-                    ? <a className="btn primary" href="/api/github/connect" onClick={(event) => { if (onBeforeGithubConnect && !onBeforeGithubConnect()) event.preventDefault(); }}>Connect GitHub</a>
-                    : null}
-              </div>
-            </div>
-
-            {connectionNotice && <p role="status" className="scan-note">{connectionNotice}</p>}
-            {connectionError && <p role="alert" className="scan-error">{connectionError}</p>}
-            {!connectionLoading && status && !status.configured && (
-              <p role="status" className="scan-error">
-                Private GitHub access is not enabled on this deployment. A CRUX administrator needs to register a GitHub App and add its credentials in Vercel. See the{" "}
-                <a href="https://github.com/tomcwxyz/CRUX/blob/main/docs/GITHUB_APP_CONNECTION.md" target="_blank" rel="noreferrer">GitHub App setup guide</a>.
-                Public repository scanning still works.
-              </p>
-            )}
-            {status?.connected && repositories.length === 0 && !connectionLoading && (
-              <p className="scan-error" role="status">No accessible repositories were returned. Check which repositories the CRUX App is installed on, then reconnect.</p>
-            )}
-            {status?.connected && repositories.length > 0 && (
-              <div className="repo-row">
-                <select
-                  className="repo-select"
-                  value={selectedRepository}
-                  onChange={(event) => setSelectedRepository(event.target.value)}
-                  aria-label="Connected GitHub repository"
-                >
-                  {repositories.map((item) => (
-                    <option key={`${item.installation_id}:${item.full_name}`} value={item.full_name}>
-                      {item.full_name}{item.private ? " · private" : ""}{item.user_can_write ? " · can create PR" : ""}
-                    </option>
-                  ))}
-                </select>
-                <button className="btn primary" type="button" onClick={() => void scanConnected()} disabled={loading || !selectedRepository}>
-                  {loading ? "Looking for AI…" : "Discover AI uses"}
-                </button>
-              </div>
-            )}
-          </div>
-
-          <div className="or-divider">or scan a public repository on another forge</div>
-
-          <div className="gh-form">
-            <div className="repo-row">
-              <input
-                className="repo-input"
-                value={repo}
-                onChange={(event) => setRepo(event.target.value)}
-                onKeyDown={(event) => { if (event.key === "Enter" && !loading) void scanRepo(); }}
-                placeholder="https://framagit.org/group/project or https://codeberg.org/owner/repo"
-                aria-label="Public Git repository URL"
-              />
-              <button className="btn" type="button" onClick={() => void scanRepo()} disabled={loading || !repo.trim()}>
-                {loading ? "Looking for AI…" : "Scan public repo"}
-              </button>
-            </div>
-            <div className="example-row">
-              <span>Try the first regression:</span>
-              <button className="example" type="button" onClick={() => setRepo("tomcwxyz/open-recs-local")}>tomcwxyz/open-recs-local</button>
-              <span>or</span>
-              <button className="example" type="button" onClick={() => setRepo("tomcwxyz/soundings")}>tomcwxyz/soundings</button>
-            </div>
-            {error && <div className="scan-error">{error}</div>}
-          </div>
+        <header><h2>Discover AI in a project</h2><p>Choose a GitHub repository or enter a public repository address.</p></header>
+        <div className="gh-methods">
+          <section className="gh-method">
+            <div className="connection-head"><div><h3>GitHub</h3><small>{connectionLoading ? "Checking connection…" : connectionError ? "Repository access unavailable" : status?.connected ? repositories.length + " accessible repositories" : "Public and private repositories"}</small></div>
+            {status?.connected && <button className="gh-link" type="button" onClick={()=>void disconnect()} disabled={loading||connectionLoading}>Disconnect</button>}</div>
+            {!connectionLoading && connectionError ? <div className="gh-error" role="alert">{connectionError}<div className="gh-actions"><button className="gh-link" type="button" onClick={()=>void loadConnection()}>Retry</button></div></div> :
+              !connectionLoading && status?.connected ? repositories.length ? <div className="repo-row"><label htmlFor="gh-project">Repository</label><select id="gh-project" className="repo-select" value={selectedRepository} onChange={e=>setSelectedRepository(e.target.value)} disabled={loading}>{repositories.map(item=><option key={item.installation_id+":"+item.full_name} value={item.full_name}>{item.full_name}{item.private?" · private":""}</option>)}</select><button className="btn primary" type="button" disabled={loading||!selectedRepository} onClick={()=>void scanConnected()}>Discover AI uses</button></div> : <p className="gh-status">No repositories available. Check the repositories selected in your GitHub App installation, then reconnect.</p> :
+              !connectionLoading && status?.configured ? <div className="repo-row"><p className="method-note">Authorise read access to selected repositories.</p><a className="btn primary" href="/api/github/connect" onClick={e=>{if(onBeforeGithubConnect&&!onBeforeGithubConnect())e.preventDefault();}}>Connect GitHub</a></div> :
+              !connectionLoading && <p className="gh-status">GitHub login is not configured. Public scans are available.</p>}
+            {!connectionLoading&&!connectionError&&!status?.connected&&connectionNotice&&<p role="status" className="gh-status">{connectionNotice}</p>}
+          </section>
+          <section className="gh-method"><h3>Public repository</h3><p className="method-note">GitHub, GitLab, Framagit, Codeberg, Gitea or Bitbucket.</p><form className="repo-row" onSubmit={e=>{e.preventDefault();if(!loading&&repo.trim())void scanRepo();}}><label htmlFor="public-repo">Repository URL</label><input id="public-repo" className="repo-input" placeholder="https://github.com/owner/repository" value={repo} onChange={e=>setRepo(e.target.value)} disabled={loading}/><button className="btn" type="submit" disabled={loading||!repo.trim()}>Scan public repository</button></form></section>
         </div>
-
-        <div>
-          <div className="boundary">
-            <strong>Discovery, not declaration.</strong><br/>
-            CRUX may recognise model calls, SDKs, providers and workflow boundaries. It will not infer why the organisation uses AI, who is affected or who has authority.
-          </div>
-          <div className="connector-mini">
-            <div className="connector-line"><span>{github?.name ?? "GitHub project"}</span><small>working pilot</small></div>
-            <div className="connector-line"><span>Public GitLab / Framagit / Codeberg / Gitea / Bitbucket</span><small>read-only</small></div>
-            <div className="connector-line"><span>Private GitHub access</span><small>{status?.configured ? "GitHub App" : "needs app config"}</small></div>
-            <div className="connector-line"><span>Ship Check deeper/local scan</span><small>helper</small></div>
-          </div>
-        </div>
-      </div>
-      <div className="scan-note">
-        <span>{loading ? "Reading the repository map and a bounded set of likely source/config files…" : "CRUX reads only a bounded public snapshot or an authorised GitHub repository. Docs, tests and fixtures are excluded from primary evidence."}</span>
-        <span>No prompts or model outputs are requested.</span>
+        {loading&&<p role="status" aria-live="polite">Scanning source and configuration files…</p>}
+        {error&&<div className="gh-error" role="alert">{error}</div>}
+        <details className="gh-foot"><summary>What does CRUX read?</summary><p>CRUX reads a bounded set of source and configuration files. It detects technical evidence, not organisational intent or runtime behaviour. Prompt and response content is not included in the discovery report.</p></details>
       </div>
     </section>
   );
