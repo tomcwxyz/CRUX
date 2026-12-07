@@ -220,6 +220,14 @@ export const discoverAIFromSourceSnapshot = (input: SourceSnapshotInput): Discov
       signals.push({id:idFor("model-config",file.path,line),kind:"provider_configuration",label:"Configured model: "+match[1]!,confidence:"medium",...(workflow?{workflow_hint:workflow.hint,candidate_label:workflow.label,scope_hint:"use" as const}:{scope_hint:"shared" as const}),evidence:[{path:file.path,line,detail:"Literal model configuration detected; actual runtime selection may differ."}]});
     }
 
+    // Recognise implementation structure without returning prompt or source text.
+    if (workflow && /\.messages\.create\s*\(/.test(file.content) && /\btool_use\b/.test(file.content) && /\btool_result\b/.test(file.content)) {
+      const line = lineNumber(file.content, file.content.search(/\.messages\.create\s*\(/));
+      signals.push({id:idFor("tool-loop",file.path,line),kind:"tool_boundary",label:"Model requests tools and receives tool results",confidence:"medium",workflow_hint:workflow.hint,candidate_label:workflow.label,scope_hint:"use",evidence:[{path:file.path,line,detail:"Static markers indicate a tool-use loop; tool permissions and runtime behaviour are not established."}]});
+      if (/\bcompose_answer\b/.test(file.content)) signals.push({id:idFor("compose-answer",file.path,line),kind:"workflow_job",label:"Answer composition boundary",confidence:"medium",workflow_hint:workflow.hint,candidate_label:workflow.label,scope_hint:"use",evidence:[{path:file.path,line,detail:"The implementation contains an answer composition boundary."}]});
+      if (/\bmodel\s*=\s*self\.[A-Za-z_]\w*/.test(file.content)) signals.push({id:idFor("dynamic-model",file.path,line),kind:"provider_configuration",label:"Model selected through application configuration",confidence:"medium",workflow_hint:workflow.hint,candidate_label:workflow.label,scope_hint:"use",evidence:[{path:file.path,line,detail:"The model argument refers to an instance property rather than a literal. Exact deployed model remains unknown."}]});
+    }
+
     const review = /\b(?:human[_ -]?review|reviewBeforeEffect|approve[A-Z_ -]?|reviewRecommendation)\b/i.exec(file.content);
     if (review) {
       const line = lineNumber(file.content, review.index);
