@@ -1,6 +1,6 @@
-.record{max-width:900px;margin:0 auto;background:rgba(255,255,255,.94);color:var(--ink);border:1px solid var(--line);border-radius:24px;padding:clamp(20px,4vw,38px)}
+.record{max-width:1240px;min-width:0;margin:0 auto;background:rgba(255,255,255,.94);color:var(--ink);border:1px solid var(--line);border-radius:26px;padding:clamp(22px,3.7vw,48px);box-shadow:var(--shadow);overflow-wrap:anywhere}
 .kicker{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.11em;font-weight:750}
-.record h2{font-family:Georgia,'Times New Roman',serif;font-size:clamp(30px,4vw,46px);line-height:1.1;font-weight:400;margin:12px 0}
+.record>.legacyHeading{font-family:Georgia,'Times New Roman',serif;font-size:clamp(30px,4vw,46px);line-height:1.1;font-weight:400;margin:12px 0}
 .intro{color:var(--ink);font-size:clamp(17px,2vw,20px);line-height:1.5;max-width:66ch;margin:0 0 26px}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 16px}
 .facts section{padding:18px;border:1px solid var(--line);border-radius:17px;background:var(--chalk)}
@@ -30,9 +30,11 @@
 .reasonRow p:last-child{margin-bottom:0}
 .reasonLabel{font-size:12px;color:var(--moss);font-weight:850;letter-spacing:.07em}
 .reasonLabel span{display:block;margin-top:6px;letter-spacing:0;font-size:12px;color:var(--muted);font-weight:450;line-height:1.45}
-.reasonRow:last-child .reasonLabel{color:var(--rust)}
+
 .caseSummary{border:1px solid var(--line);border-left:4px solid var(--moss);border-radius:16px;padding:18px 20px;margin:18px 0;background:rgba(64,88,74,.045)}
 .caseSummary p{line-height:1.5;margin:12px 0 0}
 .caseNote{padding:16px 20px;border-left:3px solid var(--rust);background:rgba(168,76,50,.05);font-size:14px;line-height:1.5;margin:16px 0}
 .caseNote strong{color:var(--rust);margin-right:8px;font-size:12px;letter-spacing:.06em}
 @media(max-width:650px){.reasonRow{grid-template-columns:1fr;gap:8px;padding:15px}.reasonLabel span{display:inline;margin-left:8px}.caseSummary{padding:16px}}
+
+.editSlot{grid-column:2;min-width:0}.check h3{font-family:Georgia,'Times New Roman',serif;font-size:clamp(22px,2.5vw,29px);font-weight:400;letter-spacing:-.02em}.reasoning{border-radius:18px}.reasonRow{padding:22px 20px}.reasonRow:has(+ .reasonRow) .reasonLabel{color:var(--moss)}@media(max-width:650px){.editSlot{grid-column:1}.reasonRow{padding:16px}.record{padding:21px 17px}}

@@ -7,7 +7,7 @@ import fundingJson from "../../../examples/funding-review/crux.json";
 import actionJson from "../../../examples/bounded-action/crux.json";
 import { buildReaderModel, type Audience } from "../lib/reader-model";
 import { observedBehaviourForVersion } from "../lib/observed";
-import { ProcessFlow } from "./process-flow";
+import { RecordOverview } from "./record-overview";
 import { SimpleUseCard } from "./simple-use-card";
 import styles from "./simple-examples.module.css";
 
@@ -40,8 +40,6 @@ export function SimpleExamples() {
     return observedBehaviourForVersion(bundle, system?.current_version_ref);
   }, [bundle, audience]);
 
-  const authority = model.decisions[0]?.authority ?? model.humanCheckpoint ?? model.canActAlone;
-  const lastStep = model.process?.steps.at(-1)?.name;
   const caseRecord = audience === "affected_party" ? model.cases[0] : undefined;
 
   return (
@@ -77,36 +75,8 @@ export function SimpleExamples() {
         </section>
       ) : (
         <>
-          <section className={styles.overview} aria-label="The AI process">
-            <header className={styles.overviewHeader}>
-              <div className={styles.overviewIntro}>
-                <span className={styles.kicker}>The process at a glance</span>
-                <h2>{model.use.name}</h2>
-                <p>{model.use.summary ?? "No plain-language description has been recorded."}</p>
-              </div>
-              {model.use.consequential ? <span className={styles.impact}>May materially affect people</span> : null}
-            </header>
-
-            {model.process?.steps.length ? (
-              <ProcessFlow steps={model.process.steps} prominent />
-            ) : (
-              <p className={styles.missing}>There is no process diagram available in this view yet.</p>
-            )}
-
-            <dl className={styles.takeaways}>
-              <div>
-                <dt>What AI does</dt>
-                <dd>{model.aiCan.join(" · ") || "Not yet recorded"}</dd>
-              </div>
-              <div>
-                <dt>Who decides or acts</dt>
-                <dd>{authority || "Not yet recorded"}</dd>
-              </div>
-              <div>
-                <dt>What follows</dt>
-                <dd>{lastStep ?? "Not yet recorded"}</dd>
-              </div>
-            </dl>
+          <section className={styles.overview}>
+            <RecordOverview model={model}/>
 
             {audience === "affected_party" ? (
               <section className={styles.casePreview} aria-label="What happened in this case">

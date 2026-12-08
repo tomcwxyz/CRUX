@@ -5,6 +5,7 @@ import type { ReaderModel, ReaderCase } from "../lib/reader-model";
 import type { PilotObservedBehaviour } from "../lib/observed";
 import { caseVisibilityCopy, evidenceRelationshipCopy, summariseVisibleEvidence } from "../lib/explanation-summary";
 import { CruxReader } from "./crux-reader";
+import { RecordOverview } from "./record-overview";
 import styles from "./simple-ai-use.module.css";
 
 type SimpleUseCardProps = {
@@ -38,7 +39,6 @@ export function SimpleUseCard({ model, actions, note, observed, showOverview = t
   const observations = model.activity?.modelComparisons ?? 0;
   const attached = model.activity?.attachedObservations ?? 0;
   const differences = model.activity?.differencesToReview ?? 0;
-  const authority = model.decisions[0]?.authority ?? model.humanCheckpoint ?? "Not yet recorded";
   const fields = observed?.comparisons.flatMap((comparison) => comparison.fields) ?? [];
   const checkedFields = fields.filter((field) => field.status === "match" || field.status === "divergence");
   const changedFields = fields.filter((field) => field.status === "divergence");
@@ -53,17 +53,7 @@ export function SimpleUseCard({ model, actions, note, observed, showOverview = t
 
   return (
     <article className={styles.record}>
-      {showOverview ? (
-        <>
-          <div className={styles.kicker}>{model.audience === "internal" ? "Working record" : model.audience === "public" ? "Public explanation" : "Explanation for someone affected"}</div>
-          <h2>{model.use?.name ?? "AI use not yet described"}</h2>
-          <p className={styles.intro}>{model.use?.summary ?? "No explanation has been added."}</p>
-          <div className={styles.facts}>
-            <section><h3>What AI does</h3><p>{model.aiCan.length ? model.aiCan.join(" · ") : "Not yet recorded"}</p></section>
-            <section><h3>Who decides</h3><p>{authority}</p></section>
-          </div>
-        </>
-      ) : null}
+      {showOverview ? <RecordOverview model={model} kicker={model.audience === "internal" ? "Working record" : model.audience === "public" ? "Public explanation" : "Explanation for someone affected"}/> : null}
 
       {editor?.tools}
       {affected && cases.length > 0 ? <CaseSummary item={cases[0]!} /> : null}
@@ -77,7 +67,7 @@ export function SimpleUseCard({ model, actions, note, observed, showOverview = t
               {overview.claims ? (editor ? model.claims : model.claims.slice(0, 2)).map((claim) => <p key={claim.id}>{claim.statement}</p>) : <p>No statement has been recorded.</p>}
               {!editor && overview.claims > 2 ? <small>More statements appear in the full explanation.</small> : null}
             </div>
-            {editor?.declarations}
+            {editor?.declarations ? <div className={styles.editSlot}>{editor.declarations}</div> : null}
           </div>
           <div className={styles.reasonRow}>
             <div className={styles.reasonLabel}>SHOWS <span>What the visible evidence says</span></div>
@@ -97,7 +87,7 @@ export function SimpleUseCard({ model, actions, note, observed, showOverview = t
               ) : <p>{model.audience === "internal" ? "No evidence is attached to the statements above yet." : "No evidence is visible in this explanation yet."} These remain statements, not proof.</p>}
               {overview.caveats ? <p className={styles.attention}>Some evidence adds a caveat, challenges a statement or leaves the question unsettled.</p> : null}
             </div>
-            {editor?.evidence}
+            {editor?.evidence ? <div className={styles.editSlot}>{editor.evidence}</div> : null}
           </div>
           {anyGaps || editor?.unknowns ? (
             <div className={styles.reasonRow}>
