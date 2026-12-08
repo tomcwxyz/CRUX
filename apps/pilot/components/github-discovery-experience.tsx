@@ -106,7 +106,7 @@ export function GithubDiscoveryExperience({ onReviewConfirmedUse, onBeforeGithub
       denied: "GitHub authorisation was cancelled. No repositories were connected.",
     };
     if (result && result in notices) {
-      setConnectionNotice(notices[result]);
+      setConnectionNotice(notices[result] ?? "");
       const url = new URL(window.location.href);
       url.searchParams.delete("github");
       window.history.replaceState(null, "", url.pathname + url.search + url.hash);
