@@ -2,9 +2,10 @@
 import {useState} from "react";
 import {redactBundle,portableBundleSchema,validateBundleReferences,type CruxPortableBundle} from "@crux/formats";
 import {HostedPublication} from "./hosted-publication";
+import styles from "./publication.module.css";
 import {portableEmbed} from "../lib/portable-embed";
 import {availableEvidenceDisclosures} from "../lib/evidence-disclosure";
-export function PublicExportReview({bundle,onChange,onExport,busy}:{bundle:CruxPortableBundle;onChange:(b:CruxPortableBundle)=>void;onExport:()=>void;busy:boolean}){
+export function PublicExportReview({bundle,onChange,onExport,busy,recordId=null}:{bundle:CruxPortableBundle;onChange:(b:CruxPortableBundle)=>void;onExport:()=>void;busy:boolean;recordId?:string|null}){
  const [error,setError]=useState("");
  const [copied,setCopied]=useState("");
  function saveFile(content:string,name:string,type:string){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
@@ -16,7 +17,7 @@ export function PublicExportReview({bundle,onChange,onExport,busy}:{bundle:CruxP
  function update(edit:(b:CruxPortableBundle)=>void){
   try{const next=structuredClone(bundle);edit(next);const parsed=portableBundleSchema.parse(next);if(!validateBundleReferences(parsed).valid)throw new Error("Invalid record references");onChange(parsed);setError("");}catch(e){setError(e instanceof Error?e.message:"Could not update disclosure.");}
  }
- return <section style={{display:"grid",gap:12,border:"1px solid var(--line)",borderRadius:16,padding:20}}>
+ return <section className={styles.publicReview}>
  <h3>Review what will be included in your public record</h3>
  <p>Nothing is uploaded. Choose which existing descriptions to include. An evidence description can be public even when the original material is private.</p>
  <h4>Record summary</h4>
@@ -44,6 +45,6 @@ export function PublicExportReview({bundle,onChange,onExport,busy}:{bundle:CruxP
  <p>{publicRecord.claims.length} declarations · {publicRecord.evidence.length} evidence descriptions · {visibleComponents.size} disclosed components</p>
  <button className="btn primary" disabled={busy} onClick={onExport}>{busy?"Preparing…":"Download reviewed public HTML"}</button>
  <details><summary>Website and developer options</summary><p>Paste the HTML into your website or application. Host the JSON alongside it, for example at /.well-known/crux.json for a single disclosure. These are static snapshots; regenerate them when the record changes.</p><div style={{display:"grid",gap:8}}><button className="btn" onClick={()=>saveFile(JSON.stringify(publicRecord,null,2),"crux.json","application/json")}>Download public JSON</button><button className="btn" onClick={()=>void exportEmbed(true)}>Copy accessible embed HTML</button><button className="btn" onClick={()=>void exportEmbed()}>Download embed HTML</button></div>{copied&&<p role="status">{copied}</p>}</details>
- <HostedPublication record={publicRecord}/>
+ <HostedPublication record={publicRecord} recordId={recordId}/>
  </section>;
 }

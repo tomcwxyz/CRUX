@@ -503,7 +503,7 @@ export function SimpleAIUseWorkbench() {
           {error && <p role="alert" className={styles.error}>{error}</p>}
           <div className={styles.next} id="public-export-review">
             {sharing && <h3>Share your record</h3>}
-            {sharing && canonical && <PublicExportReview bundle={canonical} onChange={setBundle} onExport={()=>void exportExplanation()} busy={exporting}/>}
+            {sharing && canonical && <PublicExportReview key={canonical.ai_uses[0]?.id??"record"} recordId={savedRecordId} bundle={canonical} onChange={setBundle} onExport={()=>void exportExplanation()} busy={exporting}/>}
             {savedMessage && <p role="status">{savedMessage}</p>}
             <details className={styles.inlineEdit}><summary>Other options</summary>
               <div className={styles.actions}><button className="btn" onClick={connectProject}>Connect a project (optional)</button>{canonical && <button className="btn" onClick={()=>download(canonical,"crux-ai-use.json")}>Download editable backup</button>}<Link className="btn ghost" href="/records">Saved records</Link></div>

@@ -9,6 +9,7 @@ import {
 import { savePendingBrowserRecord } from "../lib/connection-handoff";
 import { redactBundle } from "@crux/formats";
 import { portableRecord } from "../lib/portable-record";
+import {readLocalPublication,forgetLocalPublication} from "../lib/local-publication";
 import styles from "./browser-records-workbench.module.css";
 
 const dateLabel = (value: string) =>
@@ -76,6 +77,7 @@ export function BrowserRecordsWorkbench() {
   const remove = (id: string) => {
     try {
       deleteBrowserRecord(window.localStorage, id);
+      forgetLocalPublication(window.localStorage,id);
       setRecords(readBrowserRecords(window.localStorage));
       setRemoving(null);
       setError("");
@@ -120,6 +122,7 @@ export function BrowserRecordsWorkbench() {
           {visible.length ? <div className={styles.list}>
             {visible.map((record) => {
               const summary = reviewSignals(record.bundle);
+              const publication = readLocalPublication(window.localStorage,record.id);
               return (
                 <article key={record.id} className={styles.record}>
                   <div className={styles.recordHead}>
@@ -148,6 +151,7 @@ export function BrowserRecordsWorkbench() {
                       <ul>{record.changesSinceLastSave.map((change) => <li key={change}>{change}</li>)}</ul>
                     </details>
                   ) : null}
+                  {publication ? <p className={styles.quiet}><a href={"/r/"+publication.id} target="_blank" rel="noreferrer">Public record · version {publication.version} ↗</a> · Manage through Open and review → Share record.</p>:null}
                   <div className={styles.actions}>
                     <button className="btn primary" type="button" onClick={() => open(record)}>Open and review →</button>
                     <button className="btn ghost" type="button" onClick={() => downloadRecord(record)}>Download private JSON backup</button>
@@ -155,7 +159,7 @@ export function BrowserRecordsWorkbench() {
                     <button className="btn ghost" type="button" onClick={() => setRemoving(record.id)}>Remove from browser</button>
                   </div>
                   {removing === record.id ? <div className={styles.removeConfirm}>
-                    <p>Remove this browser copy? This cannot be undone here. Download a backup first if you need one.</p>
+                    <p>Remove this browser copy and any locally remembered publication key? This does not withdraw a public record. Download both backups first if you need them.</p>
                     <button className="btn" type="button" onClick={() => remove(record.id)}>Yes, remove</button>
                     <button className="btn ghost" type="button" onClick={() => setRemoving(null)}>Cancel</button>
                   </div> : null}
