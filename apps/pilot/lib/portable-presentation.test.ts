@@ -13,6 +13,10 @@ describe("shared process-first portable presentation",()=>{
    expect(html).toContain("How the work happens");
    expect(html).toContain("AI stops here");
    expect(html).toContain("Who decides or acts");
+   expect(html).toContain("How do we know?");
+   expect(html).toContain("What the organisation declares");
+   expect(html).toContain("What the visible evidence says");
+   expect(html).toContain("What still needs an answer");
    expect(html.indexOf("How the work happens")).toBeLessThan(html.indexOf("SAYS"));
    expect(html).not.toContain(bundle.ai_uses[0]!.purpose);
    expect(html).not.toContain("<script");
