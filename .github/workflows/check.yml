@@ -91,4 +91,13 @@ jobs:
             if curl -fsS "$CRUX_ACCEPTANCE_URL/api/publications"; then break; fi
             sleep 1
           done
+          export CRUX_ACCEPTANCE_SCREENSHOTS="$RUNNER_TEMP/crux-screenshots"
           node apps/pilot/test/browser-acceptance.mjs
+      - name: Retain synthetic browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: crux-browser-acceptance-screenshots
+          path: ${{ runner.temp }}/crux-screenshots
+          if-no-files-found: ignore
+          retention-days: 7

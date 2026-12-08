@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {readFile} from "node:fs/promises";
+import {readFile,mkdir} from "node:fs/promises";
 import {pathToFileURL} from "node:url";
 
 const {chromium}=await import(pathToFileURL(process.env.CRUX_PLAYWRIGHT_MODULE).href);
@@ -8,6 +8,9 @@ const invitation=process.env.CRUX_PUBLICATION_PILOT_KEY;
 assert(invitation,"Synthetic invitation must be configured in CI");
 const browser=await chromium.launch({headless:true});
 const errors=[];
+const screenshotDir=process.env.CRUX_ACCEPTANCE_SCREENSHOTS;
+if(screenshotDir)await mkdir(screenshotDir,{recursive:true});
+const capture=async(page,width,label)=>{if(screenshotDir)await page.screenshot({path:screenshotDir+"/"+width+"-"+label+".png",fullPage:true,animations:"disabled"});};
 const assertNoOverflow=async(page,label)=>{
   const sizes=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));
   assert(sizes.content<=sizes.viewport+2,label+" overflows: "+JSON.stringify(sizes));
@@ -22,6 +25,7 @@ try{
     await visible(page.getByRole("heading",{name:"Funding review",exact:true}).first());
     await visible(page.getByRole("list",{name:"How the work happens"}).first());
     await assertNoOverflow(page,"Example at "+width);
+    await capture(page,width,"example");
     await page.goto(base+"/author");
     await page.locator("#simple-ai-description").fill("AI supports research and occasional editing; the author retains editorial control.");
     await page.locator("#simple-ai-name").fill("Synthetic blog acceptance");
@@ -38,10 +42,12 @@ try{
     await visible(page.getByRole("heading",{name:"Synthetic blog acceptance",exact:true}));
     await visible(page.getByRole("list",{name:"How the work happens"}));
     await assertNoOverflow(page,"Working record at "+width);
+    await capture(page,width,"working-record");
     await page.getByRole("button",{name:"Save record",exact:true}).click();
     await page.getByRole("button",{name:"Share record",exact:true}).click();
     await visible(page.getByRole("heading",{name:"Review what will be included in your public record"}));
     await assertNoOverflow(page,"Sharing at "+width);
+    await capture(page,width,"sharing");
     const downloadPromise=page.waitForEvent("download");
     await page.getByRole("button",{name:"Download reviewed public HTML",exact:true}).click();
     const download=await downloadPromise;
@@ -85,8 +91,10 @@ try{
     const publicPage=await context.newPage();
     await publicPage.goto(address);
     await assertNoOverflow(publicPage,"Hosted record at "+width);
+    await capture(publicPage,width,"hosted");
     await publicPage.goto(address+"/embed");
     await assertNoOverflow(publicPage,"Hosted embed at "+width);
+    await capture(publicPage,width,"embed");
     await publicPage.close();
     await page.goto(base+"/records");
     await visible(page.getByRole("link",{name:/Public record · version 1/}));

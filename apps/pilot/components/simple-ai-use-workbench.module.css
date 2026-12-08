@@ -54,3 +54,5 @@
 .inlineEdit[open]>summary{margin-bottom:12px}
 .inlineEdit :global(.input),.inlineEdit :global(.textarea),.inlineEdit :global(.select){width:100%;max-width:100%;box-sizing:border-box}
 .inlineEdit :global(.btn){white-space:normal;max-width:100%}
+
+.workbench,.review,.form,.reviewTop>div,.next,.fieldset{min-width:0}.reviewTop h2,.form h2{overflow-wrap:anywhere}.next{overflow-wrap:anywhere}@media(max-width:620px){.reviewTop .actions{width:100%;margin-top:4px}.reviewTop h2{margin-top:8px}.next{padding:18px}.form{padding:20px 17px}}

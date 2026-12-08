@@ -226,7 +226,11 @@ button { color: inherit; }
 
 @media (max-width: 620px) {
   .shell { padding-inline: 13px; }
-  .topbar { align-items: flex-start; }
+  .topbar { align-items: flex-start; flex-wrap: wrap; gap: 14px; }
+  .topbar .brand { min-width: 0; flex-wrap: wrap; }
+  .topbar > .btn { flex: 0 1 auto; max-width: 100%; }
+  .topbar .toolbar-group { min-width: 0; }
+  .topbar .toolbar-group > .btn { flex: 0 1 auto; max-width: 100%; white-space: normal; }
   .top-note { display: none; }
   .hero { padding-top: 34px; }
   .hero h1 { font-size: clamp(44px, 16vw, 68px); }
