@@ -44,7 +44,8 @@ jobs:
           node packages/cli/dist/index.js schema -o /tmp/crux-bundle.schema.json
 
   browser-acceptance:
-    runs-on: ubuntu-latest
+    # Pin the OS to a version supported by the pinned Playwright browser.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     services:
       postgres:
