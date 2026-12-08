@@ -55,7 +55,7 @@ export function SimpleUseCard({ model, actions, note, observed, showOverview = t
     <article className={styles.record}>
       {showOverview ? <RecordOverview model={model} kicker={model.audience === "internal" ? "Working record" : model.audience === "public" ? "Public explanation" : "Explanation for someone affected"}/> : null}
 
-      {editor?.tools}
+      {editor?.tools ?? (showOverview ? <details className={styles.tools}><summary>AI tools and models · {model.tools?.length??0} disclosed</summary>{model.tools?.length?<ul>{model.tools.map((item,index)=><li key={index}><strong>{item.identifier??item.name}</strong> · {item.kind==="model"?"Model":"Application"}{item.kind==="model"&&!item.identifier?" · Exact identifier not disclosed":""}</li>)}</ul>:<p>No tool or model details disclosed in this view.</p>}</details> : null)}
       {affected && cases.length > 0 ? <CaseSummary item={cases[0]!} /> : null}
 
       <section className={styles.check} aria-label="Claims and evidence">
@@ -91,7 +91,7 @@ export function SimpleUseCard({ model, actions, note, observed, showOverview = t
           </div>
           {anyGaps || editor?.unknowns ? (
             <div className={styles.reasonRow}>
-              <div className={styles.reasonLabel}>UNKNOWN <span>What still needs an answer</span></div>
+              <div className={`${styles.reasonLabel} ${styles.unknown}`}>UNKNOWN <span>What still needs an answer</span></div>
               <div>
                 {overview.withoutEvidence > 0 ? <p>{overview.withoutEvidence} statement{overview.withoutEvidence === 1 ? "" : "s"} without visible evidence in this view.</p> : null}
                 {(editor ? model.unknowns : model.unknowns.slice(0, 2)).map((item) => <p key={item}>{item}</p>)}

@@ -1,4 +1,4 @@
-.workspace{max-width:1100px;margin:0 auto;padding-bottom:72px}
+.workspace{max-width:1240px;margin:0 auto;padding-bottom:72px}
 .intro{display:flex;align-items:end;justify-content:space-between;gap:24px;padding:26px 0 28px}
 .intro h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(39px,6vw,65px);font-weight:400;letter-spacing:-.04em;line-height:1.04;max-width:650px;margin:8px 0 12px}
 .intro p{color:var(--muted);font-size:16px;line-height:1.5;max-width:620px;margin:0}
@@ -18,7 +18,7 @@
 .filters button{cursor:pointer;border:1px solid var(--line);border-radius:999px;background:transparent;padding:9px 16px;font:inherit;font-size:13px;font-weight:700;color:var(--ink)}
 .filters button[aria-pressed="true"]{background:var(--moss);border-color:var(--moss);color:var(--chalk)}
 .list{display:grid;gap:16px}
-.record{border:1px solid var(--line);border-radius:22px;background:rgba(255,255,255,.75);padding:clamp(20px,3vw,30px)}
+.record{border:1px solid var(--line);border-radius:22px;background:rgba(255,255,255,.94);padding:clamp(22px,3.7vw,42px);box-shadow:var(--shadow)}
 .recordHead{display:flex;align-items:start;justify-content:space-between;gap:18px}
 .saved{color:var(--muted);font-size:12px}
 .recordHead h3{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:clamp(26px,3vw,37px);margin:8px 0 4px}
@@ -40,3 +40,5 @@
 .removeConfirm button{margin-right:8px}
 .bottomNote{margin-top:22px}
 @media(max-width:660px){.intro,.listHead,.recordHead{flex-direction:column;align-items:stretch}.recordHead{gap:8px}.attention,.difference{max-width:100%;align-self:flex-start}.filters button{flex:1}.actions{flex-direction:column}.actions button{width:100%}}
+
+.quiet a{color:var(--moss);font-weight:700;text-decoration:underline}.recordHead>div{min-width:0;overflow-wrap:anywhere}

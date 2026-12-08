@@ -97,6 +97,7 @@ export type ReaderModel = {
   };
   system?: { name: string; version?: string; agency?: AIAgency };
   aiCan: string[];
+  tools?: Array<{name:string;kind:"application"|"model";identifier?:string}>;
   canActAlone: string;
   humanCheckpoint?: string;
   process?: { name: string; description?: string; steps: ReaderStep[] };
@@ -145,7 +146,7 @@ type Normalised = {
       description?: Maybe<string>;
       nodes: Array<{ id: string; type: string; name: string; description?: Maybe<string> }>;
     };
-    components: Array<{ kind: string; name: string; model_identifier?: Maybe<{ status: string }> }>;
+    components: Array<{ kind: string; name: string; model_identifier?: Maybe<{ status: string; value?: Maybe<string> }> }>;
     decisions: Array<{ id: string; name: string; authority: string; review_before_effect: boolean; challenge?: Maybe<ChallengeInput> }>;
     actions: Array<{
       id: string;
@@ -354,6 +355,7 @@ export const buildReaderModel = (source: ReaderSource, selectedUseId?: string): 
       },
     } : {}),
     aiCan: system ? system.influence.map(influenceLabel) : [],
+    tools: (version?.components??[]).flatMap(c=>c.kind==="application"||c.kind==="model"?[{name:c.name,kind:c.kind as "application"|"model",...(c.model_identifier?.status==="known"&&c.model_identifier.value?{identifier:c.model_identifier.value}:{})}]:[]),
     canActAlone: system ? agencyLabel(system.agency) : "Not recorded",
     ...(humanCheckpoint ? { humanCheckpoint } : {}),
     ...(version ? {

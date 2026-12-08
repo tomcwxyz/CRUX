@@ -38,3 +38,5 @@
 @media(max-width:650px){.reasonRow{grid-template-columns:1fr;gap:8px;padding:15px}.reasonLabel span{display:inline;margin-left:8px}.caseSummary{padding:16px}}
 
 .editSlot{grid-column:2;min-width:0}.check h3{font-family:Georgia,'Times New Roman',serif;font-size:clamp(22px,2.5vw,29px);font-weight:400;letter-spacing:-.02em}.reasoning{border-radius:18px}.reasonRow{padding:22px 20px}.reasonRow:has(+ .reasonRow) .reasonLabel{color:var(--moss)}@media(max-width:650px){.editSlot{grid-column:1}.reasonRow{padding:16px}.record{padding:21px 17px}}
+
+.tools{border-top:1px solid var(--line);padding:16px 0;min-width:0}.tools summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--moss)}.tools li{font-size:14px;line-height:1.6}.tools ul{padding-left:20px}.unknown{color:var(--rust)!important}
