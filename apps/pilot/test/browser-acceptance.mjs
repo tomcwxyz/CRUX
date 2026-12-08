@@ -121,5 +121,45 @@ try{
     await context.close();
     console.log("Passed: "+width+"px browser, authoring, download, preview freshness, PostgreSQL publication, versioning and withdrawal.");
   }
+  // A synthetic GitHub session tests the private-repository UI handoff without
+  // obtaining real credentials or reading a private repository in CI.
+  const context=await browser.newContext({viewport:{width:1440,height:900}});
+  const page=await context.newPage();
+  page.on("pageerror",error=>errors.push(error.message));
+  const report=JSON.parse(await readFile(new URL("../../../examples/discovery/open-recs.json",import.meta.url),"utf8"));
+  await page.route("**/api/github/status",route=>route.fulfill({json:{ok:true,configured:true,connected:true,installation_count:1}}));
+  await page.route("**/api/github/repositories",route=>route.fulfill({json:{ok:true,repositories:[{installation_id:123,full_name:"synthetic/private-workflow",private:true,default_branch:"main",html_url:"https://github.com/synthetic/private-workflow",user_can_write:false}]}}));
+  await page.route("**/api/discover/github",async route=>{
+    const input=route.request().postDataJSON();
+    assert.equal(input.repo,"synthetic/private-workflow");
+    assert.equal(input.installation_id,123);
+    await route.fulfill({json:{ok:true,report,scan:{repository:"synthetic/private-workflow",private:true,branch:"main",tree_truncated:false,files_considered:30,files_read:18,content_chars_read:1000,mode:"github-app"}}});
+  });
+  await page.goto(base+"/author");
+  await page.getByRole("button",{name:"Or connect a project"}).click();
+  await visible(page.locator("#gh-project"));
+  await page.getByRole("button",{name:"Discover AI uses",exact:true}).click();
+  await page.getByRole("button",{name:"Review this AI use",exact:true}).click();
+  const purpose=await page.getByLabel("What is this AI use for?").inputValue();
+  assert(purpose.trim().length>0,"Source-grounded purpose should prefill");
+  assert.equal(await page.getByLabel("Which organisation is using this?").inputValue(),"");
+  assert.equal(await page.getByLabel("Who decides what happens next?").count(),1);
+  assert.equal(await page.getByLabel("Who decides what happens next?").inputValue(),"");
+  await page.getByLabel("Which organisation is using this?").fill("Synthetic organisation");
+  await page.getByLabel("What is this AI use for?").fill("Confirmed synthetic purpose");
+  await page.getByLabel("Could it materially affect a person, service, opportunity or entitlement?").selectOption("no");
+  await page.getByLabel("What can the AI do here?").selectOption("suggest");
+  await page.getByLabel("Who decides what happens next?").selectOption("human");
+  await capture(page,1440,"discovery-confirm");
+  await page.getByRole("button",{name:"Review pre-filled record",exact:true}).click();
+  await visible(page.getByRole("heading",{name:"Does this sound right?"}));
+  await visible(page.getByText("Confirmed synthetic purpose",{exact:true}).first());
+  await visible(page.getByRole("list",{name:"How the work happens"}).first());
+  await page.getByRole("button",{name:"Save record",exact:true}).click();
+  await page.getByRole("button",{name:"Share record",exact:true}).click();
+  await visible(page.getByText("This discovered record is private by default.",{exact:false}));
+  await capture(page,1440,"discovery-working-record");
+  await context.close();
+  console.log("Passed: synthetic private-repository discovery, prefill, confirmation, working record handoff and private-by-default disclosure.");
   assert.deepEqual(errors,[]);
 }finally{await browser.close();}

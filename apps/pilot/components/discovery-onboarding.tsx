@@ -304,10 +304,11 @@ export function DiscoveryOnboarding({
     setOrganisationName("");
     setPurpose("");
     setAffected("");
-    setConsequential(handoffName ? consequential : "");
-    setPower(handoffName ? power : "");
+    setConsequential("");
+    setPower("");
     setActionControl("");
-    setDecisionAuthority(handoffName ? decisionAuthority : "");
+    setDecisionAuthority("");
+    setHandoffName("");
     setNotSure(false);
     setShowPatch(false);
     setPatchReadiness(null);
@@ -403,13 +404,13 @@ export function DiscoveryOnboarding({
                 <h3 style={{fontFamily:"Georgia, 'Times New Roman', serif",fontSize:24,fontWeight:400,margin:"5px 0 6px"}}>Confirm {candidate.name}</h3>
                 {handoffName ? <p className="detail">We brought your description of “{handoffName}”. Check that this discovered workflow is the same use before confirming. Your earlier evidence is not automatically attached.</p> : null}
                 <div className="confirm-grid">
-                  <div className="field full"><label>Which organisation is using this?</label><input value={organisationName} onChange={(event)=>setOrganisationName(event.target.value)} placeholder="Organisation name"/><div className="why">A repository owner or account name is not treated as organisational identity.</div></div>
-                  <div className="field full"><label>What is this AI use for?</label><textarea value={purpose} onChange={(event)=>setPurpose(event.target.value)} placeholder="For example: help staff extract recommendations from reports so they can review and track them."/><div className="why">Where available, the technical description is pre-filled. Edit it to confirm the intended purpose.</div></div>
-                  <div className="field"><label>Who can be affected by it?</label><input value={affected} onChange={(event)=>setAffected(event.target.value)} placeholder="Comma-separated, e.g. staff, report authors"/></div>
-                  <div className="field"><label>Could it materially affect a person, service, opportunity or entitlement?</label><select value={consequential} onChange={(event)=>setConsequential(event.target.value)}><option value="">Choose…</option><option value="no">No</option><option value="yes">Yes</option></select></div>
-                  <div className="field"><label>What can the AI do here?</label><select value={power} onChange={(event)=>setPower(event.target.value)}><option value="">Choose…</option><option value="suggest">Suggest</option><option value="recommend">Recommend</option><option value="decide">Decide</option><option value="act">Act</option></select><div className="why">This maps plain language to CRUX influence/agency underneath.</div></div>
-                  {power !== "act" && <div className="field"><label>Who decides what happens next?</label><select value={decisionAuthority} onChange={(event)=>setDecisionAuthority(event.target.value)}><option value="">Choose…</option><option value="human">A person</option><option value="rule">A set rule</option><option value="ai">AI</option><option value="unknown">Not sure yet</option></select></div>}
-                  {power === "act" && <div className="field"><label>Before the AI action takes effect…</label><select value={actionControl} onChange={(event)=>setActionControl(event.target.value)}><option value="">Choose…</option>{actionControlOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></div>}
+                  <div className="field full"><label htmlFor="crux-discovery-organisation">Which organisation is using this?</label><input id="crux-discovery-organisation" value={organisationName} onChange={(event)=>setOrganisationName(event.target.value)} placeholder="Organisation name"/><div className="why">A repository owner or account name is not treated as organisational identity.</div></div>
+                  <div className="field full"><label htmlFor="crux-discovery-purpose">What is this AI use for?</label><textarea id="crux-discovery-purpose" value={purpose} onChange={(event)=>setPurpose(event.target.value)} placeholder="For example: help staff extract recommendations from reports so they can review and track them."/><div className="why">Where available, the technical description is pre-filled. Edit it to confirm the intended purpose.</div></div>
+                  <div className="field"><label htmlFor="crux-discovery-affected">Who can be affected by it?</label><input id="crux-discovery-affected" value={affected} onChange={(event)=>setAffected(event.target.value)} placeholder="Comma-separated, e.g. staff, report authors"/></div>
+                  <div className="field"><label htmlFor="crux-discovery-impact">Could it materially affect a person, service, opportunity or entitlement?</label><select id="crux-discovery-impact" value={consequential} onChange={(event)=>setConsequential(event.target.value)}><option value="">Choose…</option><option value="no">No</option><option value="yes">Yes</option></select></div>
+                  <div className="field"><label htmlFor="crux-discovery-power">What can the AI do here?</label><select id="crux-discovery-power" value={power} onChange={(event)=>setPower(event.target.value)}><option value="">Choose…</option><option value="suggest">Suggest</option><option value="recommend">Recommend</option><option value="decide">Decide</option><option value="act">Act</option></select><div className="why">This maps plain language to CRUX influence/agency underneath.</div></div>
+                  {power !== "act" && <div className="field"><label htmlFor="crux-discovery-authority">Who decides what happens next?</label><select id="crux-discovery-authority" value={decisionAuthority} onChange={(event)=>setDecisionAuthority(event.target.value)}><option value="">Choose…</option><option value="human">A person</option><option value="rule">A set rule</option><option value="ai">AI</option><option value="unknown">Not sure yet</option></select></div>}
+                  {power === "act" && <div className="field"><label htmlFor="crux-discovery-control">Before the AI action takes effect…</label><select id="crux-discovery-control" value={actionControl} onChange={(event)=>setActionControl(event.target.value)}><option value="">Choose…</option>{actionControlOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></div>}
                 </div>
                 <div className="choice-row" style={{paddingLeft:0,paddingRight:0,paddingBottom:0,background:"transparent",borderTop:0}}><button className="btn primary" type="button" onClick={goObserve} disabled={!canConfirm}>Review pre-filled record</button><button className="btn ghost" type="button" onClick={()=>setStage("discover")}>Back to discovery</button></div>
               </div>
