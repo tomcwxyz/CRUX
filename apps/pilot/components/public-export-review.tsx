@@ -1,5 +1,5 @@
 "use client";
-import {useState} from "react";
+import {useMemo,useState} from "react";
 import {redactBundle,portableBundleSchema,validateBundleReferences,type CruxPortableBundle} from "@crux/formats";
 import {HostedPublication} from "./hosted-publication";
 import styles from "./publication.module.css";
@@ -10,7 +10,7 @@ export function PublicExportReview({bundle,onChange,onExport,busy,recordId=null}
  const [copied,setCopied]=useState("");
  function saveFile(content:string,name:string,type:string){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
  async function exportEmbed(copy=false){try{const result=await portableEmbed(publicRecord);if(copy){await navigator.clipboard.writeText(result.fragment);setCopied("Embed HTML copied.");}else saveFile(result.fragment,"crux-embed.html","text/html;charset=utf-8");setError("");}catch(e){setError(e instanceof Error?e.message:"Could not prepare embed.");}}
- const publicRecord=redactBundle(bundle,"public");
+ const publicRecord=useMemo(()=>redactBundle(bundle,"public"),[bundle]);
  const visibleEvidence=new Set(publicRecord.evidence.map(e=>e.id));
  const visibleComponents=new Set(publicRecord.system_versions.flatMap(v=>v.components.map(c=>c.id)));
  const components=bundle.system_versions.flatMap(v=>v.components.filter(c=>c.kind==="model"||c.kind==="application").map(c=>({version:v.id,component:c})));

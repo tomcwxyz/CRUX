@@ -42,3 +42,52 @@ jobs:
           node packages/cli/dist/index.js ingest-evidence /tmp/crux-with-ci-evidence.json examples/evidence/ci-eval-envelope.json -o /tmp/crux-with-ci-evidence-replayed.json
           node packages/cli/dist/index.js validate /tmp/crux-with-ci-evidence-replayed.json
           node packages/cli/dist/index.js schema -o /tmp/crux-bundle.schema.json
+
+  browser-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: crux_test
+          POSTGRES_PASSWORD: crux_test_only
+          POSTGRES_DB: crux_acceptance
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U crux_test -d crux_acceptance"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      CRUX_PUBLICATION_DATABASE_URL: postgresql://crux_test:crux_test_only@127.0.0.1:5432/crux_acceptance
+      CRUX_PUBLICATION_PILOT_KEY: synthetic-ci-invitation-not-a-production-key
+      CRUX_ACCEPTANCE_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.12.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Prepare temporary publication database
+        run: psql "$CRUX_PUBLICATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f apps/pilot/sql/publications.sql
+      - name: Install browser runner
+        run: |
+          npm install --prefix "$RUNNER_TEMP/crux-browser" --no-save --no-package-lock playwright@1.56.1
+          "$RUNNER_TEMP/crux-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Run production-build browser and database acceptance
+        run: |
+          export CRUX_PLAYWRIGHT_MODULE="$RUNNER_TEMP/crux-browser/node_modules/playwright/index.mjs"
+          pnpm --filter @crux/pilot exec next start -p 3000 > "$RUNNER_TEMP/crux-server.log" 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true; cat "$RUNNER_TEMP/crux-server.log"' EXIT
+          for attempt in $(seq 1 60); do
+            if curl -fsS "$CRUX_ACCEPTANCE_URL/api/publications"; then break; fi
+            sleep 1
+          done
+          node apps/pilot/test/browser-acceptance.mjs
