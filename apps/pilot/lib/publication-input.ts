@@ -40,6 +40,6 @@ export function publicInput(value:unknown):CruxDisclosureBundle{
  const check=(node:unknown,depth=0):void=>{if(depth>40)throw new Error("Disclosure nesting is too deep.");if(Array.isArray(node)){for(const item of node)check(item,depth+1);}else if(object(node)){if("disclosure" in node&&node.disclosure!=="public")throw new Error("Nonpublic content cannot be published.");for(const item of Object.values(node))check(item,depth+1);}};
  check(r);return r;
 }
-export async function checkReviewedFingerprint(record:CruxDisclosureBundle,fingerprint:unknown){
+export async function checkReviewedFingerprint(record:unknown,fingerprint:unknown){
  if(typeof fingerprint!=="string"||fingerprint!==await sha256(JSON.stringify(record,null,2)))throw new Error("Reviewed fingerprint does not match submitted record.");
 }

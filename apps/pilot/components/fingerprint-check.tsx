@@ -1,0 +1,10 @@
+"use client";
+import {useEffect,useState} from "react";
+import {parseDeclaration} from "../lib/declaration";
+import {sha256} from "../lib/portable-record";
+export function FingerprintCheck({id,version}:{id:string;version:string}){
+ const [title,setTitle]=useState(""),[expected,setExpected]=useState(""),[status,setStatus]=useState(""),[busy,setBusy]=useState(false);
+ useEffect(()=>{if(!/^[a-f0-9]{32}$/.test(id)||! /^[1-9][0-9]{0,8}$/.test(version)){setStatus("Invalid record reference.");return;}fetch("/r/"+id+"/v/"+version+"/json",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("Record unavailable.");const body=await r.text();if(await sha256(body)!==r.headers.get("x-crux-fingerprint"))throw new Error("Record fingerprint mismatch.");const d=parseDeclaration(JSON.parse(body));setTitle(d.subject.title);setExpected(d.subject.sha256);setStatus(d.subject.sha256?"Record fingerprint matches its published JSON. Choose a file to check.":"No work fingerprint was declared.");}).catch(e=>setStatus(e.message));},[id,version]);
+ async function check(file:File){setBusy(true);try{if(file.size>100*1024*1024)throw new Error("Choose a file up to 100 MB.");const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await file.arrayBuffer())),b=>b.toString(16).padStart(2,"0")).join("");setStatus(hash===expected?"File matches the declared fingerprint.":"File does not match the declared fingerprint. It may be a different version or have changed.");}catch(e){setStatus(e instanceof Error?e.message:"Could not check file.");}finally{setBusy(false);}}
+ return <section className="stack-lg"><h1>Check a CRUX declaration</h1>{title&&<p>{title} · version {version}</p>}<p>Compare exact file bytes with the creator's declared SHA-256. This does not verify authorship or how the file was made. Your file is never uploaded.</p>{expected&&<><p style={{overflowWrap:"anywhere"}}>Expected: {expected}</p><label>File to check<input type="file" disabled={busy} onChange={e=>{const file=e.target.files?.[0];if(file)void check(file);}}/></label></>}<p role="status">{status}</p></section>
+}
