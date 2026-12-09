@@ -4,7 +4,19 @@
 /* Review list: section labels in the interface face, actions sized to content */
 .publicReview h3{font:400 var(--text-xl)/1.2 var(--font-display);letter-spacing:var(--tracking-tight);margin:0}
 .publicReview h4{font-family:var(--font-sans);font-size:var(--text-sm);font-weight:700;color:var(--ink);letter-spacing:normal;margin:var(--s3) 0 0;padding-top:var(--s4);border-top:1px solid var(--line)}
-.publicReview label{display:flex;gap:var(--s3);align-items:flex-start;font-weight:var(--weight-regular);font-size:var(--text-base)}
-.publicReview label input{margin-top:3px;flex:none}
-.publicReview>.btn,.panel>.btn,.publicReview>button{justify-self:start}
+/* Tick-box options sit beside their text; text fields go full width under their label */
+.publicReview label{display:grid;gap:var(--s2);font-size:var(--text-sm);font-weight:var(--weight-strong);min-width:0}
+.publicReview label :is(input:not([type=checkbox]):not([type=radio]),textarea,select){width:100%;min-width:0;font-weight:var(--weight-regular)}
+.publicReview label:has(>input[type=checkbox]),.publicReview label:has(>input[type=radio]){display:flex;gap:var(--s3);align-items:flex-start;font-size:var(--text-base);font-weight:var(--weight-regular)}
+.publicReview label>input[type=checkbox],.publicReview label>input[type=radio]{margin-top:3px;flex:none}
+.publicReview>button,.publicReview>:global(.btn){justify-self:start}
 .publicReview>p{max-width:var(--measure)}
+/* Nested "Manage an existing publication": its own spaced group, actions sized to content */
+.panel details{display:grid;gap:var(--s3);padding:var(--s4);border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface-raised)}
+.panel details>summary{font-size:var(--text-sm);font-weight:var(--weight-strong)}
+.panel details:not([open]){padding-block:var(--s3)}
+.panel>button,.panel details>button,.panel>:global(.btn){justify-self:start}
+.panel>p{max-width:var(--measure)}
+@media(max-width:620px){.publication>summary{font-size:var(--text-xl)}}
+.panel details>*+*{margin-top:var(--s3)}
+.panel details>button,.panel details>:global(.btn){display:inline-flex;margin-top:var(--s4)}
