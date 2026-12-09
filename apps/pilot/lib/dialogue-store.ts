@@ -21,7 +21,7 @@ export async function submitReply(input:ReturnType<typeof parseReply>){
  where d.id=${input.contributionId} and p.id=${input.id} and p.management_hash=${digest(input.key)} and p.withdrawn_at is null and d.moderation='approved'
  and (${input.revision}::integer is null or exists(select 1 from crux_publication_versions v where v.publication_id=p.id and v.version=${input.revision} and v.version>d.publication_version))
  and not exists(select 1 from crux_dialogue_replies r where r.dialogue_id=d.id and r.moderation='pending')
- returning id`;
+ on conflict do nothing returning id`;
  return rows[0]?.id as string|undefined;
 }
 export async function readDialogue(publicationId:string,owner=false):Promise<Contribution[]>{
@@ -37,13 +37,16 @@ export async function countChallenges(publicationId:string){
  const rows=await publicationDb()`select count(*)::integer as count from crux_dialogue d join crux_publications p on p.id=d.publication_id where p.id=${publicationId} and p.withdrawn_at is null and d.moderation='approved' and d.kind='challenge'`;
  return Number(rows[0]?.count??0);
 }
-export async function moderationQueue(){
- const contributions=await publicationDb()`select d.id,d.publication_id,d.publication_version,d.kind,d.contribution,d.author_label,d.created_at,d.moderation from crux_dialogue d join crux_publications p on p.id=d.publication_id where d.moderation='pending' and p.withdrawn_at is null order by d.created_at limit 100`;
- const replies=await publicationDb()`select r.id,d.publication_id,d.publication_version,d.contribution,r.response,r.disposition,r.revision,r.created_at,r.moderation from crux_dialogue_replies r join crux_dialogue d on d.id=r.dialogue_id join crux_publications p on p.id=d.publication_id where r.moderation='pending' and d.moderation='approved' and p.withdrawn_at is null order by r.created_at limit 100`;
- return {contributions,replies};
+export async function moderationQueue(publicationId:string|null=null){
+ const contributions=await publicationDb()`select d.id,d.publication_id,d.publication_version,d.kind,d.contribution,d.author_label,d.created_at,d.moderation from crux_dialogue d join crux_publications p on p.id=d.publication_id where (d.moderation='pending' or (${publicationId}::text is not null and d.moderation='approved')) and (${publicationId}::text is null or d.publication_id=${publicationId}) and p.withdrawn_at is null order by d.created_at limit 100`;
+ const replies=await publicationDb()`select r.id,d.publication_id,d.publication_version,d.contribution,r.response,r.disposition,r.revision,r.created_at,r.moderation from crux_dialogue_replies r join crux_dialogue d on d.id=r.dialogue_id join crux_publications p on p.id=d.publication_id where (r.moderation='pending' or (${publicationId}::text is not null and r.moderation='approved')) and (${publicationId}::text is null or d.publication_id=${publicationId}) and d.moderation='approved' and p.withdrawn_at is null order by r.created_at limit 100`;
+ const reports=await publicationDb()`select id::text,publication_id,reason,created_at from crux_publication_reports where reviewed_at is null and (${publicationId}::text is null or publication_id=${publicationId}) order by created_at limit 100`;
+ return {contributions,replies,reports};
 }
 export async function moderate(type:"contribution"|"reply",itemId:string,status:"approved"|"rejected"|"hidden"){
  const db=publicationDb();
  const rows=type==="contribution"?await db`update crux_dialogue set moderation=${status},moderated_at=now() where id=${itemId} and ((moderation='pending' and ${status} in ('approved','rejected')) or (moderation='approved' and ${status}='hidden')) returning id`:await db`update crux_dialogue_replies set moderation=${status},moderated_at=now() where id=${itemId} and ((moderation='pending' and ${status} in ('approved','rejected')) or (moderation='approved' and ${status}='hidden')) returning id`;
  return rows.length===1;
 }
+
+export async function reviewReport(id:string){const rows=await publicationDb()`update crux_publication_reports set reviewed_at=now() where id=${id}::bigint and reviewed_at is null returning id`;return rows.length===1;}

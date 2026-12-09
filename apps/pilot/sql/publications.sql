@@ -56,3 +56,6 @@ create table if not exists crux_dialogue_replies (
  moderated_at timestamptz
 );
 create index if not exists crux_dialogue_replies_idx on crux_dialogue_replies(dialogue_id,moderation,created_at);
+
+-- One pending reply per thread, enforced across concurrent requests.
+create unique index if not exists crux_dialogue_one_pending_reply on crux_dialogue_replies(dialogue_id) where moderation='pending';

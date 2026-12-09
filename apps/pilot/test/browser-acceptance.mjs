@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import postgres from "postgres";
+import {randomBytes} from "node:crypto";
 import {readFile,mkdir} from "node:fs/promises";
 import {pathToFileURL} from "node:url";
 
@@ -163,6 +165,33 @@ try{
    await page.getByLabel("Your contribution").fill("Could you clarify the scope?");
    const dl=page.waitForEvent("download");await page.getByRole("button",{name:"Download portable response"}).click();
    const data=JSON.parse(await readFile(await (await dl).path(),"utf8"));assert.equal(data.target_fingerprint,rec.fingerprint);
+   // Use an isolated CI database fixture for the pending submission, not a production Turnstile bypass.
+   const db=postgres(process.env.CRUX_PUBLICATION_DATABASE_URL,{max:1});
+   const contributionId=randomBytes(16).toString("hex");
+   try{await db`insert into crux_dialogue(id,publication_id,publication_version,target_fingerprint,kind,contribution,author_label) values (${contributionId},${rec.id},1,${rec.fingerprint},\'challenge\',\'Synthetic challenge: explain the evidence.\',\'Synthetic reader\')`;}finally{await db.end();}
+   const publicDialogue=async()=>await (await c.request.get(base+"/api/dialogue?id="+rec.id)).json();
+   assert.equal((await publicDialogue()).items.length,0);
+   const moderationKey=process.env.CRUX_MODERATION_KEY;assert(moderationKey);
+   const moderate=async(data,key=moderationKey)=>await c.request.post(base+"/api/dialogue/moderate",{headers:{authorization:"Bearer "+key},data});
+   assert.equal((await moderate({action:"list"},"wrong")).status(),401);
+   assert((await (await moderate({action:"list"})).json()).contributions.some(x=>x.id===contributionId));
+   assert.equal((await moderate({action:"moderate",type:"contribution",id:contributionId,status:"approved"})).status(),200);
+   assert.equal((await publicDialogue()).items[0].id,contributionId);
+   assert((await (await c.request.get(url+"/v/2/mark.svg")).text()).includes("Challenge on record"));
+   const owner=async(data,key=rec.key)=>await c.request.post(base+"/api/dialogue/owner",{data:{id:rec.id,key,...data}});
+   assert.equal((await owner({action:"list"},"a".repeat(64))).status(),404);
+   const reply={action:"reply",contributionId,disposition:"corrected",text:"The record was corrected in the second version.",revision:2,confirmPublic:true};
+   assert.equal((await owner({...reply,revision:1})).status(),409);
+   const replyRes=await owner(reply);assert.equal(replyRes.status(),201,await replyRes.text());const replyId=(await replyRes.json()).id;
+   assert.equal((await publicDialogue()).items[0].replies.length,0);
+   assert.equal((await owner(reply)).status(),409);
+   assert.equal((await moderate({action:"moderate",type:"reply",id:replyId,status:"approved"})).status(),200);
+   assert.equal((await publicDialogue()).items[0].replies[0].revision,2);
+   assert((await (await c.request.get(url+"/v/2/mark.svg")).text()).includes("Challenge on record"));
+   await page.goto(base+"/challenge?id="+rec.id+"&version=1");await visible(page.getByText("Synthetic challenge: explain the evidence.",{exact:true}));
+   await visible(page.getByText("The record was corrected in the second version.",{exact:true}));
+   await capture(page,390,"public-dialogue");
+   console.log("Passed: pending privacy, moderation access, approved challenge, owner authentication, correction link, pending reply privacy and persistent challenge mark.");
    const withdrawn=await c.request.delete(base+"/api/publications",{data:{id:rec.id,key:rec.key}});assert.equal(withdrawn.status(),200);
    assert((await (await c.request.get(url+"/v/1/mark.svg")).text()).includes("Record unavailable"));
    assert.equal((await c.request.get(url)).status(),404);await c.close();

@@ -22,6 +22,7 @@ vi.mock("../lib/published-records",()=>({
  getPublication:async(id:string,version?:number)=>id!==state.id||state.withdrawn?null:version===undefined?state.rows.at(-1):state.rows.find(r=>r.version===version),
  withdrawPublication:async(id:string,key:string)=>{if(id!==state.id||key!==state.key||state.withdrawn)return false;state.withdrawn=true;return true;}
 }));
+vi.mock("../lib/dialogue-store",()=>({countChallenges:async()=>0}));
 import {GET as status,POST,DELETE} from "../app/api/publications/route";
 import {GET as read} from "../app/r/[id]/[[...view]]/route";
 const invitation="synthetic-test-invitation-".repeat(2);
