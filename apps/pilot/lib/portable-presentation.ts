@@ -1,51 +1,107 @@
-import type {CruxDisclosureBundle} from "@crux/formats";
-import {buildReaderModel} from "./reader-model";
-import {evidenceRelationshipCopy,summariseVisibleEvidence} from "./explanation-summary";
+import type { CruxDisclosureBundle } from "@crux/formats";
+import { buildReaderModel } from "./reader-model";
+import { recordSection, recordView } from "./record-view/record";
+import { recordCss, recordFontFaces } from "./record-view/styles";
+import { escapeHTML, h, toHTML, type RNode } from "./record-view/tree";
 
-export const escapeHTML=(value:unknown)=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]??c));
+export { escapeHTML };
 
-/** Only projected data enters this renderer; no access to the private bundle. */
-export function portableOverview(record:CruxDisclosureBundle,inline=false){
-  return record.ai_uses.map(use=>{
-    const model=buildReaderModel({kind:"disclosure",projection:record},use.id);
-    const steps=model.process?.steps??[];
-    const facts=[["What AI does",model.aiCan.join(" · ")||"Not yet recorded"],["Who decides or acts",model.decisions[0]?.authority??model.humanCheckpoint??model.canActAlone],["What follows",steps.at(-1)?.name??"Not yet recorded"]];
-    const style=(css:string)=>inline?' style="'+css+'"':"";
-    const flow=steps.length?'<ol class="crux-flow" aria-label="How the work happens"'+style("display:flex;flex-wrap:wrap;gap:10px;padding:0;list-style:none;margin:18px 0")+'>'+steps.map((s,i)=>{
-      const border=s.role==="ai"?"#8a7612":s.role==="person"||s.role==="decision"?"#17211d":"#cdd3cc";
-      const bg=s.role==="ai"?"#faf3c8":s.role==="person"||s.role==="decision"?"#ffffff":"#fbfcf9";
-      return '<li class="crux-step" data-role="'+escapeHTML(s.role)+'"'+style("flex:1 1 100px;min-width:0;border:1px solid "+border+";background:"+bg+";padding:12px;border-radius:12px;overflow-wrap:anywhere")+'><span class="crux-kicker"'+style("display:block;font:700 10px/1.4 system-ui,sans-serif;letter-spacing:0;color:#4f5853")+'>'+escapeHTML(String(i+1)+'. '+s.roleLabel)+'</span><strong'+style("display:block;font:400 19px/1.25 Georgia,serif;margin-top:8px")+'>'+escapeHTML(s.name)+'</strong>'+(s.description?'<small>'+escapeHTML(s.description)+'</small>':"")+(s.role==="ai"&&steps[i+1]?.aiStopsBefore?'<small class="crux-handoff"'+style("display:block;margin-top:8px;color:#5a4c06;background:#f1dc6a;padding:2px 8px;border-radius:4px;display:inline-block;font-weight:700")+' >AI stops here</small>':"")+(!inline&&i>0?'<span class="crux-connector" aria-hidden="true"'+(s.aiStopsBefore?' data-handoff="true"':'')+'>→</span>':"")+'</li>';
-    }).join("")+'</ol>':'<p>No process diagram is available in this view yet.</p>';
-    return '<div class="crux-overview"><span class="crux-kicker"'+style("font:700 11px/1.5 system-ui,sans-serif;letter-spacing:0;color:#4f5853")+' >The process at a glance</span><h2 class="crux-use-title"'+style("font:400 30px/1.15 Georgia,serif;margin:8px 0")+'>'+escapeHTML(use.name)+'</h2><p>'+escapeHTML(model.use?.summary??"No public summary supplied.")+'</p>'+(model.use?.consequential?'<p>May materially affect people</p>':"")+flow+'<dl class="crux-facts"'+style("display:flex;flex-wrap:wrap;gap:16px;border-top:1px solid #cdd3cc;padding:16px 0;margin:0")+'>'+facts.map(([label,value])=>'<div'+style("flex:1 1 130px;min-width:0")+'><dt'+style("font:700 11px/1.4 system-ui,sans-serif;color:#4f5853")+'>'+escapeHTML(label)+'</dt><dd'+style("font:400 19px/1.3 Georgia,serif;margin:6px 0 0")+'>'+escapeHTML(value)+'</dd></div>').join("")+'</dl></div>';
-  }).join("");
+/**
+ * Exports, hosted pages and embeds render the same record view as the app.
+ * Only the audience-safe projection enters here; never the private bundle.
+ */
+
+/** Evidence disclosed in the projection but not linked to any disclosed statement. */
+function unlinkedEvidence(record: CruxDisclosureBundle) {
+  const linked = new Set(record.claim_evidence_links.map((link) => link.evidence_ref));
+  return record.evidence.filter((item) => !linked.has(item.id)).map((item) => ({ summary: item.summary, kind: item.kind, limitations: item.limitations }));
 }
 
-export const portableStyles=`*{box-sizing:border-box}body{margin:0;background:#eef0eb;color:#17211d;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:1240px;margin:auto;padding:clamp(16px,4vw,54px)}.crux-brand{font:400 38px/1 Georgia,serif;letter-spacing:-.02em;border-bottom:1px solid #cdd3cc;padding-bottom:18px;margin:0 0 24px}.crux-brand small{display:inline;font:600 13px system-ui,sans-serif;color:#4f5853;letter-spacing:0;margin-left:14px;padding-left:12px;border-left:1px solid #cdd3cc}.crux-paper{background:#fbfcf9;border:1px solid #cdd3cc;border-radius:26px;padding:clamp(20px,3.7vw,48px);box-shadow:0 18px 50px rgba(23,33,29,.08)}h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.15;letter-spacing:-.025em}h1{font-size:clamp(32px,5vw,56px);margin:8px 0 16px}h2{font-size:clamp(22px,3vw,30px);margin:0 0 12px}.crux-use-title{overflow-wrap:anywhere;font-size:clamp(32px,4.5vw,54px);margin:8px 0 12px}.crux-kicker{display:block;font:700 11px/1.5 system-ui,sans-serif;letter-spacing:0;color:#4f5853}.crux-overview{padding:0 0 20px}.crux-flow{display:flex;flex-wrap:wrap;gap:28px;list-style:none;padding:0;margin:24px 0}.crux-step{position:relative;flex:1 1 130px;min-width:0;border:1px solid #cdd3cc;background:#fbfcf9;border-radius:16px;padding:18px;overflow-wrap:anywhere}.crux-connector{position:absolute;left:-27px;top:50%;transform:translateY(-50%);width:25px;text-align:center;color:#4f5853;font-size:20px}.crux-connector[data-handoff=true]{color:#17211d}.crux-step[data-role=ai]{border:2px solid #8a7612;background:#faf3c8}.crux-step[data-role=person],.crux-step[data-role=decision]{border:2px solid #17211d;background:#ffffff}.crux-step strong{display:block;font:400 22px/1.25 Georgia,serif;margin:8px 0}.crux-handoff{color:#5a4c06;background:#f1dc6a;padding:2px 8px;border-radius:4px;display:inline-block;font-weight:700}.crux-facts{display:flex;flex-wrap:wrap;gap:22px;border-top:1px solid #cdd3cc;padding:20px 0;margin:0}.crux-facts div{flex:1 1 140px;min-width:0}.crux-facts dt{font-size:11px;font-weight:700;color:#4f5853}.crux-facts dd{font:400 21px/1.3 Georgia,serif;margin:7px 0 0}section{border-top:1px solid #cdd3cc;padding:22px 0}small{display:block;color:#4f5853;overflow-wrap:anywhere}pre,code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}li{margin:6px 0}summary{cursor:pointer;color:#4f5853;font-weight:700}footer{color:#4f5853;font-size:12px;margin-top:18px}.crux-flow:has(> :nth-child(6)){display:grid;grid-template-columns:minmax(0,1fr);gap:20px}.crux-flow:has(> :nth-child(6)) .crux-step{margin:0}.crux-flow:has(> :nth-child(6)) .crux-connector{left:16px;top:-22px;transform:rotate(90deg)}@media(max-width:940px){.crux-flow{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}.crux-step{margin:0}.crux-connector{left:16px;top:-22px;transform:rotate(90deg)}}@media(max-width:600px){.crux-paper{padding:18px;border-radius:18px}.crux-step{flex:1 1 100%}.crux-facts{display:block}.crux-facts div{margin-bottom:12px}}.crux-reasoning{border:1px solid #cdd3cc;border-radius:16px;background:#fbfcf9;overflow:hidden}.crux-reason{display:grid;grid-template-columns:minmax(115px,.3fr) minmax(0,1fr);gap:18px;padding:18px 20px;border-top:1px solid #cdd3cc}.crux-reason:first-child{border-top:0}.crux-reason p{margin:0 0 10px;overflow-wrap:anywhere}.crux-reason p:last-child{margin-bottom:0}.crux-reason-label{font-size:12px;font-weight:800;letter-spacing:.07em;color:#4f5853}.crux-reason-label[data-state=says]{color:#34478f}.crux-reason-label[data-state=shows]{color:#276146}.crux-reason-label[data-state=happened]{color:#85540c}.crux-reason-label[data-state=unknown]{color:#59606b}.crux-reason-label::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:currentColor;margin-right:8px;vertical-align:-1px}.crux-reason-label[data-state=unknown]::before{background:transparent;border:1.5px dashed currentColor}.crux-reason-label small{font-weight:400;letter-spacing:0;margin-top:5px}.crux-evidence{border-left:3px solid #276146;padding-left:12px;margin:0 0 14px}.crux-caution{color:#a2352a}.crux-check-note{color:#4f5853;font-size:13px}@media(max-width:650px){.crux-reason{grid-template-columns:1fr;gap:8px;padding:15px}}@media print{body{background:white}main{padding:0}.crux-paper{border:0;box-shadow:none;padding:0}details{display:none}section{break-inside:avoid}}`;
+const list = (items: RNode[], empty: string): RNode => (items.length ? h("ul", null, items.map((item) => h("li", null, item))) : h("p", null, empty));
 
-/** Render only evidence already present in the audience-safe projection. */
-export function portableEvidence(record:CruxDisclosureBundle,inline=false){
- const e=escapeHTML;
- const style=(css:string)=>inline?' style="'+css+'"':"";
- const linked=new Map<string,{relationship:string;claim:string}[]>();
- const unknowns=new Set<string>();
- const models=record.ai_uses.map(use=>buildReaderModel({kind:"disclosure",projection:record},use.id));
- for(const model of models){
-  for(const unknown of model.unknowns)unknowns.add(unknown);
-  for(const claim of model.claims)for(const item of claim.evidence){
-   const matches=linked.get(item.id)??[];
-   if(!matches.some(x=>x.claim===claim.statement&&x.relationship===evidenceRelationshipCopy(item)))matches.push({relationship:evidenceRelationshipCopy(item),claim:claim.statement});
-   linked.set(item.id,matches);
+/** Sections that describe the record itself rather than one AI use. */
+export function recordAbout(record: CruxDisclosureBundle, digest: string, json: string): RNode {
+  const tools = record.system_versions.flatMap((v) =>
+    v.components.filter((c) => c.kind === "application" || c.kind === "model").map((c) =>
+      c.name + (c.kind === "model" ? " — " + (c.model_identifier?.status === "known" ? c.model_identifier.value : "Exact model not disclosed") : " — application") + " (version " + v.version + ")"));
+  const authority = record.system_versions.flatMap((v) => [
+    ...v.decisions.map((d) => [d.name, " — authority: ", d.authority] as RNode),
+    ...v.human_roles.map((r) => [h("strong", null, r.name), " — ", r.responsibilities.join(" ")] as RNode),
+  ]);
+  return [
+    recordSection("About this record",
+      h("p", null, record.organisations.map((o) => o.name).join(" / ") || "Organisation not disclosed"),
+      h("p", null, "Disclosure: " + record.disclosure_level + " · Snapshot: " + record.generated_at),
+      h("p", { class: "crux-note" }, "This is a disclosed account, not a certification. Missing information may be withheld or unknown. Review before onward sharing."),
+    ),
+    recordSection("AI tools and models (declared)", list(tools, "No tool or model details disclosed.")),
+    recordSection("Who has authority", list(authority, "No formal decision authority or human role disclosed.")),
+    recordSection("Particular cases",
+      h("p", null, h("span", { class: "crux-state", "data-state": "happened" }, "HAPPENED"), " ",
+        record.trace_views.length ? record.trace_views.length + " case view(s) disclosed." : "No particular case disclosed. This does not mean none occurred."),
+      record.trace_views.length ? h("details", null, h("summary", null, "Case data"), record.trace_views.map((v) => h("pre", null, JSON.stringify(v, null, 2)))) : null,
+    ),
+    recordSection("Provenance",
+      h("p", null, "Unsigned export. SHA-256 of the exact UTF-8 JSON payload below. A matching digest checks consistency only, not authorship or truth."),
+      h("div", { class: "crux-digest" }, h("code", { id: "crux-digest" }, digest)),
+      h("details", null, h("summary", null, "Machine-readable disclosure"), h("pre", { id: "crux-payload" }, json)),
+    ),
+  ];
+}
+
+/** One record body per disclosed AI use, built from the same view as the app. */
+export function recordBodies(record: CruxDisclosureBundle, options: { extra?: RNode; foldDetail?: string } = {}): RNode {
+  const unlinked = unlinkedEvidence(record);
+  if (!record.ai_uses.length) {
+    return h("article", { class: "crux-record" },
+      h("header", { class: "crux-record-header" }, h("div", { class: "crux-record-intro" },
+        h("span", { class: "crux-kicker" }, "Public explanation"),
+        h("h2", { class: "crux-title" }, record.organisations.map((o) => o.name).join(" / ") || "AI use record"),
+        h("p", { class: "crux-summary" }, "No AI use disclosed."))),
+      h("section", { class: "crux-check" }, h("p", null, "No evidence disclosed. Statements are not proof.")),
+      options.extra);
   }
- }
- const gaps=record.claims.filter(c=>!record.claim_evidence_links.some(l=>l.claim_ref===c.id));
- const row=(label:string,description:string,body:string)=>'<div class="crux-reason"'+style("border-top:1px solid #cdd3cc;padding:14px;overflow-wrap:anywhere")+'><div class="crux-reason-label" data-state="'+label.toLowerCase()+'"'+style("font:800 12px/1.5 system-ui,sans-serif;letter-spacing:.07em;color:"+(({SAYS:"#34478f",SHOWS:"#276146",HAPPENED:"#85540c",UNKNOWN:"#59606b"} as Record<string,string>)[label]??"#17211d"))+'>'+label+'<small'+style("display:block;font-weight:400;letter-spacing:0;color:#4f5853")+'>'+description+'</small></div><div>'+body+'</div></div>';
- const declarations=record.claims.map(c=>'<p>'+e(c.statement)+'</p>').join("")||"<p>No declarations disclosed.</p>";
- const evidence=record.evidence.map(item=>{
-  const links=record.claim_evidence_links.filter(l=>l.evidence_ref===item.id);
-  const relationships=linked.get(item.id)??links.map(l=>({relationship:l.relationship,claim:record.claims.find(c=>c.id===l.claim_ref)?.statement??"Disclosed declaration"}));
-  return '<div class="crux-evidence"'+style("border-left:3px solid #276146;padding-left:12px;margin:12px 0")+'><p>'+e(item.summary)+'</p><small'+style("display:block;color:#4f5853")+'>'+e(item.kind.replaceAll("_"," "))+'</small>'+relationships.map(l=>'<small'+style("display:block;color:#4f5853")+'>'+e(l.relationship)+' · about “'+e(l.claim)+'”</small>').join("")+(relationships.length?"":"<small>No link to a disclosed statement recorded.</small>")+item.limitations.map(l=>'<small'+style("display:block;color:#4f5853")+'>Limitation: '+e(l)+'</small>').join("")+'</div>';
- }).join("")||"<p>No evidence disclosed. Statements are not proof.</p>";
- const unresolved=[...gaps.map(c=>c.statement+" — no linked evidence disclosed."),...unknowns].map(x=>'<p>'+e(x)+'</p>').join("")||"<p>No explicit unanswered questions disclosed. This is not proof of completeness.</p>";
- const caveats=models.some(model=>summariseVisibleEvidence(model).caveats>0);
- return '<div class="crux-check"><h2'+style("font:400 23px/1.2 Georgia,serif") +'>How do we know?</h2><p class="crux-check-note">'+record.evidence.length+' visible evidence item'+(record.evidence.length===1?"":"s")+'</p><div class="crux-reasoning"'+style("border:1px solid #cdd3cc;border-radius:14px;background:#fbfcf9;overflow:hidden")+'>'+row("SAYS","What the organisation declares",declarations)+row("SHOWS","What the visible evidence says",evidence+(caveats?'<p class="crux-caution"'+style("color:#a2352a;font-weight:700")+'>Some evidence adds a caveat, challenges a statement or leaves the question unsettled.</p>':""))+row("UNKNOWN","What still needs an answer",unresolved)+'</div><p class="crux-check-note">Evidence can support or challenge a statement. CRUX does not independently certify that it is true.</p></div>';
+  const last = record.ai_uses.length - 1;
+  return record.ai_uses.map((use, index) => {
+    const model = buildReaderModel({ kind: "disclosure", projection: record }, use.id);
+    return recordView(model, {
+      complete: true,
+      unlinkedEvidence: index === 0 ? unlinked : [],
+      extra: index === last ? options.extra : undefined,
+      foldDetail: options.foldDetail,
+    });
+  });
+}
+
+/** A complete, offline HTML document for one disclosure. */
+export function recordDocument(record: CruxDisclosureBundle, digest: string, json: string, title: string): string {
+  const organisation = record.organisations.map((o) => o.name).join(" / ");
+  const body = h("body", { class: "crux-page" },
+    h("main", null,
+      h("header", { class: "crux-topbar" },
+        h("div", { class: "crux-brand" }, h("span", { class: "crux-wordmark" }, "CRUX"), h("span", { class: "crux-tag" }, "Portable accountability record")),
+        h("div", { class: "crux-meta" }, [organisation, "Snapshot " + record.generated_at.slice(0, 10)].filter(Boolean).join(" · ")),
+      ),
+      recordBodies(record, { extra: recordAbout(record, digest, json) }),
+      h("footer", null, "Open offline. Print to PDF using your browser. No external assets or network requests."),
+    ),
+  );
+  return '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; font-src data:; base-uri \'none\'; form-action \'none\'">' +
+    "<title>" + escapeHTML(title) + " — CRUX</title><style>" + recordFontFaces() + recordCss + "</style></head>" + toHTML(body) + "</html>";
+}
+
+/** A self-contained fragment for someone else's website. Fonts fall back to the host's serif and sans. */
+export function recordEmbed(record: CruxDisclosureBundle, digest: string): string {
+  const meta = h("div", { class: "crux-embed-mark" },
+    h("b", null, "CRUX"),
+    h("span", null, "AI transparency · Snapshot " + record.generated_at.slice(0, 10) + " · Unsigned disclosure, not a certification"),
+  );
+  const fingerprint = recordSection("Record fingerprint", h("details", null, h("summary", null, "SHA-256"), h("div", { class: "crux-digest" }, h("code", null, digest))));
+  const tree = h("div", { class: "crux-embed-scope", role: "region", "aria-label": "AI transparency disclosure" },
+    h("style", null, "__CRUX_CSS__"),
+    recordBodies(record, { foldDetail: "How AI is used and how we know", extra: fingerprint }),
+    meta,
+  );
+  return toHTML(tree).replace("__CRUX_CSS__", () => recordCss.replace(/<\//g, "<\\/"));
 }

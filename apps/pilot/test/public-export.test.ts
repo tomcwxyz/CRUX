@@ -18,7 +18,7 @@ describe("everyday writing public export", () => {
     working.system_versions[0]!.components[0]!.disclosure="public";
     working.evidence[0]!.disclosure="public";
     const exported = await portableRecord(redactBundle(working,"public"));
-    const visible = exported.html.split('<section><h2>Provenance</h2>')[0]!;
+    const visible = exported.html.split('<h3>Provenance</h3>')[0]!;
     expect(visible).toContain("GPT 6.2");
     expect(visible).toContain("Voice transcriptions and document outlines exist");
     expect(visible).toContain("Underlying material is not shared.");

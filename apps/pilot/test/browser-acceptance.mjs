@@ -52,7 +52,8 @@ try{
     await page.getByRole("button",{name:"Download reviewed public HTML",exact:true}).click();
     const download=await downloadPromise;
     const file=await readFile(await download.path(),"utf8");
-    assert(file.includes("The process at a glance"));
+    assert(file.includes("Public explanation"));
+    assert(file.includes("crux-record"));
     assert(!file.includes("PRIVATE_ACCEPTANCE_SENTINEL"));
     assert(!file.includes("PRIVATE_EVIDENCE_SENTINEL"));
     await page.getByText("Publish a hosted record",{exact:true}).click();
