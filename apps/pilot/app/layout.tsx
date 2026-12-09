@@ -6,8 +6,8 @@ import "./globals.css";
 import { recordCss } from "../lib/record-view/styles";
 
 export const metadata: Metadata = {
-  title: "CRUX — AI transparency pilot",
-  description: "Open evidence and provenance for organisational AI.",
+  title: "CRUX — Show how it was made",
+  description: "Create an open production declaration, share a CRUX mark and let others inspect the record behind it.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

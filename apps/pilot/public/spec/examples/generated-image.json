@@ -1,0 +1,18 @@
+{
+  "format": "crux-declaration/0.1",
+  "disclosure_level": "public",
+  "subject": {
+    "id": "example-generated-image",
+    "title": "An illustrated event poster",
+    "kind": "image",
+    "url": "",
+    "version": "illustrative",
+    "sha256": ""
+  },
+  "creator": "Fictional example",
+  "production": "ai_generated",
+  "scope": "The central illustration, not the typography or event information.",
+  "explanation": "A generative image tool produced the illustration from a human-written prompt. A designer selected the result and assembled the poster.",
+  "evidence": [],
+  "created_at": "2026-12-09T00:00:00Z"
+}

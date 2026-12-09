@@ -83,3 +83,5 @@ export async function reportPublication(id:string,reason:string){
  const rows=await publicationDb()`insert into crux_publication_reports (publication_id,reason) select id,${reason} from crux_publications where id=${id} and withdrawn_at is null returning id`;
  return rows.length===1;
 }
+
+export async function publicationHistory(id:string){if(!validRecordId(id))return [];const rows=await publicationDb()`select v.version,v.fingerprint,v.created_at from crux_publication_versions v join crux_publications p on p.id=v.publication_id where p.id=${id} and p.withdrawn_at is null order by v.version desc`;return rows.map(v=>({version:Number(v.version),fingerprint:String(v.fingerprint),created_at:new Date(v.created_at as string).toISOString()}));}

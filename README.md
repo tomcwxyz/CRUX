@@ -1,8 +1,12 @@
 # CRUX
 
-**Make AI use understandable.**
+**Show how it was made.**
 
-CRUX helps organisations understand, evidence and explain how AI is being used.
+CRUX connects a small public mark to an open, versioned and challengeable production declaration. Human-made, AI-assisted, collaboration, AI-generated and unknown declarations all have equal standing.
+
+[Create a declaration](https://crux.good-ship.co.uk/declare) · [Open specification](docs/DECLARATION_SPEC_0.1.md) · [Integration guide](https://crux.good-ship.co.uk/integrate)
+
+The deeper organisational tools help teams understand, evidence and explain how AI is being used.
 
 The product starts with four ordinary questions:
 

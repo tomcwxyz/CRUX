@@ -1,0 +1,20 @@
+{
+  "format": "crux-declaration/0.1",
+  "disclosure_level": "public",
+  "subject": {
+    "id": "example-collaborative-software",
+    "title": "A community mapping application",
+    "kind": "software",
+    "url": "",
+    "version": "illustrative",
+    "sha256": ""
+  },
+  "creator": "Fictional example",
+  "production": "collaboration",
+  "scope": "Application design, code and documentation for this release.",
+  "explanation": "The developer designed the application and tested changes. An AI coding assistant contributed substantial implementation and test code.",
+  "evidence": [
+    "A repository history and review record could support this account."
+  ],
+  "created_at": "2026-12-09T00:00:00Z"
+}

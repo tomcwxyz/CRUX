@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crux.good-ship.co.uk/spec/declaration-0.1.schema.json",
+  "title": "CRUX production declaration 0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "disclosure_level",
+    "subject",
+    "creator",
+    "production",
+    "scope",
+    "explanation",
+    "evidence",
+    "created_at"
+  ],
+  "properties": {
+    "format": {
+      "const": "crux-declaration/0.1"
+    },
+    "disclosure_level": {
+      "const": "public"
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "kind",
+        "url",
+        "version",
+        "sha256"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "\\S"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "\\S"
+        },
+        "kind": {
+          "enum": [
+            "article",
+            "image",
+            "audio",
+            "video",
+            "report",
+            "software",
+            "process",
+            "decision",
+            "other"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "maxLength": 2000,
+          "pattern": "^(?:https?://[^\\s]+)?$"
+        },
+        "version": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^(?:[a-f0-9]{64})?$"
+        }
+      }
+    },
+    "creator": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "\\S"
+    },
+    "production": {
+      "enum": [
+        "human_made",
+        "ai_assisted",
+        "collaboration",
+        "ai_generated",
+        "unknown"
+      ]
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1500,
+      "pattern": "\\S"
+    },
+    "explanation": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 5000,
+      "pattern": "\\S"
+    },
+    "evidence": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000,
+        "pattern": "\\S"
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 40
+    }
+  }
+}

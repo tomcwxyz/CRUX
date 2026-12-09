@@ -1,0 +1,6 @@
+import {describe,it,expect} from "vitest";
+import {declarationExamples} from "./declaration-examples";
+import {declarationDocument,parseDeclaration} from "./declaration";
+import {readDisclosure} from "./read-disclosure";
+import {sha256} from "./portable-record";
+describe("portable declarations",()=>{it("round trips every sample as JSON and HTML without changing fingerprint",async()=>{for(const {record} of declarationExamples){const json=JSON.stringify(record,null,2),hash=await sha256(json);const imported=await readDisclosure(new File([json],"record.json"));expect(imported.digest).toBe(hash);expect(imported.record).toEqual(record);const html=await readDisclosure(new File([declarationDocument(record,hash)],"record.html"));expect(html.expected).toBe(hash);expect(html.digest).toBe(hash);expect(html.record).toEqual(record);}});it("never trusts imported HTML and rejects undeclared fields",async()=>{const record=declarationExamples[0]!.record;expect(()=>parseDeclaration({...record,secret:"not public"})).toThrow();const json=JSON.stringify(record,null,2),hash=await sha256(json);const loaded=await readDisclosure(new File([declarationDocument(record,hash).replace("</body>","<script>alert(1)</script></body>")],"record.html"));expect(loaded.record).toEqual(record);});});

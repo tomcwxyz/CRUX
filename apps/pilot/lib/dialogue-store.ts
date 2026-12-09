@@ -50,3 +50,9 @@ export async function moderate(type:"contribution"|"reply",itemId:string,status:
 }
 
 export async function reviewReport(id:string){const rows=await publicationDb()`update crux_publication_reports set reviewed_at=now() where id=${id}::bigint and reviewed_at is null returning id`;return rows.length===1;}
+
+/** Only approved public activity is counted. This never returns contribution text or pending submissions. */
+export async function publicActivity(ids:string[]){
+ const rows=await publicationDb()`select p.id,count(d.id)::integer as contributions,count(d.id) filter(where d.kind='challenge')::integer as challenges,count(d.id) filter(where not exists(select 1 from crux_dialogue_replies r where r.dialogue_id=d.id and r.moderation='approved'))::integer as unanswered,max(d.moderated_at) as last_approved_at from crux_publications p left join crux_dialogue d on d.publication_id=p.id and d.moderation='approved' where p.id=any(${ids}::text[]) and p.withdrawn_at is null group by p.id`;
+ return rows.map(row=>({id:String(row.id),contributions:Number(row.contributions),challenges:Number(row.challenges),unanswered:Number(row.unanswered),last_approved_at:row.last_approved_at?new Date(row.last_approved_at as string).toISOString():null}));
+}

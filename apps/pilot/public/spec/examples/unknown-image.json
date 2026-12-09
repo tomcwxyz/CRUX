@@ -1,0 +1,18 @@
+{
+  "format": "crux-declaration/0.1",
+  "disclosure_level": "public",
+  "subject": {
+    "id": "example-unknown-image",
+    "title": "An archived digital image",
+    "kind": "image",
+    "url": "",
+    "version": "illustrative",
+    "sha256": ""
+  },
+  "creator": "Fictional example",
+  "production": "unknown",
+  "scope": "Creation of the original image.",
+  "explanation": "The archive does not contain production records. No reliable declaration can be made about whether AI was involved.",
+  "evidence": [],
+  "created_at": "2026-12-09T00:00:00Z"
+}

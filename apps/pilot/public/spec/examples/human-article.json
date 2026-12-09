@@ -1,0 +1,20 @@
+{
+  "format": "crux-declaration/0.1",
+  "disclosure_level": "public",
+  "subject": {
+    "id": "example-human-article",
+    "title": "A handwritten field note",
+    "kind": "article",
+    "url": "",
+    "version": "illustrative",
+    "sha256": ""
+  },
+  "creator": "Fictional example",
+  "production": "human_made",
+  "scope": "The words and editorial choices in the note, excluding the hosting platform.",
+  "explanation": "The writer composed and revised the note without AI assistance.",
+  "evidence": [
+    "An original handwritten draft could support this declaration; none is attached in this fictional example."
+  ],
+  "created_at": "2026-12-09T00:00:00Z"
+}
