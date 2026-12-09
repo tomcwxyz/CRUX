@@ -1,3 +1,4 @@
+import {MODERATOR_COOKIE,MODERATOR_INTENT_COOKIE,getVerifiedGithubUserId,isModeratorGithubId,issueModeratorSession} from "../../../../lib/moderation-access";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import {
@@ -26,29 +27,34 @@ export async function GET(request: Request) {
   const state = url.searchParams.get("state");
   const cookieStore = await cookies();
   const expectedState = cookieStore.get(GITHUB_OAUTH_STATE_COOKIE)?.value;
+  const moderationIntent=cookieStore.get(MODERATOR_INTENT_COOKIE)?.value;
+  cookieStore.delete(MODERATOR_INTENT_COOKIE);
   cookieStore.delete(GITHUB_OAUTH_STATE_COOKIE);
+  const moderate=Boolean(state&&state===moderationIntent&&state===expectedState);
+  const redirect=(status:string)=>moderate?NextResponse.redirect(new URL("/moderate?github="+status,origin)):redirectToWorkbench(origin,status);
 
   // A cancelled authorisation is different from an expired or mismatched state.
   // Never process an OAuth code unless its browser-bound state is verified.
   if (!state || !expectedState || state !== expectedState) {
-    return redirectToWorkbench(origin, "invalid-state");
+    return redirect("invalid-state");
   }
   if (url.searchParams.get("error") === "access_denied") {
-    return redirectToWorkbench(origin, "denied");
+    return redirect("denied");
   }
   if (!code) {
-    return redirectToWorkbench(origin, "error");
+    return redirect("error");
   }
 
   try {
     const config = getGithubAppConfig();
     // Re-authorisation must not keep stale repository access if it fails.
-    cookieStore.delete(GITHUB_CONNECTION_COOKIE);
+    if(moderate)cookieStore.delete(MODERATOR_COOKIE);else cookieStore.delete(GITHUB_CONNECTION_COOKIE);
     const userToken = await exchangeGithubOauthCode({
       code,
       redirectUri: `${origin}/api/github/callback`,
       config,
     });
+    if(moderate){const id=await getVerifiedGithubUserId(userToken);if(!isModeratorGithubId(id))return redirect("denied");cookieStore.set(MODERATOR_COOKIE,issueModeratorSession(id),{...connectionCookieOptions(),maxAge:60*60});return redirect("connected");}
     const installations = await listUserGithubInstallations(userToken);
     const verifiedInstallations = installations
       .filter((installation) => String(installation.app_id) === String(config.appId));
@@ -76,7 +82,7 @@ export async function GET(request: Request) {
     );
 
     if (scopedInstallations.length === 0) {
-      return redirectToWorkbench(origin, "no-repositories");
+      return redirect("no-repositories");
     }
 
     cookieStore.set(
@@ -92,8 +98,8 @@ export async function GET(request: Request) {
       },
     );
 
-    return redirectToWorkbench(origin, "connected");
+    return redirect("connected");
   } catch {
-    return redirectToWorkbench(origin, "error");
+    return redirect("error");
   }
 }

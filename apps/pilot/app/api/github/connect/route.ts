@@ -1,3 +1,4 @@
+import {MODERATOR_INTENT_COOKIE,githubModerationConfigured} from "../../../../lib/moderation-access";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import {
@@ -20,7 +21,10 @@ export async function GET(request: Request) {
     }, { status: 503 });
   }
 
-  const origin = new URL(request.url).origin;
+  const url=new URL(request.url);
+  const origin = url.origin;
+  const moderate=url.searchParams.get("purpose")==="moderate";
+  if(moderate&&!githubModerationConfigured())return Response.json({error:"GitHub moderation not configured."},{status:503});
   const state = createGithubOauthState();
   const cookieStore = await cookies();
   cookieStore.set(GITHUB_OAUTH_STATE_COOKIE, state, {
@@ -28,5 +32,6 @@ export async function GET(request: Request) {
     maxAge: 10 * 60,
   });
 
+  if(moderate)cookieStore.set(MODERATOR_INTENT_COOKIE,state,{...connectionCookieOptions(),maxAge:10*60});else cookieStore.delete(MODERATOR_INTENT_COOKIE);
   return NextResponse.redirect(githubOauthUrl({ origin, state }));
 }
