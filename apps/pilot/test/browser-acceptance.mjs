@@ -28,10 +28,10 @@ try{
     await page.evaluate(()=>document.fonts.ready);
     await assertNoOverflow(page,path+" at "+width);
     if(path.startsWith("/declare")){
-      for(const name of ["Title","Type of work","Creator or organisation","Public URL (optional)","What does this cover?","Explain how the work was made"]){
-       const field=name==="Type of work"?page.getByRole("combobox",{name:/Type of work/}):page.getByLabel(name,{exact:true});await visible(field);
-       const geometry=await field.evaluate(el=>({input:el.getBoundingClientRect().width,label:el.closest("label").getBoundingClientRect().width,top:el.getBoundingClientRect().top,labelTop:el.closest("label").getBoundingClientRect().top}));
-       assert(geometry.input>=geometry.label-2&&geometry.top>geometry.labelTop+10,name+" must sit below its label: "+JSON.stringify(geometry));
+      for(const [name,id] of [["Title","title"],["Type of work","kind"],["Creator or organisation","creator"],["Public URL (optional)","url"],["What does this cover?","scope"],["Explain how the work was made","explanation"]]){
+       const field=page.locator("#declaration-"+id);await visible(field);
+       const geometry=await field.evaluate(el=>({input:el.getBoundingClientRect().width,label:el.closest("label").getBoundingClientRect().width,top:el.getBoundingClientRect().top,labelTop:el.closest("label").querySelector("span").getBoundingClientRect().bottom}));
+       assert(geometry.input>=geometry.label-2&&geometry.top>=geometry.labelTop,name+" must sit below its label: "+JSON.stringify(geometry));
       }
       await page.getByText("Evidence and work version (optional)",{exact:true}).click();await assertNoOverflow(page,"Expanded evidence at "+width);
       await page.getByRole("button",{name:"Preview declaration"}).click();await visible(page.getByRole("heading",{name:"Review your declaration"}));await assertNoOverflow(page,"Declaration preview at "+width);
