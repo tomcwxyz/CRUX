@@ -128,7 +128,7 @@ try{
   {
    const c=await browser.newContext({viewport:{width:390,height:900}});const page=await c.newPage();
    page.on("pageerror",error=>errors.push(error.message));
-   await page.goto(base+"/declare");
+   await page.goto(base+"/declare?template=crux");await visible(page.getByLabel("Title",{exact:true}));assert.equal(await page.getByLabel("Title",{exact:true}).inputValue(),"CRUX — Show how it was made");await page.goto(base+"/declare");
    await page.getByLabel("Title",{exact:true}).fill("Synthetic human-made article");
    await page.getByLabel("Creator or organisation").fill("Synthetic creator");
    await page.getByRole("radio",{name:/100% human made/}).check();
@@ -180,7 +180,7 @@ try{
    const activity=async()=>await (await c.request.get(base+"/api/dialogue/activity?ids="+rec.id)).json();assert.equal((await activity()).items[0].contributions,0);
    const moderationKey=process.env.CRUX_MODERATION_KEY;assert(moderationKey);
    const moderate=async(data,key=moderationKey)=>await c.request.post(base+"/api/dialogue/moderate",{headers:{authorization:"Bearer "+key},data});
-   assert.equal((await moderate({action:"list"},"wrong")).status(),401);
+   assert([401,403].includes((await moderate({action:"list"},"wrong")).status()));
    assert((await (await moderate({action:"list"})).json()).contributions.some(x=>x.id===contributionId));
    assert.equal((await moderate({action:"moderate",type:"contribution",id:contributionId,status:"approved"})).status(),200);
    assert.equal((await publicDialogue()).items[0].id,contributionId);

@@ -1,0 +1,5 @@
+# CRUX's own declaration
+
+Open /declare?template=crux, review the suggested text, preview and publish via the ordinary Turnstile-protected flow. Download and retain the private management key. Set CRUX_OWN_PUBLICATION_ID and CRUX_OWN_PUBLICATION_VERSION (defaults to 1) in production and redeploy to display the compact live mark in the homepage footer. Never configure an ID until the creator has approved the record. The mark remains version-specific. Evidence links are public GitHub history, not independent verification.
+
+Moderation: the existing GitHub App OAuth flow accepts an explicit moderation purpose. Only the immutable GitHub user ID configured in CRUX_MODERATOR_GITHUB_ID can get a one-hour signed moderator session. Repository access alone does not confer moderation rights. Cookie-authenticated mutations require same-origin requests. CRUX_MODERATION_KEY remains an optional independent fallback. No OAuth user tokens are stored. Review the production sign-in and sign-out flow before public promotion.

@@ -1,0 +1,3 @@
+import {markLinks} from "../lib/declaration";
+/** A real, reviewed record can be attached after the creator publishes it. No placeholder is shown as a live mark. */
+export function CruxOwnMark(){const id=process.env.CRUX_OWN_PUBLICATION_ID,version=Number(process.env.CRUX_OWN_PUBLICATION_VERSION||"1");if(!id||! /^[a-f0-9]{32}$/.test(id)||!Number.isInteger(version)||version<1||version>999999999)return null;const links=markLinks("https://crux.good-ship.co.uk",id,version,"Human–AI collaboration","compact");return <a href={links.address} rel="noreferrer"><img src={links.image} width={links.width} height={links.height} alt={links.alt} referrerPolicy="no-referrer" style={{maxWidth:"100%",height:"auto"}}/></a>;}
