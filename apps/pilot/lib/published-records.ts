@@ -50,11 +50,11 @@ export async function appendPublication(id:string,key:string,record:PublicRecord
   const owned=await sql`select id from crux_publications where id=${id} and management_hash=${digest(key)} and withdrawn_at is null for update`;
   if(!owned.length)return null;
   const latest=await sql`select version,payload from crux_publication_versions where publication_id=${id} order by version desc limit 1`;
-  if(!latest.length)return null;
-  const prior:unknown=JSON.parse(String(latest[0].payload));
+  const previous=latest[0];if(!previous)return null;
+  const prior:unknown=JSON.parse(String(previous.payload));
   if(isDeclaration(prior)!==isDeclaration(record))return null;
   if(isDeclaration(prior)&&isDeclaration(record)&&prior.subject.id!==record.subject.id)return null;
-  const version=Number(latest[0].version)+1;
+  const version=Number(previous.version)+1;
   await sql`insert into crux_publication_versions (publication_id,version,payload,full_html,embed_html,fingerprint) values (${id},${version},${full.json},${full.html},${embed.fragment},${full.hash})`;
   return {id,version,fingerprint:full.hash};
  });
