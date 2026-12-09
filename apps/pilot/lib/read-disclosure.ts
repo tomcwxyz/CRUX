@@ -10,7 +10,7 @@ export async function readDisclosure(file: File) {
       let declared = "";
       // Extract only the exact escaped payload emitted by CRUX. Never parse or mount imported HTML.
       if (payload.trimStart().startsWith("<")) {
-        const p = payload.match(/<pre id="crux-payload">([\s\S]*?)<\/pre>/);
+        const p = payload.match(/<pre id="crux-payload"(?: style="white-space:pre-wrap;overflow-wrap:anywhere")?>([\s\S]*?)<\/pre>/);
         const h = payload.match(/<code id="crux-digest">([a-f0-9]{64})<\/code>/);
         if (!p || !h) throw new Error("This HTML does not contain a supported CRUX payload and fingerprint.");
         const entities: Record<string,string> = {"&amp;":"&","&lt;":"<","&gt;":">","&quot;":'"',"&#39;":"'"};
