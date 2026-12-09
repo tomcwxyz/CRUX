@@ -16,8 +16,8 @@ export function PublicationChallenge({siteKey,action,onToken}:{siteKey:string;ac
  const host=useRef<HTMLDivElement>(null);const [error,setError]=useState("");const [retry,setRetry]=useState(0);
  useEffect(()=>{let active=true;let id:string|undefined;let widget:Widget|undefined;
   onToken("");setError("");
-  loadWidget().then(w=>{if(!active||!host.current)return;widget=w;id=w.render(host.current,{sitekey:siteKey,action,theme:"auto",size:"flexible",callback:(token:string)=>{if(active)onToken(token);},"expired-callback":()=>{if(active)onToken("");},"error-callback":()=>{if(active){onToken("");setError("Security check failed. Try again.");}}});}).catch(()=>{if(active)setError("Security check unavailable. Try again.");});
+  loadWidget().then(w=>{if(!active||!host.current)return;widget=w;id=w.render(host.current,{sitekey:siteKey,action,theme:"auto",size:host.current.clientWidth<300?"compact":"flexible",callback:(token:string)=>{if(active)onToken(token);},"expired-callback":()=>{if(active)onToken("");},"error-callback":()=>{if(active){onToken("");setError("Security check failed. Try again.");}}});}).catch(()=>{if(active)setError("Security check unavailable. Try again.");});
   return()=>{active=false;if(widget&&id!==undefined)widget.remove(id);};
  },[siteKey,action,onToken,retry]);
- return <div><div ref={host}/>{error&&<p role="alert">{error} <button type="button" className="btn" onClick={()=>setRetry(v=>v+1)}>Retry</button></p>}</div>;
+ return <div className="security-check"><div ref={host} style={{width:"100%",minWidth:0}}/>{error&&<p role="alert">{error} <button type="button" className="btn" onClick={()=>setRetry(v=>v+1)}>Retry</button></p>}</div>;
 }

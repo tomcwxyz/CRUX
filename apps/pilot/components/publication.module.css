@@ -8,3 +8,35 @@
 .publicReview label input{margin-top:3px;flex:none}
 .publicReview>.btn,.panel>.btn,.publicReview>button{justify-self:start}
 .publicReview>p{max-width:var(--measure)}
+
+/* Ordinary fields stack; only radio and checkbox choices stay horizontal. */
+.publicReview label:has(input:not([type=radio]):not([type=checkbox])),
+.publicReview label:has(textarea),.publicReview label:has(select),
+.result label:has(textarea),.result label:has(select),.panel label:has(input[type=file]){
+ display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-items:start;min-width:0;
+}
+.publicReview label:has(input[type=radio]),.publicReview label:has(input[type=checkbox]),
+.panel label:has(input[type=radio]),.panel label:has(input[type=checkbox]){
+ display:flex;gap:10px;align-items:flex-start;min-width:0;
+}
+.publicReview label > :is(input:not([type=radio]):not([type=checkbox]),textarea,select),
+.result label > textarea,.panel input[type=file]{width:100%;min-width:0;max-width:100%;flex:initial;margin-top:0}
+.publicReview label > span{min-width:0;overflow-wrap:anywhere}
+.publicReview fieldset,.publicReview details,.result fieldset{min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr)}
+.publicReview details > label{margin-top:12px}
+.result label{display:grid;gap:6px;min-width:0;overflow-wrap:anywhere}
+.result img{display:block;max-width:100%;height:auto}
+@media(max-width:620px){
+ .publicReview>.btn,.publicReview>button,.panel>.btn,.result>.btn{width:100%;justify-self:stretch}
+ .result{padding:14px;gap:12px}
+ .preview{height:clamp(400px,65dvh,580px)}
+ .publicReview input:not([type=radio]):not([type=checkbox]):not([type=file]),.publicReview textarea,.publicReview select,.result textarea{font-size:16px}
+}
+
+/* Use ordinary block fields regardless of nested layout or device width. */
+.publicReview label:has(> :is(input:not([type=radio]):not([type=checkbox]),select,textarea)){
+ display:grid;grid-template-columns:minmax(0,1fr);width:100%;max-width:100%;
+}
+.publicReview label:has(> :is(input:not([type=radio]):not([type=checkbox]),select,textarea)) > :is(input,select,textarea){
+ display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;
+}
