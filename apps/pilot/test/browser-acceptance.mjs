@@ -14,7 +14,7 @@ const screenshotDir=process.env.CRUX_ACCEPTANCE_SCREENSHOTS;
 if(screenshotDir)await mkdir(screenshotDir,{recursive:true});
 const capture=async(page,width,label)=>{if(screenshotDir)await page.screenshot({path:screenshotDir+"/"+width+"-"+label+".png",fullPage:true,animations:"disabled"});};
 const assertNoOverflow=async(page,label)=>{
-  const sizes=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));
+  const sizes=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,content:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll("main *")].filter(el=>{const b=el.getBoundingClientRect();return b.width>0&&(b.right>innerWidth+2||b.left< -2);}).slice(0,8).map(el=>({tag:el.tagName,cls:typeof el.className==="string"?el.className:"svg",right:el.getBoundingClientRect().right}))}));
   assert(sizes.content<=sizes.viewport+2,label+" overflows: "+JSON.stringify(sizes));
 };
 const visible=async(locator)=>locator.waitFor({state:"visible",timeout:15000});
@@ -28,9 +28,11 @@ try{
     await page.evaluate(()=>document.fonts.ready);
     await assertNoOverflow(page,path+" at "+width);
     if(path.startsWith("/declare")){
-      const title=page.getByLabel("Title",{exact:true});await visible(title);
-      const geometry=await title.evaluate(el=>({input:el.getBoundingClientRect().width,label:el.closest("label").getBoundingClientRect().width,top:el.getBoundingClientRect().top,labelTop:el.closest("label").getBoundingClientRect().top}));
-      assert(geometry.input>=geometry.label-2&&geometry.top>geometry.labelTop+10,"Text input must sit below its label: "+JSON.stringify(geometry));
+      for(const name of ["Title","Type of work","Creator or organisation","Public URL (optional)","What does this cover?","Explain how the work was made"]){
+       const field=page.getByLabel(name,{exact:true});await visible(field);
+       const geometry=await field.evaluate(el=>({input:el.getBoundingClientRect().width,label:el.closest("label").getBoundingClientRect().width,top:el.getBoundingClientRect().top,labelTop:el.closest("label").getBoundingClientRect().top}));
+       assert(geometry.input>=geometry.label-2&&geometry.top>geometry.labelTop+10,name+" must sit below its label: "+JSON.stringify(geometry));
+      }
       await page.getByText("Evidence and work version (optional)",{exact:true}).click();await assertNoOverflow(page,"Expanded evidence at "+width);
       await page.getByRole("button",{name:"Preview declaration"}).click();await visible(page.getByRole("heading",{name:"Review your declaration"}));await assertNoOverflow(page,"Declaration preview at "+width);
     }

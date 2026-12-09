@@ -1805,3 +1805,12 @@ select:focus-visible {
  .public-journey .topbar .toolbar-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
  .public-journey .topbar .toolbar-group .btn{width:100%}
 }
+
+/* The native file input's intrinsic width is larger than a narrow upload card.
+   Constrain both the grid track and the actual control, not the document. */
+.inspect,.inspect-intro,.inspect-open,.inspect-record,.inspect-section{min-width:0;max-width:100%}
+.inspect-open,.inspect-record,.inspect-section{grid-template-columns:minmax(0,1fr)}
+.inspect-record > *, .inspect-section > * {min-width:0;max-width:100%}
+.shell input[type=file]{display:block;min-width:0;width:100%;max-width:100%;box-sizing:border-box}
+.inspect-open input[type=file]{min-width:0;width:100%;max-width:100%}
+@media(max-width:620px){.inspect-open,.inspect-section{padding:16px}.shell input[type=file]::file-selector-button{padding:8px;margin-right:6px}}

@@ -32,3 +32,11 @@
  .preview{height:clamp(400px,65dvh,580px)}
  .publicReview input:not([type=radio]):not([type=checkbox]):not([type=file]),.publicReview textarea,.publicReview select,.result textarea{font-size:16px}
 }
+
+/* Use ordinary block fields regardless of nested layout or device width. */
+.publicReview label:has(> :is(input:not([type=radio]):not([type=checkbox]),select,textarea)){
+ display:grid;grid-template-columns:minmax(0,1fr);width:100%;max-width:100%;
+}
+.publicReview label:has(> :is(input:not([type=radio]):not([type=checkbox]),select,textarea)) > :is(input,select,textarea){
+ display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;
+}
