@@ -1,5 +1,6 @@
 import { invitationConfigured, invitationValid, openConfigured, verifyChallenge, rateIdentity, challengeDigest } from "../../../lib/publication-access";
 import { publicationConfigured, createPublication, appendPublication, withdrawPublication, reservePublicRequest } from "../../../lib/published-records";
+import {isDeclaration,parseDeclaration} from "../../../lib/declaration";
 import { boundedJson, publicInput, checkReviewedFingerprint } from "../../../lib/publication-input";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -16,7 +17,7 @@ export async function POST(request:Request){
  if(!value||typeof value!=="object"||Array.isArray(value))throw new Error("Invalid request.");
  input=value as Record<string,unknown>;
  if(input.confirmPublic!==true)throw new Error("Explicit publication confirmation required.");
- const record=publicInput(input.record);
+ const record=isDeclaration(input.record)?parseDeclaration(input.record):publicInput(input.record);
  await checkReviewedFingerprint(record,input.fingerprint);
  if(!invited){
   if(!await verifyChallenge(input.challenge,"publish"))return reply({error:"Complete the security check again."},403);

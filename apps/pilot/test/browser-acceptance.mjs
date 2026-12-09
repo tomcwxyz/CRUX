@@ -56,7 +56,7 @@ try{
     assert(file.includes("crux-record"));
     assert(!file.includes("PRIVATE_ACCEPTANCE_SENTINEL"));
     assert(!file.includes("PRIVATE_EVIDENCE_SENTINEL"));
-    await page.getByText("Publish a hosted record",{exact:true}).click();
+    await visible(page.getByText("Publish a hosted record",{exact:true}));
     await page.getByLabel("Publishing invitation key").fill(invitation);
     await page.getByRole("button",{name:"Preview public record",exact:true}).click();
     await visible(page.frameLocator('iframe[title="Exact public disclosure preview"]').getByRole("heading",{name:"Synthetic blog acceptance",exact:true}));
@@ -74,7 +74,7 @@ try{
     assert.equal(response.status(),201,await response.text());
     const created=await response.json();
     await visible(page.getByText("Published version 1",{exact:true}));
-    await page.getByRole("button",{name:"Remember key with saved record",exact:true}).click();
+    await visible(page.getByRole("button",{name:"Forget key on this device",exact:true}));
     const address=base+"/r/"+created.id;
     const publicResponse=await context.request.get(address);
     assert.equal(publicResponse.status(),200);
@@ -102,7 +102,7 @@ try{
     await page.getByRole("button",{name:"Open and review →"}).click();
     await visible(page.getByRole("heading",{name:"Synthetic blog acceptance",exact:true}));
     await page.getByRole("button",{name:"Share record",exact:true}).click();
-    await page.getByText("Publish a hosted record",{exact:true}).click();
+    await visible(page.getByText("Publish a hosted record",{exact:true}));
     await visible(page.getByText("Published version 1",{exact:true}));
     await page.getByLabel("Publishing invitation key").fill(invitation);
     await page.getByRole("button",{name:"Preview public record",exact:true}).click();
