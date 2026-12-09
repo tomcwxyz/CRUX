@@ -29,7 +29,7 @@ try{
     await assertNoOverflow(page,path+" at "+width);
     if(path.startsWith("/declare")){
       for(const name of ["Title","Type of work","Creator or organisation","Public URL (optional)","What does this cover?","Explain how the work was made"]){
-       const field=page.getByLabel(name,{exact:true});await visible(field);
+       const field=name==="Type of work"?page.getByRole("combobox",{name:/Type of work/}):page.getByLabel(name,{exact:true});await visible(field);
        const geometry=await field.evaluate(el=>({input:el.getBoundingClientRect().width,label:el.closest("label").getBoundingClientRect().width,top:el.getBoundingClientRect().top,labelTop:el.closest("label").getBoundingClientRect().top}));
        assert(geometry.input>=geometry.label-2&&geometry.top>geometry.labelTop+10,name+" must sit below its label: "+JSON.stringify(geometry));
       }
