@@ -141,9 +141,11 @@ try{
    const posted=page.waitForResponse(r=>r.url().endsWith("/api/publications")&&r.request().method()==="POST");
    await page.getByRole("button",{name:"Publish and get my mark"}).click();
    const response=await posted;assert.equal(response.status(),201,await response.text());const rec=await response.json();
-   await visible(page.getByRole("heading",{name:"Your CRUX mark"}));
+   await visible(page.getByRole("heading",{name:"Share this CRUX mark"}));
    const url=base+"/r/"+rec.id;
    assert((await (await c.request.get(url+"/v/1/mark.svg")).text()).includes("100% human made"));
+   assert((await (await c.request.get(url+"/v/1/mark-compact.svg")).text()).includes("100% human made"));
+   await page.goto(base+"/share?id="+rec.id+"&version=1");await visible(page.getByRole("heading",{name:"Share this CRUX mark"}));await page.getByRole("radio",{name:"Text link (no remote image)"}).check();assert(!(await page.getByLabel("HTML for your site").inputValue()).includes("<img"));await page.getByRole("radio",{name:"Full mark"}).check();assert((await page.getByLabel("HTML for your site").inputValue()).includes("/mark.svg"));
    assert((await (await c.request.get(url)).text()).includes("Question or challenge this declaration"));
    assert.equal((await (await c.request.get(url+"/json")).json()).production,"human_made");
    await capture(page,390,"human-made-mark");
@@ -184,6 +186,7 @@ try{
    assert.equal((await publicDialogue()).items[0].id,contributionId);
    assert.equal((await activity()).items[0].contributions,1);assert.equal((await activity()).items[0].unanswered,1);
    assert((await (await c.request.get(url+"/v/2/mark.svg")).text()).includes("Challenge on record"));
+   assert((await (await c.request.get(url+"/v/2/mark-compact.svg")).text()).includes("Challenged"));
    const owner=async(data,key=rec.key)=>await c.request.post(base+"/api/dialogue/owner",{data:{id:rec.id,key,...data}});
    assert.equal((await owner({action:"list"},"a".repeat(64))).status(),404);
    const reply={action:"reply",contributionId,disposition:"corrected",text:"The record was corrected in the second version.",revision:2,confirmPublic:true};
