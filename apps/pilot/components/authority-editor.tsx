@@ -81,7 +81,7 @@ export function AuthorityEditor({
       </p>
       {version.human_roles.length ? (
         version.human_roles.map((role) => (
-          <div className="receipt" key={role.id} style={{ padding: 16, marginBottom: 14 }}>
+          <div className="receipt p-4 mb-3" key={role.id}>
             <div className="field">
               <label htmlFor={`role-name-${role.id}`}>Role</label>
               <input
@@ -136,7 +136,7 @@ export function AuthorityEditor({
           </div>
         ))
       ) : (
-        <div className="empty" style={{ marginBottom: 16 }}>
+        <div className="empty mb-4">
           No human role is recorded for this version. Do not describe a decision as human-authorised unless a real responsible role exists.
         </div>
       )}
@@ -149,7 +149,7 @@ export function AuthorityEditor({
       </p>
       {version.decisions.length ? (
         version.decisions.map((decision) => (
-          <div className="receipt" key={decision.id} style={{ padding: 16, marginTop: 14 }}>
+          <div className="receipt p-4 mt-3" key={decision.id}>
             <div className="field">
               <label htmlFor={`decision-name-${decision.id}`}>What decision is being made?</label>
               <input
@@ -265,11 +265,11 @@ export function AuthorityEditor({
           </div>
         ))
       ) : (
-        <div className="empty" style={{ marginTop: 12 }}>
+        <div className="empty mt-3">
           No explicit decision point is recorded yet. That may be correct for assistive uses; consequential uses should make decision authority visible.
         </div>
       )}
-      <button className="btn" style={{ marginTop: 12 }} type="button" onClick={addDecision}>+ Add decision point</button>
+      <button className="btn mt-3" type="button" onClick={addDecision}>+ Add decision point</button>
 
       <div className="divider" />
       <div className="kicker">Actions</div>
@@ -278,7 +278,7 @@ export function AuthorityEditor({
       </p>
       {version.actions.length ? (
         version.actions.map((action) => (
-          <div className="receipt" key={action.id} style={{ padding: 16, marginTop: 14 }}>
+          <div className="receipt p-4 mt-3" key={action.id}>
             <div className="field">
               <label htmlFor={`action-name-${action.id}`}>What can happen?</label>
               <input
@@ -374,11 +374,11 @@ export function AuthorityEditor({
           </div>
         ))
       ) : (
-        <div className="empty" style={{ marginTop: 12 }}>
+        <div className="empty mt-3">
           No action is recorded. This is expected where AI only produces information for a person to use elsewhere.
         </div>
       )}
-      <button className="btn" style={{ marginTop: 12 }} type="button" onClick={addAction}>+ Add action</button>
+      <button className="btn mt-3" type="button" onClick={addAction}>+ Add action</button>
     </div>
   );
 }

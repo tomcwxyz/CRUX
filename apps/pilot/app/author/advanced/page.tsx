@@ -9,7 +9,7 @@ export default function AdvancedAuthorPage() {
         <Link className="btn ghost" href="/author">Simple editor</Link>
       </header>
       <section className="hero compact">
-        <div><h1 style={{ fontSize: "clamp(34px, 5vw, 55px)" }}>The full record</h1></div>
+        <div><h1 className="text-3xl">The full record</h1></div>
         <p className="hero-copy">For complex decisions, automated actions and detailed evidence. Import an existing record to continue working on it.</p>
       </section>
       <MentalModelWorkbench />

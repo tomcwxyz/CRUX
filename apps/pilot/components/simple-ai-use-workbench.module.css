@@ -56,3 +56,10 @@
 .inlineEdit :global(.btn){white-space:normal;max-width:100%}
 
 .workbench,.review,.form,.reviewTop>div,.next,.fieldset{min-width:0}.reviewTop h2,.form h2{overflow-wrap:anywhere}.next{overflow-wrap:anywhere}@media(max-width:620px){.reviewTop .actions{width:100%;margin-top:4px}.reviewTop h2{margin-top:8px}.next{padding:18px}.form{padding:20px 17px}}
+
+/* "Other options" panel and the closing action sit as one quiet footer */
+.next{padding:var(--s4) clamp(18px,3vw,28px)}
+.next>.inlineEdit:first-child,.next>h3+*{margin-top:0}
+.next>.inlineEdit:first-child{border-top:0;padding-top:var(--s2)}
+.review>button{margin:var(--s5) auto 0}
+.next>h3{font-family:var(--font-sans);font-size:var(--text-sm);font-weight:var(--weight-strong);color:var(--muted);letter-spacing:normal;margin:var(--s2) 0 var(--s3)}

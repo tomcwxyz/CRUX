@@ -461,7 +461,7 @@ export function MentalModelWorkbench() {
 
   return (
     <section className="workbench mental-workbench" aria-label="CRUX pilot workbench">
-      {needsAuthorityReview ? <div className="notice" role="status" style={{ margin: 16 }}>Your description has been carried across. Confirm whether AI can cause an action in the second step before downloading or sharing this record.</div> : null}
+      {needsAuthorityReview ? <div className="notice m-4" role="status">Your description has been carried across. Confirm whether AI can cause an action in the second step before downloading or sharing this record.</div> : null}
       <div className="toolbar">
         <div className="toolbar-group">
           <label className="btn file-label">Open record<input type="file" accept="application/json,.json" onChange={(event) => void openBundle(event.target.files?.[0])} /></label>
@@ -491,8 +491,8 @@ export function MentalModelWorkbench() {
       </div>
 
       <div className="panel">
-        {error ? <div className="error-box" style={{ marginBottom: 18 }}>{error}</div> : null}
-        {!canShare ? <div className="notice" style={{ marginBottom: 18 }}>This is still a working draft. CRUX will not create public or affected-person views until the record is structurally valid.</div> : null}
+        {error ? <div className="error-box mb-4">{error}</div> : null}
+        {!canShare ? <div className="notice mb-4">This is still a working draft. CRUX will not create public or affected-person views until the record is structurally valid.</div> : null}
 
         <div className="context-line">
           <div><div className="kicker">{lensLabel[effectiveLens]}</div><strong>{view.organisationName}</strong>{view.use ? <span> · {view.use.name}</span> : null}</div>
@@ -536,7 +536,7 @@ function PowerPanel({ view, observed, working }: { view: ViewModel; observed: Re
     <div>
       <QuestionHeading number="02" title="What power does it have?" copy="The important question is not how advanced the model is. It is what the AI can influence, decide or cause in this particular process." />
       <div className="power-grid"><article className="mental-card"><div className="kicker">AI can…</div>{powerSummary(view.system).map((item) => <div className="power-line" key={item}>{item}</div>)}</article><article className="mental-card"><div className="kicker">Before anything consequential happens…</div>{view.version?.decisions.length ? view.version.decisions.map((decision) => <div className="authority-line" key={decision.id}><strong>{decision.name}</strong><span>Final authority: {decision.authority.replaceAll("_", " ")}</span><span>{decision.reviewBeforeEffect ? "Review happens before effect" : "No pre-effect review recorded"}</span></div>) : <div className="small muted">No consequential decision point is recorded.</div>}</article></div>
-      {view.version?.actions.length ? <div className="mental-card" style={{ marginTop: 16 }}><div className="kicker">Actions AI may be connected to</div>{view.version.actions.map((action) => <div className="action-boundary" key={action.id}><div><strong>{action.name}</strong><span>{action.scope}</span></div><div className="pill-row" style={{ marginTop: 0 }}><span className="pill">Initiated by {action.initiatedBy}</span><span className="pill">{action.humanApprovalRequired ? "Human approval required" : "No human approval required"}</span><span className="pill">Reversible: {action.reversibility}</span></div></div>)}</div> : null}
+      {view.version?.actions.length ? <div className="mental-card mt-4"><div className="kicker">Actions AI may be connected to</div>{view.version.actions.map((action) => <div className="action-boundary" key={action.id}><div><strong>{action.name}</strong><span>{action.scope}</span></div><div className="pill-row mt-0"><span className="pill">Initiated by {action.initiatedBy}</span><span className="pill">{action.humanApprovalRequired ? "Human approval required" : "No human approval required"}</span><span className="pill">Reversible: {action.reversibility}</span></div></div>)}</div> : null}
       <Guidance title="The question to ask">Can this AI cause something to happen to a person without another person intervening?</Guidance>
       {working && observed.observationCount > 0 ? <details className="advanced-details"><summary>System-reported activity</summary><p className="small muted">Observed provider/model metadata can tell us whether the running system differs from what was described. It does not decide whether the system is trustworthy.</p><div className="pill-row"><span className="pill">{observed.observationCount} observation{observed.observationCount === 1 ? "" : "s"}</span><span className={`pill ${observed.divergenceCount ? "rust" : "moss"}`}>{observed.divergenceCount} difference{observed.divergenceCount === 1 ? "" : "s"} to review</span></div></details> : null}
     </div>

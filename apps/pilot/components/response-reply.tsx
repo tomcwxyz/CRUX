@@ -45,7 +45,7 @@ export function ResponseReplyEditor({digest, targetRefs}: {digest:string;targetR
       <p>Response from {response.author||"an unnamed contributor"} (self-declared), dated {response.created_at}. Target fingerprint matches this disclosure. Identity is not verified.</p>
       <label>Replying as (optional)<input maxLength={200} value={author} onChange={e=>{setAuthor(e.target.value);setOutput("");}} /></label>
       {response.items.map((i,n)=><article key={i.id} className="response-item">
-        <strong>{i.kind} · {i.target_ref||"Whole record"}</strong><p style={{whiteSpace:"pre-wrap"}}>{i.text}</p>
+        <strong>{i.kind} · {i.target_ref||"Whole record"}</strong><p className="pre-wrap">{i.text}</p>
         <label>Status<select value={items[n]?.status??"investigating"} onChange={e=>change(n,{status:e.target.value as ReplyState})}>{replyStates.map(s=><option key={s}>{s}</option>)}</select></label>
         <label>Explanation<textarea rows={4} maxLength={4000} value={items[n]?.explanation??""} onChange={e=>change(n,{explanation:e.target.value})} /></label>
       </article>)}

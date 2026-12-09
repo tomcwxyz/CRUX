@@ -236,7 +236,7 @@ export function ClarityWorkbench() {
 
   const exampleButtons = (
     <div className="toolbar-group" aria-label="Example records">
-      <span className="kicker" style={{ margin: 0 }}>Try an example</span>
+      <span className="kicker m-0">Try an example</span>
       {examples.map((example) => (
         <button
           className="btn ghost"
@@ -298,7 +298,7 @@ export function ClarityWorkbench() {
         <button className="btn primary" type="button" onClick={() => setMode("read")}>Back to reading view</button>
       </div>
 
-      {error ? <div className="error-box" style={{ margin: 18 }}>{error}</div> : null}
+      {error ? <div className="error-box m-4">{error}</div> : null}
 
       <div className="clarity-edit-shell">
         <div className="clarity-edit-top">
@@ -332,7 +332,7 @@ export function ClarityWorkbench() {
           onRead={() => setMode("read")}
         />
 
-        <details className="advanced-details clarity-record-tools" style={{ marginTop: 28 }}>
+        <details className="advanced-details clarity-record-tools mt-6">
           <summary>Record actions</summary>
           <div className="toolbar-group">
             <label className="btn file-label">Open JSON<input type="file" accept="application/json,.json" onChange={(event) => void openBundle(event.target.files?.[0])} /></label>

@@ -69,7 +69,7 @@ export function HomeReader() {
       toolbar={(
         <>
           <div className="toolbar-group" aria-label="Example records">
-            <span className="kicker" style={{ margin: 0 }}>Example</span>
+            <span className="kicker m-0">Example</span>
             {examples.map((example) => (
               <button
                 key={example.id}

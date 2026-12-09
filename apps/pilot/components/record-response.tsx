@@ -28,7 +28,7 @@ export function RecordResponseEditor({digest, targets}: {digest:string; targets:
     <label>About<select value={target} onChange={e=>setTarget(e.target.value)}><option value="">Whole record</option>{targets.map((t,i)=><option key={i} value={t.id}>{t.label}</option>)}</select></label>
     <label>Your contribution<textarea rows={4} maxLength={4000} value={text} onChange={e=>setText(e.target.value)} /></label>
     <button className="btn" disabled={!text.trim()||items.length>=100} onClick={add}>Add contribution</button>
-    {items.map((i,n)=><article key={i.id} className="response-item"><strong>{n+1}. {i.kind}</strong><p>{targets.find(t=>t.id===i.target_ref)?.label ?? "Whole record"}</p><p style={{whiteSpace:"pre-wrap"}}>{i.text}</p><button className="btn ghost" onClick={()=>{setItems(items.filter(x=>x.id!==i.id));setOutput(null);}}>Remove</button></article>)}
+    {items.map((i,n)=><article key={i.id} className="response-item"><strong>{n+1}. {i.kind}</strong><p>{targets.find(t=>t.id===i.target_ref)?.label ?? "Whole record"}</p><p className="pre-wrap">{i.text}</p><button className="btn ghost" onClick={()=>{setItems(items.filter(x=>x.id!==i.id));setOutput(null);}}>Remove</button></article>)}
     <button className="btn primary" disabled={!items.length||!!text.trim()} onClick={()=>{try{setOutput(makeResponse(digest,author,items));setError("");}catch(e){setError(e instanceof Error?e.message:"Could not create response.");}}}>Prepare response</button>
     {!!text.trim() && <p>Add your pending contribution before preparing the response.</p>}
     {error && <p role="alert">{error}</p>}

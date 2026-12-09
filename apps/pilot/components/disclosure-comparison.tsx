@@ -30,7 +30,7 @@ export function DisclosureComparison({original,digest}:{original:Row;digest:stri
    <p className="mono-wrap">Original fingerprint: {digest}<br/>Comparison fingerprint: {result.digest}</p>
    <p>{result.changes.filter(c=>c.kind==="added").length} added · {result.changes.filter(c=>c.kind==="removed").length} no longer disclosed · {result.changes.filter(c=>c.kind==="changed").length} changed</p>
    {!result.changes.length&&<p>No differences in the compared collections. Export metadata may still differ.</p>}
-   {result.changes.map((c,i)=><details key={i}><summary>{c.kind==="removed"?"No longer disclosed":c.kind} · {c.collection.replaceAll("_"," ")} · {String(c.after?.name??c.before?.name??c.after?.statement??c.before?.statement??c.ref)}</summary><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,280px),1fr))",gap:12}}><div><strong>Original</strong><pre>{c.before?JSON.stringify(c.before,null,2):"Not disclosed"}</pre></div><div><strong>Comparison</strong><pre>{c.after?JSON.stringify(c.after,null,2):"Not disclosed"}</pre></div></div></details>)}
+   {result.changes.map((c,i)=><details key={i}><summary>{c.kind==="removed"?"No longer disclosed":c.kind} · {c.collection.replaceAll("_"," ")} · {String(c.after?.name??c.before?.name??c.after?.statement??c.before?.statement??c.ref)}</summary><div className="auto-grid"><div><strong>Original</strong><pre>{c.before?JSON.stringify(c.before,null,2):"Not disclosed"}</pre></div><div><strong>Comparison</strong><pre>{c.after?JSON.stringify(c.after,null,2):"Not disclosed"}</pre></div></div></details>)}
    <p>Review before sharing: this report includes information from both disclosures.</p><button className="btn" onClick={download}>Download comparison JSON</button>
   </>}
  </section>;

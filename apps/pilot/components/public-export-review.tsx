@@ -35,7 +35,7 @@ export function PublicExportReview({bundle,onChange,onExport,busy,recordId=null}
  {bundle.evidence.map(e=>{
  const links=bundle.evidence_links.filter(l=>l.evidence_ref===e.id);
  const canShare=links.length>0&&links.every(l=>availableEvidenceDisclosures(bundle,l.claim_ref).includes("public"));
- return <div key={e.id} style={{borderTop:"1px solid var(--line)",paddingTop:12}}>
+ return <div className="divided pt-3" key={e.id}>
  <label><input type="checkbox" checked={e.disclosure==="public"} disabled={!canShare} onChange={event=>{const checked=event.target.checked;update(b=>{const item=b.evidence.find(x=>x.id===e.id);if(item)item.disclosure=checked?"public":"internal";});}}/> {e.summary}</label>
  {e.external_refs.length>0&&<p className="small muted">Includes source references: {e.external_refs.join(", ")}. Check these before sharing.</p>}
  <p className="small muted">{visibleEvidence.has(e.id)?"Included in export":canShare?"Not included in export":"Not eligible for public disclosure under the linked claims."}</p>
@@ -44,7 +44,7 @@ export function PublicExportReview({bundle,onChange,onExport,busy,recordId=null}
  {error&&<p role="alert">{error}</p>}
  <p>{publicRecord.claims.length} declarations · {publicRecord.evidence.length} evidence descriptions · {visibleComponents.size} disclosed components</p>
  <button className="btn primary" disabled={busy} onClick={onExport}>{busy?"Preparing…":"Download reviewed public HTML"}</button>
- <details><summary>Website and developer options</summary><p>Paste the HTML into your website or application. Host the JSON alongside it, for example at /.well-known/crux.json for a single disclosure. These are static snapshots; regenerate them when the record changes.</p><div style={{display:"grid",gap:8}}><button className="btn" onClick={()=>saveFile(JSON.stringify(publicRecord,null,2),"crux.json","application/json")}>Download public JSON</button><button className="btn" onClick={()=>void exportEmbed(true)}>Copy accessible embed HTML</button><button className="btn" onClick={()=>void exportEmbed()}>Download embed HTML</button></div>{copied&&<p role="status">{copied}</p>}</details>
+ <details><summary>Website and developer options</summary><p>Paste the HTML into your website or application. Host the JSON alongside it, for example at /.well-known/crux.json for a single disclosure. These are static snapshots; regenerate them when the record changes.</p><div className="stack-sm"><button className="btn" onClick={()=>saveFile(JSON.stringify(publicRecord,null,2),"crux.json","application/json")}>Download public JSON</button><button className="btn" onClick={()=>void exportEmbed(true)}>Copy accessible embed HTML</button><button className="btn" onClick={()=>void exportEmbed()}>Download embed HTML</button></div>{copied&&<p role="status">{copied}</p>}</details>
  <HostedPublication record={publicRecord} recordId={recordId}/>
  </section>;
 }

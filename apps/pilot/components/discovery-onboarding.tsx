@@ -394,7 +394,7 @@ export function DiscoveryOnboarding({
             {stage === "confirm" && (
               <div className="confirm">
                 
-                <h3 style={{fontFamily:"Georgia, 'Times New Roman', serif",fontSize:24,fontWeight:400,margin:"5px 0 6px"}}>Confirm {candidate.name}</h3>
+                <h3 className="text-lg mt-1 mb-2">Confirm {candidate.name}</h3>
                 {handoffName ? <p className="detail">We brought your description of “{handoffName}”. Check that this discovered workflow is the same use before confirming. Your earlier evidence is not automatically attached.</p> : null}
                 <div className="confirm-grid">
                   <div className="field full"><label htmlFor="crux-discovery-organisation">Which organisation is using this?</label><input id="crux-discovery-organisation" value={organisationName} onChange={(event)=>setOrganisationName(event.target.value)} placeholder="Organisation name"/><div className="why">A repository owner or account name is not treated as organisational identity.</div></div>
@@ -405,7 +405,7 @@ export function DiscoveryOnboarding({
                   {power !== "act" && <div className="field"><label htmlFor="crux-discovery-authority">Who decides what happens next?</label><select id="crux-discovery-authority" value={decisionAuthority} onChange={(event)=>setDecisionAuthority(event.target.value)}><option value="">Choose…</option><option value="human">A person</option><option value="rule">A set rule</option><option value="ai">AI</option><option value="unknown">Not sure yet</option></select></div>}
                   {power === "act" && <div className="field"><label htmlFor="crux-discovery-control">Before the AI action takes effect…</label><select id="crux-discovery-control" value={actionControl} onChange={(event)=>setActionControl(event.target.value)}><option value="">Choose…</option>{actionControlOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></div>}
                 </div>
-                <div className="choice-row" style={{paddingLeft:0,paddingRight:0,paddingBottom:0,background:"transparent",borderTop:0}}><button className="btn primary" type="button" onClick={goObserve} disabled={!canConfirm}>Review pre-filled record</button><button className="btn ghost" type="button" onClick={()=>setStage("discover")}>Back to discovery</button></div>
+                <div className="choice-row bare"><button className="btn primary" type="button" onClick={goObserve} disabled={!canConfirm}>Review pre-filled record</button><button className="btn ghost" type="button" onClick={()=>setStage("discover")}>Back to discovery</button></div>
               </div>
             )}
           </>
@@ -413,10 +413,10 @@ export function DiscoveryOnboarding({
 
         {stage === "observe" && (
           <div className="ready">
-            <div className="eyebrow2" style={{color:"rgba(255,255,255,.72)"}}>Confirmed</div>
+            <div className="eyebrow2 on-dark-muted">Confirmed</div>
             <h3>Keep {candidate.name} connected to what actually happens.</h3>
             <p>This is what you confirmed. Runtime checks are the next step — no connection is live until a reviewed observation hook is installed and configured.</p>
-            {confirmedModel && <div style={{ marginTop: 20, marginBottom: 20 }}>
+            {confirmedModel && <div className="my-5">
               <SimpleUseCard model={confirmedModel} note="Not connected yet. A proposed code change is not a live connection."
                 actions={<>
                   <button className="btn primary" type="button" onClick={reviewConfirmedUse}>Review your explanation →</button>
@@ -427,7 +427,7 @@ export function DiscoveryOnboarding({
 
             {observationPlan && patchProposal?.generation.state === "adapter_available" && (
               <div className="observe-action">
-                <div className="eyebrow2" style={{color:"rgba(255,255,255,.7)"}}>CRUX can set this up</div>
+                <div className="eyebrow2 on-dark-muted">CRUX can set this up</div>
                 <h4>A small reviewable change is available.</h4>
                 <p>CRUX has a tested observation hook for this exact workflow. It records {observationPlan.metadata.join(", ")}. It does not send {observationPlan.excluded_content.join(", ")}.</p>
 
@@ -439,11 +439,11 @@ export function DiscoveryOnboarding({
                   <>
                     <div className="observe-status"><b>✓</b><span>The current repository still matches the tested change. CRUX will re-check it again before writing anything.</span></div>
                     {githubInstallationId && githubUserCanWrite ? (
-                      <div className="choice-row" style={{paddingLeft:0,paddingRight:0,paddingBottom:0,background:"transparent",borderTop:0}}>
+                      <div className="choice-row bare">
                         <button className="btn" type="button" onClick={() => void createDraftPullRequest()} disabled={creatingPullRequest}>
                           {creatingPullRequest ? "Preparing review PR…" : "Create review PR"}
                         </button>
-                        <span style={{fontSize:11,color:"rgba(255,255,255,.72)",alignSelf:"center"}}>One reviewable change. CRUX will not merge it.</span>
+                        <span className="on-dark-muted small self-center">One reviewable change. CRUX will not merge it.</span>
                       </div>
                     ) : githubInstallationId ? (
                       <div className="observe-status"><b>○</b><span>This GitHub connection can inspect the repository but cannot create a review branch. Reconnect GitHub with repository write access when you want CRUX to prepare the change.</span></div>
@@ -454,10 +454,10 @@ export function DiscoveryOnboarding({
                 )}
 
                 {pullRequestState?.status === "created" && (
-                  <div className="observe-status"><b>✓</b><span>Draft PR #{pullRequestState.pull_request_number} is ready for review. <a href={pullRequestState.pull_request_url} target="_blank" rel="noreferrer" style={{color:"inherit",textDecoration:"underline"}}>Open it on GitHub</a>. CRUX has not merged it.</span></div>
+                  <div className="observe-status"><b>✓</b><span>Draft PR #{pullRequestState.pull_request_number} is ready for review. <a className="link-inherit" href={pullRequestState.pull_request_url} target="_blank" rel="noreferrer">Open it on GitHub</a>. CRUX has not merged it.</span></div>
                 )}
                 {pullRequestState?.status === "existing_review" && (
-                  <div className="observe-status"><b>✓</b><span>This observation change is already under review in PR #{pullRequestState.pull_request_number}. <a href={pullRequestState.pull_request_url} target="_blank" rel="noreferrer" style={{color:"inherit",textDecoration:"underline"}}>Open the existing review</a>. CRUX did not duplicate or update it.</span></div>
+                  <div className="observe-status"><b>✓</b><span>This observation change is already under review in PR #{pullRequestState.pull_request_number}. <a className="link-inherit" href={pullRequestState.pull_request_url} target="_blank" rel="noreferrer">Open the existing review</a>. CRUX did not duplicate or update it.</span></div>
                 )}
                 {pullRequestState?.status === "blocked" && <div className="observe-status"><b>○</b><span>CRUX did not create a PR: {pullRequestState.reason}</span></div>}
                 {pullRequestState?.status === "error" && <div className="observe-status"><b>○</b><span>CRUX could not create the review PR: {pullRequestState.reason}</span></div>}
@@ -480,7 +480,7 @@ export function DiscoveryOnboarding({
                       </div>
                       <code>{patchProposal.integration_snippet}</code>
                       <div className="patch-list">{patchProposal.review_checks.map((check) => <span key={check}>✓ {check}</span>)}</div>
-                      <div className="detail" style={{color:"rgba(255,255,255,.68)"}}>{patchProposal.generation.reason}</div>
+                      <div className="detail on-dark-muted">{patchProposal.generation.reason}</div>
                     </div>
                   )}
                 </details>
@@ -489,7 +489,7 @@ export function DiscoveryOnboarding({
 
             {observationPlan && patchProposal?.generation.state === "manual_review_required" && (
               <div className="observe-action">
-                <div className="eyebrow2" style={{color:"rgba(255,255,255,.7)"}}>Observation point found</div>
+                <div className="eyebrow2 on-dark-muted">Observation point found</div>
                 <h4>CRUX knows where to look, but will not guess how to edit this project.</h4>
                 <p>{observationPlan.rationale} The technical proposal is available for a developer to review, but CRUX has no tested exact adapter for this code shape yet.</p>
                 <details className="technical-toggle">
@@ -500,7 +500,7 @@ export function DiscoveryOnboarding({
                       {patchProposal.target_path && <span>Edit: {patchProposal.target_path}</span>}
                     </div>
                     <code>{patchProposal.integration_snippet}</code>
-                    <div className="detail" style={{color:"rgba(255,255,255,.68)"}}>{patchProposal.generation.reason}</div>
+                    <div className="detail on-dark-muted">{patchProposal.generation.reason}</div>
                   </div>
                 </details>
               </div>
@@ -517,14 +517,14 @@ export function DiscoveryOnboarding({
                     <div className="observe-box"><strong>Affected</strong><span>{affected || "No groups recorded"}</span></div>
                     <div className="observe-box"><strong>AI can</strong><span>{power.charAt(0).toUpperCase() + power.slice(1)}{power === "act" ? ` · ${actionControlLabel(actionControl)}` : ""}</span></div>
                   </div>
-                  <div className="choice-row" style={{paddingLeft:0,paddingRight:0,paddingBottom:0,background:"transparent",borderTop:0}}>
+                  <div className="choice-row bare">
                     <button className="btn" type="button" onClick={downloadDraft}>Download portable record</button>
                   </div>
                 </div>
               )}
             </details>
 
-            <p className="detail" style={{color:"rgba(255,255,255,.72)"}}>Observed behaviour can challenge the description, but it never silently rewrites what people have declared.</p>
+            <p className="detail on-dark-muted">Observed behaviour can challenge the description, but it never silently rewrites what people have declared.</p>
           </div>
         )}
       </div>
