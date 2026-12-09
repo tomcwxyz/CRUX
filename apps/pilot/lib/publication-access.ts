@@ -13,7 +13,7 @@ export function rateIdentity(request:Request){
  const ip=request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim()||"unknown";
  return createHmac("sha256",secret).update(ip).digest("hex");
 }
-export async function verifyChallenge(token:unknown,action:"publish"|"report"){
+export async function verifyChallenge(token:unknown,action:"publish"|"report"|"dialogue"){
  if(!openConfigured()||typeof token!=="string"||!token||token.length>2048)return false;
  try{
   const response=await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify",{method:"POST",body:new URLSearchParams({secret:process.env.CRUX_TURNSTILE_SECRET_KEY!,response:token}),signal:AbortSignal.timeout(8000),cache:"no-store"});

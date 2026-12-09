@@ -65,6 +65,7 @@ jobs:
       CRUX_PUBLICATION_DATABASE_URL: postgresql://crux_test:crux_test_only@127.0.0.1:5432/crux_acceptance
       CRUX_PUBLICATION_PILOT_KEY: synthetic-ci-invitation-not-a-production-key
       CRUX_ACCEPTANCE_URL: http://localhost:3000
+      CRUX_MODERATION_KEY: synthetic-ci-moderation-not-a-production-key
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

@@ -29,3 +29,33 @@ create table if not exists crux_publication_reports (
  reason text not null check(char_length(reason) between 10 and 1000),
  created_at timestamptz not null default now(), reviewed_at timestamptz
 );
+
+-- Version-specific dialogue; all submitted text is private until operator approval.
+create table if not exists crux_dialogue (
+ id text primary key,
+ publication_id text not null,
+ publication_version integer not null,
+ target_fingerprint text not null,
+ kind text not null check(kind in ('question','evidence_request','challenge')),
+ contribution text not null check(char_length(contribution) between 10 and 4000),
+ author_label text not null default '' check(char_length(author_label)<=200),
+ moderation text not null default 'pending' check(moderation in ('pending','approved','rejected','hidden')),
+ created_at timestamptz not null default now(),
+ moderated_at timestamptz,
+ foreign key(publication_id,publication_version) references crux_publication_versions(publication_id,version)
+);
+create index if not exists crux_dialogue_publication_idx on crux_dialogue(publication_id,moderation,created_at);
+create table if not exists crux_dialogue_replies (
+ id text primary key,
+ dialogue_id text not null references crux_dialogue(id),
+ response text not null check(char_length(response) between 10 and 4000),
+ disposition text not null check(disposition in ('clarification','evidence','disagree','corrected','investigating')),
+ revision integer,
+ moderation text not null default 'pending' check(moderation in ('pending','approved','rejected','hidden')),
+ created_at timestamptz not null default now(),
+ moderated_at timestamptz
+);
+create index if not exists crux_dialogue_replies_idx on crux_dialogue_replies(dialogue_id,moderation,created_at);
+
+-- One pending reply per thread, enforced across concurrent requests.
+create unique index if not exists crux_dialogue_one_pending_reply on crux_dialogue_replies(dialogue_id) where moderation='pending';

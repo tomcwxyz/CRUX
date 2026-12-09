@@ -1,4 +1,5 @@
 import {isDeclaration,parseDeclaration,declarationDocument,declarationFragment,markSvg} from "../../../../lib/declaration";
+import {countChallenges} from "../../../../lib/dialogue-store";
 import {sha256} from "../../../../lib/portable-record";
 import { getPublication, publicationConfigured } from "../../../../lib/published-records";
 import { recordFontFaces } from "../../../../lib/record-view/styles";
@@ -32,7 +33,7 @@ export async function GET(_request:Request,{params}:{params:Promise<{id:string;v
   let status:Parameters<typeof markSvg>[0]="unavailable";
   if(row&&await sha256(String(row.payload))===String(row.fingerprint)){
    const payload=JSON.parse(String(row.payload));const latest=version===undefined?row:await getPublication(id);
-   status=latest&&Number(latest.version)!==Number(row.version)?"superseded":isDeclaration(payload)?parseDeclaration(payload).production:"record";
+   status=latest&&Number(latest.version)!==Number(row.version)?"superseded":(await countChallenges(id))>0?"challenged":isDeclaration(payload)?parseDeclaration(payload).production:"record";
   }
   return new Response(markSvg(status),{headers:{...headers,"Content-Type":"image/svg+xml; charset=utf-8"}});
  }
@@ -41,6 +42,7 @@ export async function GET(_request:Request,{params}:{params:Promise<{id:string;v
  let body=mode==="json"?String(row.payload):mode==="embed"?'<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CRUX disclosure</title><style>'+recordFontFaces()+'body{margin:0;padding:clamp(12px,3vw,32px);background:#eef0eb}</style></head><body>'+views!.embed+'</body></html>':views!.full;
  if(mode==="html"&&isDeclaration(JSON.parse(String(row.payload))))body=body.replace("</body>",'<footer style="padding:16px;font:14px sans-serif">Version '+row.version+' · <a target="_blank" rel="noopener noreferrer" href="https://crux.good-ship.co.uk/r/'+id+'">Latest version</a> · <a target="_blank" rel="noopener noreferrer" href="https://crux.good-ship.co.uk/challenge?id='+id+'&amp;version='+row.version+'">Question or challenge this declaration</a> · <a target="_blank" rel="noopener noreferrer" href="https://crux.good-ship.co.uk/check?id='+id+'&amp;version='+row.version+'">Check a file fingerprint</a></footer></body>');
  if(mode==="html")body=body.replace("</body>",'<footer style="padding:16px;font:14px sans-serif"><a target="_blank" rel="noopener noreferrer" href="https://crux.good-ship.co.uk/report?id='+id+'">Report this record</a> · crux.good-ship.co.uk/report?id='+id+'</footer></body>');
+ if(mode==="html"){const count=await countChallenges(id);body=body.replace("</body>",'<section style="max-width:760px;margin:24px auto;padding:16px;border:1px solid #a9baaa;font:16px system-ui"><h2>Public dialogue</h2><p>'+count+' published challenge(s) across record versions. A challenge is not a finding of fact.</p><a target="_blank" rel="noopener noreferrer" href="https://crux.good-ship.co.uk/challenge?id='+id+'&amp;version='+row.version+'">Read contributions or ask a question</a></section></body>');}
  return new Response(body,{headers:{...headers,...(mode==="html"?{"Content-Security-Policy":headers["Content-Security-Policy"]+" allow-popups allow-popups-to-escape-sandbox"}:{}),"Content-Type":mode==="json"?"application/json; charset=utf-8":"text/html; charset=utf-8","X-CRUX-Version":String(row.version),"X-CRUX-Fingerprint":String(row.fingerprint),...(mode==="json"?{"Access-Control-Allow-Origin":"*"}:{})}});
  }catch{return new Response("Publication storage unavailable.",{status:503,headers});}
 }
