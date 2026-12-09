@@ -2,6 +2,8 @@ import postgres from "postgres";
 import { randomBytes, createHash } from "node:crypto";
 import { portableRecord } from "./portable-record";
 import { portableEmbed } from "./portable-embed";
+import {isDeclaration,declarationDocument,declarationFragment,type Declaration} from "./declaration";
+import {sha256} from "./portable-record";
 import type { CruxDisclosureBundle } from "@crux/formats";
 
 let connection: ReturnType<typeof postgres> | undefined;
@@ -15,9 +17,14 @@ const db = () => {
 const digest=(s:string)=>createHash("sha256").update(s).digest("hex");
 export const validRecordId=(s:string)=>/^[a-f0-9]{32}$/.test(s);
 export const validManagementKey=(s:string)=>/^[a-f0-9]{64}$/.test(s);
-export async function createPublication(record:CruxDisclosureBundle) {
- if(record.format!=="crux-disclosure/0.1"||record.disclosure_level!=="public")throw new Error("Only a reviewed public disclosure may be published.");
- const full=await portableRecord(record),embed=await portableEmbed(record);
+type PublicRecord=CruxDisclosureBundle|Declaration;
+async function renderPublication(record:PublicRecord){
+ if(record.disclosure_level!=="public")throw new Error("Only reviewed public records may be published.");
+ if(isDeclaration(record)){const json=JSON.stringify(record,null,2),hash=await sha256(json);return {full:{json,hash,html:declarationDocument(record,hash)},embed:{fragment:declarationFragment(record)}};}
+ return {full:await portableRecord(record),embed:await portableEmbed(record)};
+}
+export async function createPublication(record:PublicRecord) {
+ const {full,embed}=await renderPublication(record);
  const id=randomBytes(16).toString("hex"),key=randomBytes(32).toString("hex");
  await db().begin(async sql=>{
   await sql`insert into crux_publications (id, management_hash) values (${id},${digest(key)})`;
@@ -36,15 +43,43 @@ export async function withdrawPublication(id:string,key:string){
  return rows.length===1;
 }
 
-export async function appendPublication(id:string,key:string,record:CruxDisclosureBundle){
+export async function appendPublication(id:string,key:string,record:PublicRecord){
  if(!validRecordId(id)||!validManagementKey(key)||record.disclosure_level!=="public")return null;
- const full=await portableRecord(record),embed=await portableEmbed(record);
+ const {full,embed}=await renderPublication(record);
  return db().begin(async sql=>{
   const owned=await sql`select id from crux_publications where id=${id} and management_hash=${digest(key)} and withdrawn_at is null for update`;
   if(!owned.length)return null;
-  const latest=await sql`select coalesce(max(version),0)::integer as version from crux_publication_versions where publication_id=${id}`;
-  const version=Number(latest[0]?.version)+1;
+  const latest=await sql`select version,payload from crux_publication_versions where publication_id=${id} order by version desc limit 1`;
+  const previous=latest[0];if(!previous)return null;
+  const prior:unknown=JSON.parse(String(previous.payload));
+  if(isDeclaration(prior)!==isDeclaration(record))return null;
+  if(isDeclaration(prior)&&isDeclaration(record)&&prior.subject.id!==record.subject.id)return null;
+  const version=Number(previous.version)+1;
   await sql`insert into crux_publication_versions (publication_id,version,payload,full_html,embed_html,fingerprint) values (${id},${version},${full.json},${full.html},${embed.fragment},${full.hash})`;
   return {id,version,fingerprint:full.hash};
  });
+}
+
+/** Atomic counters shared by all serverless instances. No raw IP addresses are persisted. */
+export async function reservePublicRequest(identity:string,action:"publish"|"report",tokenHash:string){
+ return db().begin(async sql=>{
+  const day=new Date().toISOString().slice(0,10);
+  const hour=new Date().toISOString().slice(0,13);
+  const limits=[{key:action+":global:"+day,max:action==="publish"?100:200},{key:action+":ip:"+identity+":"+hour,max:action==="publish"?5:10}];
+  // Reserve token once even during overlapping verification requests.
+  const used=await sql`insert into crux_publication_challenges (digest) values (${tokenHash}) on conflict do nothing returning digest`;
+  if(!used.length)return false;
+  for(const {key,max} of limits){
+   const rows=await sql`insert into crux_publication_limits (bucket,attempts) values (${key},1) on conflict (bucket) do update set attempts=crux_publication_limits.attempts+1 where crux_publication_limits.attempts < ${max} returning attempts`;
+   if(!rows.length)return false;
+  }
+  await sql`delete from crux_publication_challenges where created_at < now() - interval '1 day'`;
+  await sql`delete from crux_publication_limits where created_at < now() - interval '2 days'`;
+  return true;
+ });
+}
+export async function reportPublication(id:string,reason:string){
+ if(!validRecordId(id))return false;
+ const rows=await db()`insert into crux_publication_reports (publication_id,reason) select id,${reason} from crux_publications where id=${id} and withdrawn_at is null returning id`;
+ return rows.length===1;
 }

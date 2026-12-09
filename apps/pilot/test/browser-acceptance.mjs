@@ -56,7 +56,7 @@ try{
     assert(file.includes("crux-record"));
     assert(!file.includes("PRIVATE_ACCEPTANCE_SENTINEL"));
     assert(!file.includes("PRIVATE_EVIDENCE_SENTINEL"));
-    await page.getByText("Publish a hosted record",{exact:true}).click();
+    await visible(page.getByText("Publish a hosted record",{exact:true}));
     await page.getByLabel("Publishing invitation key").fill(invitation);
     await page.getByRole("button",{name:"Preview public record",exact:true}).click();
     await visible(page.frameLocator('iframe[title="Exact public disclosure preview"]').getByRole("heading",{name:"Synthetic blog acceptance",exact:true}));
@@ -74,7 +74,7 @@ try{
     assert.equal(response.status(),201,await response.text());
     const created=await response.json();
     await visible(page.getByText("Published version 1",{exact:true}));
-    await page.getByRole("button",{name:"Remember key with saved record",exact:true}).click();
+    await visible(page.getByRole("button",{name:"Forget key on this device",exact:true}));
     const address=base+"/r/"+created.id;
     const publicResponse=await context.request.get(address);
     assert.equal(publicResponse.status(),200);
@@ -102,7 +102,7 @@ try{
     await page.getByRole("button",{name:"Open and review →"}).click();
     await visible(page.getByRole("heading",{name:"Synthetic blog acceptance",exact:true}));
     await page.getByRole("button",{name:"Share record",exact:true}).click();
-    await page.getByText("Publish a hosted record",{exact:true}).click();
+    await visible(page.getByText("Publish a hosted record",{exact:true}));
     await visible(page.getByText("Published version 1",{exact:true}));
     await page.getByLabel("Publishing invitation key").fill(invitation);
     await page.getByRole("button",{name:"Preview public record",exact:true}).click();
@@ -121,6 +121,51 @@ try{
     for(const suffix of ["","/json","/embed","/v/1","/v/2/json"])assert.equal((await context.request.get(address+suffix)).status(),404);
     await context.close();
     console.log("Passed: "+width+"px browser, authoring, download, preview freshness, PostgreSQL publication, versioning and withdrawal.");
+  }
+  // A genuine human-made declaration, real PostgreSQL and versioned mark lifecycle.
+  {
+   const c=await browser.newContext({viewport:{width:390,height:900}});const page=await c.newPage();
+   page.on("pageerror",error=>errors.push(error.message));
+   await page.goto(base+"/declare");
+   await page.getByLabel("Title",{exact:true}).fill("Synthetic human-made article");
+   await page.getByLabel("Creator or organisation").fill("Synthetic creator");
+   await page.getByRole("radio",{name:/100% human made/}).check();
+   await page.getByLabel("What does this cover?").fill("Article text, not the website.");
+   await page.getByLabel("Explain how the work was made").fill("Written without AI.");
+   await page.getByRole("button",{name:"Preview declaration"}).click();
+   await visible(page.frameLocator('iframe[title="Exact public declaration"]').getByRole("heading",{name:"Synthetic human-made article"}));
+   await page.getByLabel(/I confirm this exact record may be published/).check();
+   await page.getByLabel("Publishing invitation key").fill(invitation);
+   const posted=page.waitForResponse(r=>r.url().endsWith("/api/publications")&&r.request().method()==="POST");
+   await page.getByRole("button",{name:"Publish and get my mark"}).click();
+   const response=await posted;assert.equal(response.status(),201,await response.text());const rec=await response.json();
+   await visible(page.getByRole("heading",{name:"Your CRUX mark"}));
+   const url=base+"/r/"+rec.id;
+   assert((await (await c.request.get(url+"/v/1/mark.svg")).text()).includes("100% human made"));
+   assert((await (await c.request.get(url)).text()).includes("Question or challenge this declaration"));
+   assert.equal((await (await c.request.get(url+"/json")).json()).production,"human_made");
+   await capture(page,390,"human-made-mark");
+   await page.goto(base+"/declare?id="+rec.id);
+   await visible(page.getByRole("heading",{name:"Revise a declaration"}));
+   await page.getByRole("radio",{name:/AI assisted/}).check();
+   await page.getByLabel("Explain how the work was made").fill("Human-written with AI editing assistance.");
+   await page.getByRole("button",{name:"Preview declaration"}).click();
+   await page.getByLabel(/I confirm this exact record may be published/).check();
+   await page.getByLabel("Publishing invitation key").fill(invitation);
+   const revised=page.waitForResponse(r=>r.url().endsWith("/api/publications")&&r.request().method()==="POST");
+   await page.getByRole("button",{name:"Publish new version"}).click();
+   const revision=await revised;assert.equal(revision.status(),201,await revision.text());
+   assert((await (await c.request.get(url+"/v/1/mark.svg")).text()).includes("Record superseded"));
+   assert((await (await c.request.get(url+"/v/2/mark.svg")).text()).includes("AI assisted"));
+   assert.equal((await (await c.request.get(url+"/v/1/json")).json()).production,"human_made");
+   await page.goto(base+"/challenge?id="+rec.id+"&version=1");
+   await visible(page.getByText(/Target fingerprint:/));
+   await page.getByLabel("Your contribution").fill("Could you clarify the scope?");
+   const dl=page.waitForEvent("download");await page.getByRole("button",{name:"Download portable response"}).click();
+   const data=JSON.parse(await readFile(await (await dl).path(),"utf8"));assert.equal(data.target_fingerprint,rec.fingerprint);
+   const withdrawn=await c.request.delete(base+"/api/publications",{data:{id:rec.id,key:rec.key}});assert.equal(withdrawn.status(),200);
+   assert((await (await c.request.get(url+"/v/1/mark.svg")).text()).includes("Record unavailable"));
+   assert.equal((await c.request.get(url)).status(),404);await c.close();
   }
   // A synthetic GitHub session tests the private-repository UI handoff without
   // obtaining real credentials or reading a private repository in CI.

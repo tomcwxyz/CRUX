@@ -1,36 +1,3 @@
 import Link from "next/link";
-
-export default function HomePage() {
-  return (
-    <main className="shell">
-      <header className="topbar">
-        <div className="brand">
-          <Link className="wordmark" href="/">CRUX</Link>
-          <span className="beta">beta</span>
-        </div>
-        <div className="toolbar-group"><Link className="btn ghost" href="/read">Open a record</Link><Link className="btn ghost" href="/records">Your saved records</Link><Link className="btn ghost" href="/examples">See an example</Link></div>
-      </header>
-      <section className="hero">
-        <div>
-          <div className="eyebrow">Understand your AI</div>
-          <h1>
-            Know what AI does. See what really happens.
-          </h1>
-        </div>
-        <div className="stack-lg content-center">
-          <p className="hero-copy">
-            Start with your own description or a project you already use. Then explain what AI does, add evidence and check what actually happens.
-          </p>
-          <div className="cluster">
-            <Link className="btn primary" href="/author">Describe an AI use →</Link>
-            <Link className="btn" href="/author#connect">Connect a project</Link>
-          </div>
-        </div>
-      </section>
-      <footer className="footer-note">
-        <span>Clear explanations. Real evidence. Questions worth asking.</span>
-        <span><Link href="/examples">Worked example</Link> · <Link href="/live">Try runtime observations</Link></span>
-      </footer>
-    </main>
-  );
-}
+import {labels,markSvg,type Production} from "../lib/declaration";
+export default function HomePage(){return <main className="shell"><header className="topbar"><div className="brand"><Link className="wordmark" href="/">CRUX</Link><span className="beta">beta</span></div><div className="toolbar-group"><Link className="btn ghost" href="/read">Open a record</Link><Link className="btn ghost" href="/records/published">My published records</Link></div></header><section className="hero"><div><div className="eyebrow">Open production declarations</div><h1>Show how it was made.</h1></div><div className="stack-lg content-center"><p className="hero-copy">Human made, AI assisted or AI generated? Make an honest declaration, share a CRUX mark and let others explore the record behind it.</p><div className="cluster"><Link className="btn primary" href="/declare">Create a declaration →</Link><Link className="btn" href="/examples">Explore records</Link></div><p>Declare it. Evidence it. Share it. Question it.</p></div></section><section className="stack-lg"><h2>One mark. An open record behind it.</h2><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(260px,1fr))",gap:16}}>{(Object.keys(labels) as Production[]).map(k=><div key={k} dangerouslySetInnerHTML={{__html:markSvg(k)}}/>)}</div><p>Creator declarations, not certifications, quality scores or AI detection results.</p></section><section className="stack-lg"><h2>For teams and organisations</h2><p>Explore AI in decisions, evidence, existing tools and runtime observations.</p><div className="cluster"><Link className="btn" href="/author">Describe an AI use</Link><Link className="btn" href="/author#connect">Connect a project</Link><Link className="btn ghost" href="/live">Runtime observations</Link><Link className="btn ghost" href="/records">Saved working records</Link></div></section><footer className="footer-note">CRUX · Transparency, not approval.</footer></main>}

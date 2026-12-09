@@ -43,8 +43,8 @@ export function PublicExportReview({bundle,onChange,onExport,busy,recordId=null}
  })}
  {error&&<p role="alert">{error}</p>}
  <p>{publicRecord.claims.length} declarations · {publicRecord.evidence.length} evidence descriptions · {visibleComponents.size} disclosed components</p>
- <button className="btn primary" disabled={busy} onClick={onExport}>{busy?"Preparing…":"Download reviewed public HTML"}</button>
- <details><summary>Website and developer options</summary><p>Paste the HTML into your website or application. Host the JSON alongside it, for example at /.well-known/crux.json for a single disclosure. These are static snapshots; regenerate them when the record changes.</p><div className="stack-sm"><button className="btn" onClick={()=>saveFile(JSON.stringify(publicRecord,null,2),"crux.json","application/json")}>Download public JSON</button><button className="btn" onClick={()=>void exportEmbed(true)}>Copy accessible embed HTML</button><button className="btn" onClick={()=>void exportEmbed()}>Download embed HTML</button></div>{copied&&<p role="status">{copied}</p>}</details>
  <HostedPublication record={publicRecord} recordId={recordId}/>
+ <button className="btn" disabled={busy} onClick={onExport}>{busy?"Preparing…":"Download reviewed public HTML"}</button>
+ <details><summary>Website and developer options</summary><p>Paste the HTML into your website or application. Host the JSON alongside it, for example at /.well-known/crux.json for a single disclosure. These are static snapshots; regenerate them when the record changes.</p><div className="stack-sm"><button className="btn" onClick={()=>saveFile(JSON.stringify(publicRecord,null,2),"crux.json","application/json")}>Download public JSON</button><button className="btn" onClick={()=>void exportEmbed(true)}>Copy accessible embed HTML</button><button className="btn" onClick={()=>void exportEmbed()}>Download embed HTML</button></div>{copied&&<p role="status">{copied}</p>}</details>
  </section>;
 }
