@@ -28,7 +28,7 @@ export async function GET(_request:Request,{params}:{params:Promise<{id:string;v
  const row=await getPublication(id,version);if(!row)return missing();
  const views=mode==="json"?null:await current(row);
  let body=mode==="json"?String(row.payload):mode==="embed"?'<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CRUX disclosure</title><style>'+recordFontFaces()+'body{margin:0;padding:clamp(12px,3vw,32px);background:#eef0eb}</style></head><body>'+views!.embed+'</body></html>':views!.full;
- if(mode==="html")body=body.replace("</body>",'<footer style="padding:16px;font:14px sans-serif">Report this record at crux.good-ship.co.uk/report?id='+id+'</footer></body>');
- return new Response(body,{headers:{...headers,"Content-Type":mode==="json"?"application/json; charset=utf-8":"text/html; charset=utf-8","X-CRUX-Version":String(row.version),"X-CRUX-Fingerprint":String(row.fingerprint),...(mode==="json"?{"Access-Control-Allow-Origin":"*"}:{})}});
+ if(mode==="html")body=body.replace("</body>",'<footer style="padding:16px;font:14px sans-serif"><a target="_blank" rel="noopener noreferrer" href="https://crux.good-ship.co.uk/report?id='+id+'">Report this record</a> · crux.good-ship.co.uk/report?id='+id+'</footer></body>');
+ return new Response(body,{headers:{...headers,...(mode==="html"?{"Content-Security-Policy":headers["Content-Security-Policy"]+" allow-popups allow-popups-to-escape-sandbox"}:{}),"Content-Type":mode==="json"?"application/json; charset=utf-8":"text/html; charset=utf-8","X-CRUX-Version":String(row.version),"X-CRUX-Fingerprint":String(row.fingerprint),...(mode==="json"?{"Access-Control-Allow-Origin":"*"}:{})}});
  }catch{return new Response("Publication storage unavailable.",{status:503,headers});}
 }

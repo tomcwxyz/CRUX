@@ -16,7 +16,7 @@ export function rememberPublished(storage:StorageLike,value:RememberedPublicatio
  if(value.recordId)rememberLocalPublication(storage,value.recordId,value);
 }
 export function forgetPublished(storage:StorageLike,id:string,recordId:string|null){
- storage.removeItem(libraryPrefix+id);if(recordId)forgetLocalPublication(storage,recordId);
+ storage.removeItem(libraryPrefix+id);if(recordId&&readLocalPublication(storage,recordId)?.id===id)forgetLocalPublication(storage,recordId);
 }
 export function listPublished(storage:Storage):RememberedPublication[]{
  const items:RememberedPublication[]=[];

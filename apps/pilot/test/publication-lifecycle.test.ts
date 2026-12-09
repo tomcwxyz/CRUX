@@ -30,7 +30,15 @@ const request=(method:string,data:unknown,authorised=true)=>new Request("https:/
 const get=(view:string[]=[])=>read(new Request("https://example.test"),{params:Promise.resolve({id:state.id,view})});
 describe("hosted publication lifecycle (in-memory storage adapter)",()=>{
  beforeEach(()=>{state.rows=[];state.withdrawn=false;vi.stubEnv("CRUX_PUBLICATION_PILOT_KEY",invitation);vi.stubEnv("CRUX_PUBLICATION_OPEN","false");});
- afterEach(()=>vi.unstubAllEnvs());
+ afterEach(()=>{vi.unstubAllEnvs();vi.unstubAllGlobals();});
+ it("accepts open publication only with a valid challenge",async()=>{
+  vi.stubEnv("CRUX_PUBLICATION_OPEN","true");vi.stubEnv("CRUX_TURNSTILE_SITE_KEY","site");vi.stubEnv("CRUX_TURNSTILE_SECRET_KEY","secret");vi.stubEnv("CRUX_PUBLICATION_RATE_SECRET","r".repeat(32));vi.stubEnv("CRUX_PUBLICATION_HOSTNAMES","crux.good-ship.co.uk");
+  const record=fixture(),{hash}=await portableRecord(record);const input={record,fingerprint:hash,confirmPublic:true};
+  expect(await (await status()).json()).toEqual({enabled:true,mode:"open",siteKey:"site"});
+  expect((await POST(request("POST",input,false))).status).toBe(403);
+  vi.stubGlobal("fetch",vi.fn().mockResolvedValue(Response.json({success:true,action:"publish",hostname:"crux.good-ship.co.uk"})));
+  expect((await POST(request("POST",{...input,challenge:"test-token"},false))).status).toBe(201);
+ });
  it("requires invitation, confirmation and an exact reviewed fingerprint; serves all versions and withdraws them",async()=>{
   const record=fixture(),{hash}=await portableRecord(record);
   const input={record,fingerprint:hash,confirmPublic:true};

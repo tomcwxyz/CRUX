@@ -17,6 +17,7 @@ describe("publication boundary",()=>{
  expect(()=>publicInput(redactBundle(fixture(),"internal"))).toThrow();
  const record=redactBundle(fixture(),"public");
  expect(()=>publicInput({...record,unexpected:"private"})).toThrow();
+ expect(()=>publicInput({...record,ai_uses:record.ai_uses.map(a=>({...a,purpose:"PRIVATE_SENTINEL"}))})).toThrow();
  expect(()=>publicInput({...record,claims:[{statement:"Test",disclosure:"internal"}]})).toThrow();
  expect(()=>publicInput({...record,evidence:[{summary:"Test",kind:"other",limitations:42}]})).toThrow();
  });

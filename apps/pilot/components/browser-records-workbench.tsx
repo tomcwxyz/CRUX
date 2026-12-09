@@ -159,7 +159,7 @@ export function BrowserRecordsWorkbench() {
                     <button className="btn ghost" type="button" onClick={() => setRemoving(record.id)}>Remove from browser</button>
                   </div>
                   {removing === record.id ? <div className={styles.removeConfirm}>
-                    <p>Remove this browser copy and any locally remembered publication key? This does not withdraw a public record. Download both backups first if you need them.</p>
+                    <p>Remove this working record from this browser? This does not withdraw a public record. Keys in My published records are retained separately. Download backups before removing the working record.</p>
                     <button className="btn" type="button" onClick={() => remove(record.id)}>Yes, remove</button>
                     <button className="btn ghost" type="button" onClick={() => setRemoving(null)}>Cancel</button>
                   </div> : null}
