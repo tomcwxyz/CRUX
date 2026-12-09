@@ -175,12 +175,14 @@ try{
    try{await db`insert into crux_dialogue(id,publication_id,publication_version,target_fingerprint,kind,contribution,author_label) values (${contributionId},${rec.id},1,${rec.fingerprint},\'challenge\',\'Synthetic challenge: explain the evidence.\',\'Synthetic reader\')`;}finally{await db.end();}
    const publicDialogue=async()=>await (await c.request.get(base+"/api/dialogue?id="+rec.id)).json();
    assert.equal((await publicDialogue()).items.length,0);
+   const activity=async()=>await (await c.request.get(base+"/api/dialogue/activity?ids="+rec.id)).json();assert.equal((await activity()).items[0].contributions,0);
    const moderationKey=process.env.CRUX_MODERATION_KEY;assert(moderationKey);
    const moderate=async(data,key=moderationKey)=>await c.request.post(base+"/api/dialogue/moderate",{headers:{authorization:"Bearer "+key},data});
    assert.equal((await moderate({action:"list"},"wrong")).status(),401);
    assert((await (await moderate({action:"list"})).json()).contributions.some(x=>x.id===contributionId));
    assert.equal((await moderate({action:"moderate",type:"contribution",id:contributionId,status:"approved"})).status(),200);
    assert.equal((await publicDialogue()).items[0].id,contributionId);
+   assert.equal((await activity()).items[0].contributions,1);assert.equal((await activity()).items[0].unanswered,1);
    assert((await (await c.request.get(url+"/v/2/mark.svg")).text()).includes("Challenge on record"));
    const owner=async(data,key=rec.key)=>await c.request.post(base+"/api/dialogue/owner",{data:{id:rec.id,key,...data}});
    assert.equal((await owner({action:"list"},"a".repeat(64))).status(),404);
@@ -191,6 +193,7 @@ try{
    assert.equal((await owner(reply)).status(),409);
    assert.equal((await moderate({action:"moderate",type:"reply",id:replyId,status:"approved"})).status(),200);
    assert.equal((await publicDialogue()).items[0].replies[0].revision,2);
+   assert.equal((await activity()).items[0].unanswered,0);assert.equal((await activity()).items[0].challenges,1);
    assert((await (await c.request.get(url+"/v/2/mark.svg")).text()).includes("Challenge on record"));
    await page.goto(base+"/challenge?id="+rec.id+"&version=1");await visible(page.getByText("Synthetic challenge: explain the evidence.",{exact:true}));
    await visible(page.getByText("The record was corrected in the second version.",{exact:true}));
