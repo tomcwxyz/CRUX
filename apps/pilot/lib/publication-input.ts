@@ -16,6 +16,17 @@ export function publicInput(value:unknown):CruxDisclosureBundle{
  if(!object(value)||value.format!=="crux-disclosure/0.1"||value.source_format!=="crux-bundle/0.1"||value.disclosure_level!=="public"||typeof value.generated_at!=="string"||!Number.isFinite(Date.parse(value.generated_at)))throw new Error("A public CRUX disclosure is required.");
  if(Object.keys(value).some(k=>!["format","source_format","disclosure_level","generated_at",...collections].includes(k)))throw new Error("Unexpected disclosure fields.");
  for(const key of collections)if(!Array.isArray(value[key])||!(value[key] as unknown[]).every(object))throw new Error("Invalid "+key);
+ // Reject internal-only and unknown fields on projected entities, rather than accepting a disguised working record.
+ const allowedFields:Record<string,string[]>={
+ organisations:"id name website jurisdiction organisation_type description transparency_contact".split(" "),
+ ai_uses:"id organisation_ref name status people_affected consequential system_refs public_summary".split(" "),
+ systems:"id name description ai_use_refs influence agency status current_version_ref".split(" "),
+ system_versions:"id system_ref version effective_from effective_to supersedes change_summary process components data_sources human_roles decisions actions risks safeguards published_at".split(" "),
+ claims:"id type statement applies_to status review_after".split(" "),
+ evidence:"id kind title summary source targets freshness result limitations external_refs".split(" "),
+ claim_evidence_links:"claim_ref evidence_ref relationship".split(" ")
+ };
+ for(const [key,fields] of Object.entries(allowedFields))for(const entry of value[key] as Record<string,unknown>[])if(Object.keys(entry).some(k=>!fields.includes(k)))throw new Error("Unexpected fields in "+key);
  const r=value as unknown as CruxDisclosureBundle;
  if(!r.ai_uses.length||!r.organisations.length||r.evaluation_definitions.length||r.evaluation_runs.length)throw new Error("Invalid public collections.");
  for(const a of [...r.organisations,...r.ai_uses])if(typeof a.name!=="string")throw new Error("Missing name.");

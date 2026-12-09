@@ -1,0 +1,9 @@
+# Hosted publishing operations
+
+Use the existing publication database. Apply the additive apps/pilot/sql/publications.sql migration. Configure a managed Cloudflare Turnstile widget restricted to crux.good-ship.co.uk. Set CRUX_TURNSTILE_SITE_KEY, CRUX_TURNSTILE_SECRET_KEY and a randomly generated 32+ character CRUX_PUBLICATION_RATE_SECRET in production. Set CRUX_PUBLICATION_OPEN=true only once configured. Without the configuration the invitation pilot remains available. Disable open mode by setting the flag false and redeploying. Do not use test keys in production.
+
+Initial limits: 5 publications per source IP per UTC hour, 100 globally per UTC day; reports 10 per IP per hour, 200 globally per day. Source IP is HMACed. Tokens are reserved once; counters and challenge reservations expire through routine request cleanup. Invitation requests are operator-only and exempt. No account or key recovery service: keep a backup. The device library does not synchronise.
+
+Operator moderation: inspect unreviewed crux_publication_reports in the existing database (join crux_publications on publication_id), decide individually, mark reviewed_at, and if necessary withdraw the specific record by setting withdrawn_at. Restrict operator database access. Reports are not automatically emailed; establish an operator review routine before opening. Keep a record of moderation decisions. Establish report retention before launch.
+
+Production smoke: publish a clearly labelled synthetic record through the public UI, verify HTML, JSON, embed and exact version anonymously, check wrong key cannot update or withdraw, update with the real key, verify old version remains unchanged, withdraw and check all views return 404. Submit a test report and mark it reviewed. Never publish private project data as a test. Check rate limiting in a dedicated environment rather than exhausting production quota. Confirm client can restore backup. No automatic public launch before these tests.

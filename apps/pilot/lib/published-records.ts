@@ -48,3 +48,27 @@ export async function appendPublication(id:string,key:string,record:CruxDisclosu
   return {id,version,fingerprint:full.hash};
  });
 }
+
+/** Atomic counters shared by all serverless instances. No raw IP addresses are persisted. */
+export async function reservePublicRequest(identity:string,action:"publish"|"report",tokenHash:string){
+ return db().begin(async sql=>{
+  const day=new Date().toISOString().slice(0,10);
+  const hour=new Date().toISOString().slice(0,13);
+  const limits=[{key:action+":global:"+day,max:action==="publish"?100:200},{key:action+":ip:"+identity+":"+hour,max:action==="publish"?5:10}];
+  // Reserve token once even during overlapping verification requests.
+  const used=await sql`insert into crux_publication_challenges (digest) values (${tokenHash}) on conflict do nothing returning digest`;
+  if(!used.length)return false;
+  for(const {key,max} of limits){
+   const rows=await sql`insert into crux_publication_limits (bucket,attempts) values (${key},1) on conflict (bucket) do update set attempts=crux_publication_limits.attempts+1 where crux_publication_limits.attempts < ${max} returning attempts`;
+   if(!rows.length)return false;
+  }
+  await sql`delete from crux_publication_challenges where created_at < now() - interval '1 day'`;
+  await sql`delete from crux_publication_limits where created_at < now() - interval '2 days'`;
+  return true;
+ });
+}
+export async function reportPublication(id:string,reason:string){
+ if(!validRecordId(id))return false;
+ const rows=await db()`insert into crux_publication_reports (publication_id,reason) select id,${reason} from crux_publications where id=${id} and withdrawn_at is null returning id`;
+ return rows.length===1;
+}

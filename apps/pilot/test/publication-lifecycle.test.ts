@@ -7,6 +7,7 @@ import type {CruxDisclosureBundle} from "@crux/formats";
 const state=vi.hoisted(()=>({rows:[] as Array<{version:number;payload:string;full_html:string;embed_html:string;fingerprint:string}>,withdrawn:false,id:"a".repeat(32),key:"b".repeat(64)}));
 vi.mock("../lib/published-records",()=>({
  publicationConfigured:()=>true,
+ reservePublicRequest:async()=>true,
  createPublication:async(record:CruxDisclosureBundle)=>{
   const full=await portableRecord(record),embed=await portableEmbed(record);
   state.rows.push({version:1,payload:full.json,full_html:full.html,embed_html:embed.fragment,fingerprint:full.hash});
@@ -28,7 +29,7 @@ const fixture=()=>redactBundle(makeSimpleAIUseRecord({name:"Synthetic lifecycle"
 const request=(method:string,data:unknown,authorised=true)=>new Request("https://example.test/api/publications",{method,headers:{"content-type":"application/json",...(authorised?{authorization:"Bearer "+invitation}:{})},body:JSON.stringify(data)});
 const get=(view:string[]=[])=>read(new Request("https://example.test"),{params:Promise.resolve({id:state.id,view})});
 describe("hosted publication lifecycle (in-memory storage adapter)",()=>{
- beforeEach(()=>{state.rows=[];state.withdrawn=false;vi.stubEnv("CRUX_PUBLICATION_PILOT_KEY",invitation);});
+ beforeEach(()=>{state.rows=[];state.withdrawn=false;vi.stubEnv("CRUX_PUBLICATION_PILOT_KEY",invitation);vi.stubEnv("CRUX_PUBLICATION_OPEN","false");});
  afterEach(()=>vi.unstubAllEnvs());
  it("requires invitation, confirmation and an exact reviewed fingerprint; serves all versions and withdraws them",async()=>{
   const record=fixture(),{hash}=await portableRecord(record);
