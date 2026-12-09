@@ -1,3 +1,4 @@
+import {isDeclaration,parseDeclaration} from "./declaration";
 import { sha256 } from "./portable-record";
 export type Row = Record<string, unknown>;
 export const rows = (v: unknown): Row[] => Array.isArray(v) ? v.filter((x): x is Row => !!x && typeof x === "object" && !Array.isArray(x)) : [];
@@ -19,6 +20,7 @@ export async function readDisclosure(file: File) {
       const data: unknown = JSON.parse(payload);
       if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Not a CRUX disclosure.");
       const r = data as Row;
+      if(isDeclaration(data)){parseDeclaration(data);return {record:r,digest:await sha256(payload),expected:declared};}
       if (r.format !== "crux-disclosure/0.1" || r.source_format !== "crux-bundle/0.1") throw new Error("Open a CRUX disclosure, not a private working bundle.");
       if (!["public","affected_party","trusted","internal"].includes(str(r.disclosure_level))) throw new Error("Unrecognised disclosure level.");
       for (const key of ["organisations","ai_uses","systems","system_versions","claims","evidence","claim_evidence_links","trace_views","observations"]) {

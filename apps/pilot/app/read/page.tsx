@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import {isDeclaration,parseDeclaration,declarationFragment} from "../../lib/declaration";
 import { useMemo, useState } from "react";
 import type { CruxDisclosureBundle } from "@crux/formats";
 import { RecordView } from "../../components/record-view";
@@ -35,7 +36,7 @@ export default function ReadPage() {
   // The same record view as the app and exports; fall back to a plain listing
   // if this file's structure is too unusual to render that way.
   const bodies = useMemo(() => {
-    if (!record) return null;
+    if (!record || isDeclaration(record)) return null;
     try {
       return recordBodies(record as unknown as CruxDisclosureBundle);
     } catch {
@@ -78,7 +79,7 @@ export default function ReadPage() {
           </p>
         </div>
         <label className="inspect-open">
-          Choose a CRUX HTML or disclosure JSON file{" "}
+          Choose a CRUX HTML or JSON record{" "}
           <input
             type="file"
             accept=".html,.json"
@@ -99,7 +100,8 @@ export default function ReadPage() {
             {error}
           </div>
         )}
-        {record && (
+        {record && isDeclaration(record) && <article className="inspect-record"><div dangerouslySetInnerHTML={{__html:declarationFragment(parseDeclaration(record))}}/><section className="inspect-section"><h3>Record fingerprint</h3><label>Expected SHA-256<input value={expected} onChange={e=>setExpected(e.target.value)}/></label><p className="mono-wrap">Computed: {digest}</p><p role="status">{!expected?"No expected fingerprint provided.":expected.trim().toLowerCase()===digest?"Payload fingerprint matches.":"Fingerprint does not match."}</p><p>A match does not verify authorship or the truth of the declaration.</p></section><details className="inspect-section"><summary>Inspect original declaration data</summary><pre>{JSON.stringify(record,null,2)}</pre></details></article>}
+        {record && !isDeclaration(record) && (
           <article className="inspect-record">
             <header>
               <div className="eyebrow">Opened record</div>

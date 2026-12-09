@@ -1,0 +1,20 @@
+{
+  "format": "crux-declaration/0.1",
+  "disclosure_level": "public",
+  "subject": {
+    "id": "example-ai-assisted-report",
+    "title": "A community research report",
+    "kind": "report",
+    "url": "",
+    "version": "illustrative",
+    "sha256": ""
+  },
+  "creator": "Fictional example",
+  "production": "ai_assisted",
+  "scope": "Research synthesis and report text.",
+  "explanation": "A researcher wrote the report and checked every finding. AI helped identify themes and suggest editorial changes.",
+  "evidence": [
+    "A research coding log and original draft could help establish the scope of AI assistance."
+  ],
+  "created_at": "2026-12-09T00:00:00Z"
+}

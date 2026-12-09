@@ -160,6 +160,10 @@ try{
    assert((await (await c.request.get(url+"/v/1/mark.svg")).text()).includes("Record superseded"));
    assert((await (await c.request.get(url+"/v/2/mark.svg")).text()).includes("AI assisted"));
    assert.equal((await (await c.request.get(url+"/v/1/json")).json()).production,"human_made");
+   const history=await (await c.request.get(url+"/history.json")).json();assert.deepEqual(history.versions.map(v=>v.version),[2,1]);assert.equal(history.versions[1].fingerprint,rec.fingerprint);
+   await page.goto(base+"/history?id="+rec.id);await visible(page.getByRole("heading",{name:"Version 2 · latest"}));
+   await page.goto(base+"/gallery/human-article");await visible(page.getByRole("heading",{name:"A handwritten field note"}));
+   await page.goto(base+"/read");await page.locator("input[type=file]").setInputFiles({name:"declaration.json",mimeType:"application/json",buffer:Buffer.from(await (await c.request.get(url+"/v/1/json")).text())});await visible(page.getByRole("heading",{name:"Synthetic human-made article"}));
    await page.goto(base+"/challenge?id="+rec.id+"&version=1");
    await visible(page.getByText(/Target fingerprint:/));
    await page.getByLabel("Your contribution").fill("Could you clarify the scope?");
@@ -194,7 +198,7 @@ try{
    console.log("Passed: pending privacy, moderation access, approved challenge, owner authentication, correction link, pending reply privacy and persistent challenge mark.");
    const withdrawn=await c.request.delete(base+"/api/publications",{data:{id:rec.id,key:rec.key}});assert.equal(withdrawn.status(),200);
    assert((await (await c.request.get(url+"/v/1/mark.svg")).text()).includes("Record unavailable"));
-   assert.equal((await c.request.get(url)).status(),404);await c.close();
+   assert.equal((await c.request.get(url)).status(),404);assert.equal((await c.request.get(url+"/history.json")).status(),404);await c.close();
   }
   // A synthetic GitHub session tests the private-repository UI handoff without
   // obtaining real credentials or reading a private repository in CI.
