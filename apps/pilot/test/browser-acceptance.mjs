@@ -19,6 +19,25 @@ const assertNoOverflow=async(page,label)=>{
 };
 const visible=async(locator)=>locator.waitFor({state:"visible",timeout:15000});
 try{
+  // Cover narrow phones and tablets throughout the public product.
+  for(const width of [320,360,390,768]){
+   const context=await browser.newContext({viewport:{width,height:850}}),page=await context.newPage();
+   page.on("pageerror",error=>errors.push(error.message));
+   for(const path of ["/","/declare?template=crux","/gallery","/gallery/collaborative-software","/spec","/integrate","/read","/records/published","/moderate"]){
+    await page.goto(base+path);await page.locator("main h1").first().waitFor({state:"visible"});
+    await page.evaluate(()=>document.fonts.ready);
+    await assertNoOverflow(page,path+" at "+width);
+    if(path.startsWith("/declare")){
+      const title=page.getByLabel("Title",{exact:true});await visible(title);
+      const geometry=await title.evaluate(el=>({input:el.getBoundingClientRect().width,label:el.closest("label").getBoundingClientRect().width,top:el.getBoundingClientRect().top,labelTop:el.closest("label").getBoundingClientRect().top}));
+      assert(geometry.input>=geometry.label-2&&geometry.top>geometry.labelTop+10,"Text input must sit below its label: "+JSON.stringify(geometry));
+      await page.getByText("Evidence and work version (optional)",{exact:true}).click();await assertNoOverflow(page,"Expanded evidence at "+width);
+      await page.getByRole("button",{name:"Preview declaration"}).click();await visible(page.getByRole("heading",{name:"Review your declaration"}));await assertNoOverflow(page,"Declaration preview at "+width);
+    }
+    if(width===320||width===390)await capture(page,width,"public-"+path.replace(/[^a-z0-9]+/gi,"-"));
+   }
+   await context.close();console.log("Passed: responsive public routes and declaration controls at "+width+"px.");
+  }
   for(const width of [1440,390]){
     const context=await browser.newContext({viewport:{width,height:900}});
     const page=await context.newPage();
@@ -141,7 +160,7 @@ try{
    const posted=page.waitForResponse(r=>r.url().endsWith("/api/publications")&&r.request().method()==="POST");
    await page.getByRole("button",{name:"Publish and get my mark"}).click();
    const response=await posted;assert.equal(response.status(),201,await response.text());const rec=await response.json();
-   await visible(page.getByRole("heading",{name:"Share this CRUX mark"}));
+   await visible(page.getByRole("heading",{name:"Share this CRUX mark"}));await assertNoOverflow(page,"Publication sharing at 390px");
    const url=base+"/r/"+rec.id;
    assert((await (await c.request.get(url+"/v/1/mark.svg")).text()).includes("100% human made"));
    assert((await (await c.request.get(url+"/v/1/mark-compact.svg")).text()).includes("100% human made"));
@@ -201,6 +220,17 @@ try{
    await page.goto(base+"/challenge?id="+rec.id+"&version=1");await visible(page.getByText("Synthetic challenge: explain the evidence.",{exact:true}));
    await visible(page.getByText("The record was corrected in the second version.",{exact:true}));
    await capture(page,390,"public-dialogue");
+   for(const width of [320,360,390,768]){
+    await page.setViewportSize({width,height:850});
+    for(const path of ["/r/"+rec.id,"/r/"+rec.id+"/embed","/share?id="+rec.id+"&version=2","/history?id="+rec.id,"/challenge?id="+rec.id+"&version=1","/records/dialogue?id="+rec.id,"/records/published","/check?id="+rec.id+"&version=1","/report?id="+rec.id]){
+     await page.goto(base+path);await page.locator("h1").first().waitFor({state:"visible"});await page.evaluate(()=>document.fonts.ready);
+     if(path.startsWith("/challenge"))await visible(page.getByText(/Target fingerprint:/));
+     if(path.startsWith("/records/dialogue"))await visible(page.getByText("Synthetic challenge: explain the evidence.",{exact:true}));
+     await assertNoOverflow(page,path+" at "+width);
+     if(width===320||width===390)await capture(page,width,"published-"+path.split("?")[0].replace(/[^a-z0-9]+/gi,"-"));
+    }
+   }
+   console.log("Passed: responsive hosted, share, history, challenge, owner and report routes at 320–768px.");
    console.log("Passed: pending privacy, moderation access, approved challenge, owner authentication, correction link, pending reply privacy and persistent challenge mark.");
    const withdrawn=await c.request.delete(base+"/api/publications",{data:{id:rec.id,key:rec.key}});assert.equal(withdrawn.status(),200);
    assert((await (await c.request.get(url+"/v/1/mark.svg")).text()).includes("Record unavailable"));

@@ -1775,3 +1775,33 @@ select:focus-visible {
 .link-inherit { color: inherit; text-decoration: underline; }
 .fieldset-bare { border: 0; padding: 0; min-width: 0; }
 .discovery .choice-row.bare { padding-left: 0; padding-right: 0; padding-bottom: 0; background: transparent; border-top: 0; }
+
+/* Public journeys: prevent intrinsic widths escaping their container. */
+.shell > *, .stack > *, .stack-lg > *, .hero > * {min-width:0;max-width:100%}
+.stack,.stack-lg {grid-template-columns:minmax(0,1fr)}
+.shell fieldset,.shell details{min-width:0;max-width:100%}
+.stack-lg > label:has(input:not([type=radio]):not([type=checkbox])),
+.stack-lg > label:has(textarea),.stack-lg > label:has(select){
+ display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0;align-items:start
+}
+.stack-lg > label:has(input[type=radio]),.stack-lg > label:has(input[type=checkbox]){
+ display:flex;align-items:flex-start;gap:10px;line-height:1.5;min-width:0
+}
+.stack-lg > label input:is([type=radio],[type=checkbox]){flex:0 0 18px;margin:3px 0 0}
+.stack-lg > label > :is(input:not([type=radio]):not([type=checkbox]),textarea,select){width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.shell :is(p,a,h1,h2,h3,legend,summary,pre){overflow-wrap:anywhere}
+.shell .btn{max-width:100%}
+.security-check,.security-check > div{min-width:0;max-width:100%}
+.public-mark-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;min-width:0}
+.public-mark-grid > div{min-width:0}
+.public-mark-grid svg{display:block;max-width:100%;height:auto}
+@media(max-width:620px){
+ .shell :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select){font-size:16px}
+ .shell .btn{min-height:44px}
+ .stack-lg > .btn{width:100%;justify-self:stretch}
+ .public-journey .cluster{align-items:stretch}
+ .public-journey .cluster > .btn{flex:1 1 100%}
+ .public-journey .hero h1{font-size:clamp(40px,12vw,60px)}
+ .public-journey .topbar .toolbar-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+ .public-journey .topbar .toolbar-group .btn{width:100%}
+}
