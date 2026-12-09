@@ -9,7 +9,7 @@ export function readLocalPublication(storage:StorageLike,recordId:string):LocalP
 export function rememberLocalPublication(storage:StorageLike,recordId:string,value:LocalPublication){storage.setItem(prefix+recordId,JSON.stringify(value));}
 export function forgetLocalPublication(storage:StorageLike,recordId:string){storage.removeItem(prefix+recordId);}
 
-export type RememberedPublication=LocalPublication & {label:string;recordId:string|null};
+export type RememberedPublication=LocalPublication & {label:string;recordId:string|null;kind?:"declaration"};
 const libraryPrefix="crux:published:v1:";
 export function rememberPublished(storage:StorageLike,value:RememberedPublication){
  storage.setItem(libraryPrefix+value.id,JSON.stringify(value));
