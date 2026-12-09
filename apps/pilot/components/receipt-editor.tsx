@@ -207,13 +207,13 @@ export function ReceiptEditor({
               </select>
             </div>
             <div className="grid">
-              <div className="field" style={{ gridColumn: "span 6" }}>
+              <div className="field span-6">
                 <label htmlFor={`receipt-involvement-${systemVersionId}`}>How was AI involved?</label>
                 <select id={`receipt-involvement-${systemVersionId}`} className="select" value={involvement} onChange={(event) => setInvolvement(event.target.value as AIInfluence)}>
                   {involvementOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                 </select>
               </div>
-              <div className="field" style={{ gridColumn: "span 6" }}>
+              <div className="field span-6">
                 <label htmlFor={`receipt-disclosure-${systemVersionId}`}>Who can see this outcome?</label>
                 <select id={`receipt-disclosure-${systemVersionId}`} className="select" value={disclosure} onChange={(event) => setDisclosure(event.target.value as DisclosureLevel)}>
                   {disclosureOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}

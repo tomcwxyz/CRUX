@@ -73,7 +73,7 @@ export function TransportTestPanel() {
     !result.otlp.response_captured;
 
   return (
-    <div className="grid" style={{ marginTop: 28 }}>
+    <div className="grid">
       <article className="card full">
         <div className="kicker">Test 4 · transport boundary</div>
         <h2>Can CRUX accept observations without becoming an observability dump?</h2>

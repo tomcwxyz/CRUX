@@ -470,7 +470,7 @@ export function MentalModelWorkbench() {
         </div>
         <div className="toolbar-group">
           {(["working", "public", "affected_party"] as Lens[]).map((item) => (
-            <button key={item} className={`btn ${effectiveLens === item ? "primary" : "ghost"}`} type="button" disabled={item !== "working" && !canShare} onClick={() => { setLens(item); if (item !== "working" && question === "edit") setQuestion("where"); }}>{lensLabel[item]}</button>
+            <button key={item} className="btn ghost" aria-pressed={effectiveLens === item} type="button" disabled={item !== "working" && !canShare} onClick={() => { setLens(item); if (item !== "working" && question === "edit") setQuestion("where"); }}>{lensLabel[item]}</button>
           ))}
           <button className="btn ghost" type="button" aria-pressed={readFullRecord} onClick={() => { setReadFullRecord((current) => !current); if (question === "edit") setQuestion("where"); }}>{readFullRecord ? "Back to guided view" : "Read the full record"}</button>
           {effectiveLens === "working" ? <button className="btn primary" type="button" onClick={() => { setReadFullRecord(false); setQuestion("edit"); }}>Describe this use</button> : null}

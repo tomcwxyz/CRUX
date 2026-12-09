@@ -117,13 +117,13 @@ export function RuntimeTestPanel() {
 
   return (
     <div className="grid">
-      <article className="card wide">
+      <article className="card full">
         <div className="kicker">Browser-first pipeline tests</div>
         <h2>Move from one model call to an explainable AI-mediated process.</h2>
         <p className="body-copy muted">
           Test 1 proves the metadata boundary. Test 2 adds synthetic human review, decision and action events, then asks CRUX for a receipt proposal. Test 3 deliberately creates a declared-versus-observed model mismatch and lets CRUX core reconcile it.
         </p>
-        <div className="notice" style={{ marginTop: 16 }}>
+        <div className="notice mt-4">
           Use synthetic or harmless text only. The response is displayed separately and should never appear in the CRUX record.
         </div>
       </article>

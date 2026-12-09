@@ -174,7 +174,7 @@ export function AuthorityEditor({
               />
             </div>
             <div className="grid">
-              <div className="field" style={{ gridColumn: "span 4" }}>
+              <div className="field span-4">
                 <label htmlFor={`decision-authority-${decision.id}`}>Who has final authority?</label>
                 <select
                   id={`decision-authority-${decision.id}`}
@@ -188,7 +188,7 @@ export function AuthorityEditor({
                   {authorityOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                 </select>
               </div>
-              <div className="field" style={{ gridColumn: "span 4" }}>
+              <div className="field span-4">
                 <label htmlFor={`decision-influence-${decision.id}`}>How does AI influence this decision?</label>
                 <select
                   id={`decision-influence-${decision.id}`}
@@ -206,7 +206,7 @@ export function AuthorityEditor({
                   {influenceOptions.map((value) => <option key={value} value={value}>{value}</option>)}
                 </select>
               </div>
-              <div className="field" style={{ gridColumn: "span 4" }}>
+              <div className="field span-4">
                 <label htmlFor={`decision-role-${decision.id}`}>Responsible human role</label>
                 <select
                   id={`decision-role-${decision.id}`}
@@ -305,7 +305,7 @@ export function AuthorityEditor({
               />
             </div>
             <div className="grid">
-              <div className="field" style={{ gridColumn: "span 4" }}>
+              <div className="field span-4">
                 <label htmlFor={`action-initiator-${action.id}`}>Who or what can initiate it?</label>
                 <select
                   id={`action-initiator-${action.id}`}
@@ -319,7 +319,7 @@ export function AuthorityEditor({
                   {initiatorOptions.map((value) => <option key={value} value={value}>{value}</option>)}
                 </select>
               </div>
-              <div className="field" style={{ gridColumn: "span 4" }}>
+              <div className="field span-4">
                 <label htmlFor={`action-reversibility-${action.id}`}>Can it be reversed?</label>
                 <select
                   id={`action-reversibility-${action.id}`}
@@ -333,7 +333,7 @@ export function AuthorityEditor({
                   {reversibilityOptions.map((value) => <option key={value} value={value}>{value}</option>)}
                 </select>
               </div>
-              <div className="field" style={{ gridColumn: "span 4" }}>
+              <div className="field span-4">
                 <label htmlFor={`action-scope-${action.id}`}>Boundaries / scope</label>
                 <input
                   id={`action-scope-${action.id}`}

@@ -117,18 +117,6 @@ const fundingTeaching = {
 
 const draftNotice = "This record is still a draft. Public and affected-person views become available once the record is structurally valid.";
 
-const clarityStyles = `
-  .clarity-workbench { overflow: hidden; }
-  .clarity-workbench .toolbar { background: rgba(255,255,255,.42); }
-  .clarity-record-tools { margin: 0; padding: 14px 18px; border-top: 0; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.2); }
-  .clarity-record-tools[open] summary { margin-bottom: 12px; }
-  .clarity-edit-shell { padding: clamp(24px, 4vw, 48px); }
-  .clarity-edit-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 22px; margin-bottom: 28px; border-bottom: 1px solid var(--line); }
-  .clarity-mode-note { color: var(--muted); font-size: 13px; line-height: 1.45; max-width: 620px; }
-  @media (max-width: 680px) {
-    .clarity-edit-top { align-items: flex-start; flex-direction: column; }
-  }
-`;
 
 export function ClarityWorkbench() {
   const initial = examples[1]!.bundle;
@@ -251,7 +239,7 @@ export function ClarityWorkbench() {
       <span className="kicker" style={{ margin: 0 }}>Try an example</span>
       {examples.map((example) => (
         <button
-          className={`btn ${activeExample === example.id ? "primary" : "ghost"}`}
+          className="btn ghost"
           aria-pressed={activeExample === example.id}
           type="button"
           key={example.id}
@@ -304,7 +292,6 @@ export function ClarityWorkbench() {
 
   return (
     <section className="workbench clarity-workbench" aria-label="CRUX record editor">
-      <style>{clarityStyles}</style>
 
       <div className="toolbar">
         {exampleButtons}

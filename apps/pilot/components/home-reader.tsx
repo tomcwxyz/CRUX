@@ -74,7 +74,7 @@ export function HomeReader() {
               <button
                 key={example.id}
                 type="button"
-                className={`btn ${exampleId === example.id ? "primary" : "ghost"}`}
+                className="btn ghost"
                 aria-pressed={exampleId === example.id}
                 onClick={() => loadExample(example.id)}
               >

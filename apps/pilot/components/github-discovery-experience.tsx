@@ -37,13 +37,6 @@ type ConnectedRepository = {
   user_can_write?: boolean;
 };
 
-const styles = `
-.gh-connect{border:1px solid var(--line);border-radius:16px;background:var(--chalk);margin-bottom:18px;padding:clamp(18px,3vw,30px)}
-.gh-top{display:grid;gap:20px}.gh-top h2{font:400 clamp(27px,3vw,36px)/1.15 Georgia,serif;letter-spacing:-.025em;margin:4px 0 8px}.gh-top p{color:var(--muted);line-height:1.5;margin:0}
-.gh-methods{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}.gh-method{min-width:0;border-top:1px solid var(--line);padding-top:16px;display:grid;align-content:start;gap:10px}.gh-method h3{font:400 21px/1.3 Georgia,serif;margin:0}.gh-method .method-note{font-size:13px}
-.repo-row{display:grid;gap:8px}.repo-input,.repo-select{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--chalk);padding:11px 12px;font:inherit}.repo-input:focus,.repo-select:focus{outline:2px solid var(--moss);outline-offset:2px}.repo-row .btn{justify-self:start}.connection-head{display:flex;align-items:start;justify-content:space-between;gap:8px}.connection-head small{display:block;color:var(--muted);margin-top:5px}.gh-link{border:0;background:none;text-decoration:underline;text-underline-offset:3px;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;padding:4px}.gh-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.gh-status{font-size:13px;line-height:1.5;color:var(--muted)}.gh-error{border-left:3px solid var(--rust);padding:8px 12px;font-size:13px;color:var(--ink);overflow-wrap:anywhere}.gh-foot{border-top:1px solid var(--line);padding-top:12px;font-size:12px;line-height:1.5;color:var(--muted)}.gh-foot summary{cursor:pointer}.gh-foot p{margin:8px 0 0}.scan-summary{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px;overflow-wrap:anywhere}.scan-summary small{display:block;color:var(--muted);margin-top:3px}
-@media(max-width:700px){.gh-methods{grid-template-columns:1fr;gap:20px}.scan-summary{align-items:flex-start;flex-direction:column}}
-`;
 
 export function GithubDiscoveryExperience({ onReviewConfirmedUse, onBeforeGithubConnect }: { onReviewConfirmedUse?: (bundle: CruxPortableBundle) => void; onBeforeGithubConnect?: () => boolean } = {}) {
   const [repo, setRepo] = useState("");
@@ -170,7 +163,6 @@ export function GithubDiscoveryExperience({ onReviewConfirmedUse, onBeforeGithub
   if (report) {
     return (
       <>
-        <style>{styles}</style>
         <div className="scan-summary">
           <div>
             <strong>{scan?.repository ?? report.source.label}</strong>
@@ -202,7 +194,6 @@ export function GithubDiscoveryExperience({ onReviewConfirmedUse, onBeforeGithub
 
   return (
     <section className="gh-connect">
-      <style>{styles}</style>
       <div className="gh-top">
         <header><h2>Discover AI in a project</h2><p>Choose a GitHub repository or enter a public repository address.</p></header>
         <div className="gh-methods">

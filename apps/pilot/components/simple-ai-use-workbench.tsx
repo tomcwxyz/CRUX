@@ -365,7 +365,7 @@ export function SimpleAIUseWorkbench() {
         </>
       ) : stage !== "review" ? (
         <section className={styles.form}>
-          <div className={styles.progress}>Step {stage === "describe" ? 1 : stage === "tools" ? 2 : stage === "clarify" ? 3 : 4} of 4</div>
+          <div className={styles.progress}>Describe · question {stage === "describe" ? 1 : stage === "tools" ? 2 : stage === "clarify" ? 3 : 4} of 4</div>
           {stage === "describe" ? (
             <>
               <h2>What do you use AI to do?</h2>
