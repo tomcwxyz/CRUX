@@ -25,7 +25,7 @@ export default function RuntimeTestPage() {
       </section>
 
       <section className="workbench">
-        <div className="panel">
+        <div className="panel stack-lg">
           <RuntimeTestPanel />
           <TransportTestPanel />
           <DurableTestPanel />

@@ -18,14 +18,14 @@ export function PilotQuestions({
 
   if (questions.length === 0) {
     return (
-      <div className="notice" style={{ marginBottom: 18 }}>
+      <div className="notice mb-4">
         No obvious transparency gaps are flagged by the pilot prompts. This is not a score or assurance result; the record still needs human review and comprehension testing.
       </div>
     );
   }
 
   return (
-    <div style={{ marginBottom: 20 }}>
+    <div className="mb-5">
       <div className="kicker">Questions to resolve</div>
       <p className="small muted">
         These prompts point to missing or deliberately unevidenced information. They do not rate the system or organisation.

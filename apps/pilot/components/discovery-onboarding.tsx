@@ -53,12 +53,6 @@ const questionCopy: Record<DiscoveryQuestion, string> = {
 const sources = discoveryConnectors;
 
 
-const styles = `
-.discovery{overflow:hidden}.steps{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}.step{padding:14px 16px;border-right:1px solid var(--line);background:rgba(255,255,255,.16)}.step:last-child{border-right:0}.step.on{background:var(--chalk);box-shadow:inset 0 -3px 0 var(--rust)}.step span{display:block;font-size:9px;font-weight:900;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}.step strong{display:block;font-family:Georgia,'Times New Roman',serif;font-size:17px;font-weight:400;margin-top:4px}.disc-canvas{padding:clamp(22px,4vw,46px);background:rgba(255,253,248,.72)}.disc-head{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(250px,.75fr);gap:28px;align-items:start}.disc-head h2{font-family:Georgia,'Times New Roman',serif;font-size:clamp(36px,5vw,60px);font-weight:400;line-height:1;letter-spacing:-.04em;margin:5px 0 12px}.disc-head p{color:var(--muted);font-size:15px;line-height:1.55;margin:0}.principle{border-left:3px solid var(--rust);padding-left:14px;color:var(--muted);font-size:13px;line-height:1.5}.source-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:24px}.source-card{border:1px solid var(--line);border-radius:18px;padding:18px;background:rgba(255,255,255,.36);text-align:left}.source-card strong{display:block;font-family:Georgia,'Times New Roman',serif;font-size:21px;font-weight:400}.source-card span{display:block;color:var(--muted);font-size:12px;line-height:1.45;margin-top:6px}.source-card.active{border:2px solid rgba(64,88,74,.45);background:rgba(64,88,74,.04)}.connect-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--chalk)}.connected{display:flex;gap:9px;align-items:center}.dot{width:9px;height:9px;border-radius:50%;background:var(--moss)}.found{margin-top:23px;display:flex;justify-content:space-between;gap:14px;align-items:end}.found h3{font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:400;margin:3px 0}.candidate-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.candidate-pill{border:1px solid var(--line);border-radius:999px;padding:9px 12px;background:rgba(255,255,255,.34);cursor:pointer;text-align:left}.candidate-pill.on{background:var(--moss);border-color:var(--moss);color:var(--chalk)}.candidate-pill strong{font-size:12px}.candidate-pill small{display:block;font-size:9px;opacity:.72;margin-top:2px;text-transform:uppercase;letter-spacing:.08em}.candidate{margin-top:14px;border:1px solid var(--line);border-radius:22px;background:var(--chalk);overflow:hidden}.candidate-top{padding:22px 22px 18px;display:flex;justify-content:space-between;gap:16px;align-items:start}.candidate h3{font-family:Georgia,'Times New Roman',serif;font-size:30px;font-weight:400;margin:4px 0 6px}.eyebrow2{font-size:9px;font-weight:900;letter-spacing:.13em;text-transform:uppercase;color:var(--rust)}.confidence{font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;padding:6px 9px;border-radius:999px;background:rgba(64,88,74,.09);color:var(--moss)}.split{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}.split>div{padding:20px}.split>div+div{border-left:1px solid var(--line)}.split h4{font-family:Georgia,'Times New Roman',serif;font-size:21px;font-weight:400;margin:0 0 12px}.signal{display:flex;gap:9px;padding:10px 0;border-top:1px solid var(--line)}.signal:first-of-type{border-top:0}.mark{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;flex:0 0 25px;background:rgba(64,88,74,.09);color:var(--moss);font-weight:900}.signal strong{display:block;font-size:13px}.signal small{display:block;color:var(--muted);line-height:1.35;margin-top:3px}.unknown{display:flex;gap:9px;padding:9px 0;color:var(--muted);font-size:13px;line-height:1.4}.unknown b{font-weight:900;color:var(--rust)}.choice-row{display:flex;gap:8px;flex-wrap:wrap;padding:18px 22px;border-top:1px solid var(--line);background:rgba(255,255,255,.25)}.confirm{margin-top:22px;border:1px solid rgba(168,76,50,.28);border-radius:22px;padding:22px;background:rgba(168,76,50,.035)}.confirm-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:16px}.field{display:grid;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:11px;font-weight:800}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:13px;background:var(--chalk);padding:11px 12px;font:inherit}.field textarea{min-height:82px;resize:vertical}.why{font-size:11px;color:var(--muted);line-height:1.4}.ready{margin-top:22px;border-radius:22px;background:var(--moss);color:var(--chalk);padding:24px}.ready h3{font-family:Georgia,'Times New Roman',serif;font-size:30px;font-weight:400;margin:3px 0 8px}.ready p{max-width:720px;line-height:1.55;color:rgba(255,255,255,.82)}.observe-plan{margin-top:18px;border:1px solid rgba(255,255,255,.24);border-radius:18px;padding:18px;background:rgba(255,255,255,.07)}.observe-plan h4{font-family:Georgia,'Times New Roman',serif;font-size:20px;font-weight:400;margin:0 0 8px}.observe-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.observe-box{border-top:1px solid rgba(255,255,255,.22);padding-top:11px}.observe-box strong{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}.observe-box span{display:block;font-size:12px;line-height:1.45;color:rgba(255,255,255,.76)}.patch-proposal{margin-top:14px;padding:15px;border-radius:14px;background:rgba(0,0,0,.14);font-size:12px;line-height:1.5}.patch-proposal code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;padding:10px;border-radius:10px;background:rgba(0,0,0,.18);font-size:11px}.patch-list{display:grid;gap:5px;margin-top:10px;color:rgba(255,255,255,.78)}.observe-action{margin-top:18px;border:1px solid rgba(255,255,255,.28);border-radius:18px;padding:20px;background:rgba(255,255,255,.1)}.observe-action h4{font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:400;margin:4px 0 8px}.observe-action p{margin:0;color:rgba(255,255,255,.82)}.observe-status{display:flex;align-items:flex-start;gap:10px;margin-top:14px;padding:12px 14px;border-radius:13px;background:rgba(0,0,0,.12);font-size:12px;line-height:1.45}.observe-status b{font-size:16px;line-height:1}.technical-toggle{margin-top:14px}.technical-toggle summary{cursor:pointer;font-size:11px;color:rgba(255,255,255,.72);text-decoration:underline;text-underline-offset:3px}.flow{display:flex;align-items:center;gap:8px;margin-top:18px;overflow-x:auto}.flow-node{min-width:145px;border:1px solid rgba(255,255,255,.3);border-radius:15px;padding:13px 15px}.flow-node span{display:block;font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;opacity:.7}.flow-node strong{display:block;font-family:Georgia,'Times New Roman',serif;font-size:17px;font-weight:400;margin-top:5px}.arrow{opacity:.6}.detail{margin-top:14px;font-size:12px;color:var(--muted)}.not-sure{margin:0 22px 18px;border-left:3px solid var(--unknown);padding:12px 14px;background:rgba(119,120,111,.07);font-size:13px;line-height:1.5;color:var(--muted)}@media(max-width:760px){.steps,.source-grid,.split,.confirm-grid,.disc-head{grid-template-columns:1fr}.step{border-right:0;border-bottom:1px solid var(--line)}.split>div+div{border-left:0;border-top:1px solid var(--line)}.field.full{grid-column:auto}}
-
-.disc-canvas{padding:clamp(16px,3vw,28px)}.disc-head{display:block}.disc-head h2{font-size:clamp(26px,3vw,36px);letter-spacing:-.025em;line-height:1.15}.disc-head .principle{display:none}.found{margin-top:12px}.found h3{font-size:24px}.candidate{border-radius:12px;margin-top:12px}.candidate-top{padding:16px;align-items:center;flex-wrap:wrap}.candidate h3{font-size:25px}.candidate-top .detail{margin-top:4px}.confidence{border-radius:4px;letter-spacing:0;text-transform:none;font-size:11px;font-weight:500;background:transparent;border:1px solid var(--line);color:var(--muted)}.candidate-list{gap:6px}.candidate-pill{border-radius:6px;padding:9px 12px}.candidate-pill small{letter-spacing:0;text-transform:none;font-size:11px}.split>div{padding:16px;min-width:0}.split h4{font-size:19px;margin-bottom:8px}.signal .mark{background:none;border-radius:0;width:16px;flex-basis:16px}.signal>div{min-width:0;overflow-wrap:anywhere}.signal small{font-size:12px}.unknown{font-size:14px;padding:6px 0}.choice-row{padding:14px 16px;align-items:center}.confirm{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--chalk);padding:clamp(14px,3vw,22px)}.confirm-grid{gap:18px}.field label{font-size:13px}.field input,.field select,.field textarea{border-radius:6px}.field .why{font-size:12px;overflow-wrap:anywhere}.ready{background:var(--moss);border-radius:12px;padding:clamp(16px,3vw,24px)}.steps{grid-template-columns:repeat(4,minmax(0,1fr))}.step{padding:10px 12px}.step strong{display:none}.step span{font-size:11px;letter-spacing:0}.discovery .tech-evidence{margin-top:10px}.discovery .tech-evidence summary{font-size:13px;cursor:pointer;color:var(--muted)}
-@media(max-width:760px){.steps{grid-template-columns:repeat(4,minmax(0,1fr))}.step{padding:8px 4px;text-align:center}.step span{font-size:10px}.candidate-top{gap:6px}.split>div{padding:14px}.choice-row{padding:12px 14px}}
-`;
 
 type DiscoveryOnboardingProps = {
   reportData?: unknown;
@@ -318,7 +312,6 @@ export function DiscoveryOnboarding({
 
   return (
     <section className="workbench discovery">
-      <style>{styles}</style>
       {!onReviewConfirmedUse && <div className="steps">
         {[
           ["Connect", "Where AI already lives"],
@@ -401,7 +394,7 @@ export function DiscoveryOnboarding({
             {stage === "confirm" && (
               <div className="confirm">
                 
-                <h3 style={{fontFamily:"Georgia, 'Times New Roman', serif",fontSize:24,fontWeight:400,margin:"5px 0 6px"}}>Confirm {candidate.name}</h3>
+                <h3 className="text-lg mt-1 mb-2">Confirm {candidate.name}</h3>
                 {handoffName ? <p className="detail">We brought your description of “{handoffName}”. Check that this discovered workflow is the same use before confirming. Your earlier evidence is not automatically attached.</p> : null}
                 <div className="confirm-grid">
                   <div className="field full"><label htmlFor="crux-discovery-organisation">Which organisation is using this?</label><input id="crux-discovery-organisation" value={organisationName} onChange={(event)=>setOrganisationName(event.target.value)} placeholder="Organisation name"/><div className="why">A repository owner or account name is not treated as organisational identity.</div></div>
@@ -412,7 +405,7 @@ export function DiscoveryOnboarding({
                   {power !== "act" && <div className="field"><label htmlFor="crux-discovery-authority">Who decides what happens next?</label><select id="crux-discovery-authority" value={decisionAuthority} onChange={(event)=>setDecisionAuthority(event.target.value)}><option value="">Choose…</option><option value="human">A person</option><option value="rule">A set rule</option><option value="ai">AI</option><option value="unknown">Not sure yet</option></select></div>}
                   {power === "act" && <div className="field"><label htmlFor="crux-discovery-control">Before the AI action takes effect…</label><select id="crux-discovery-control" value={actionControl} onChange={(event)=>setActionControl(event.target.value)}><option value="">Choose…</option>{actionControlOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></div>}
                 </div>
-                <div className="choice-row" style={{paddingLeft:0,paddingRight:0,paddingBottom:0,background:"transparent",borderTop:0}}><button className="btn primary" type="button" onClick={goObserve} disabled={!canConfirm}>Review pre-filled record</button><button className="btn ghost" type="button" onClick={()=>setStage("discover")}>Back to discovery</button></div>
+                <div className="choice-row bare"><button className="btn primary" type="button" onClick={goObserve} disabled={!canConfirm}>Review pre-filled record</button><button className="btn ghost" type="button" onClick={()=>setStage("discover")}>Back to discovery</button></div>
               </div>
             )}
           </>
@@ -420,10 +413,10 @@ export function DiscoveryOnboarding({
 
         {stage === "observe" && (
           <div className="ready">
-            <div className="eyebrow2" style={{color:"rgba(255,255,255,.72)"}}>Confirmed</div>
+            <div className="eyebrow2 on-dark-muted">Confirmed</div>
             <h3>Keep {candidate.name} connected to what actually happens.</h3>
             <p>This is what you confirmed. Runtime checks are the next step — no connection is live until a reviewed observation hook is installed and configured.</p>
-            {confirmedModel && <div style={{ marginTop: 20, marginBottom: 20 }}>
+            {confirmedModel && <div className="my-5">
               <SimpleUseCard model={confirmedModel} note="Not connected yet. A proposed code change is not a live connection."
                 actions={<>
                   <button className="btn primary" type="button" onClick={reviewConfirmedUse}>Review your explanation →</button>
@@ -434,7 +427,7 @@ export function DiscoveryOnboarding({
 
             {observationPlan && patchProposal?.generation.state === "adapter_available" && (
               <div className="observe-action">
-                <div className="eyebrow2" style={{color:"rgba(255,255,255,.7)"}}>CRUX can set this up</div>
+                <div className="eyebrow2 on-dark-muted">CRUX can set this up</div>
                 <h4>A small reviewable change is available.</h4>
                 <p>CRUX has a tested observation hook for this exact workflow. It records {observationPlan.metadata.join(", ")}. It does not send {observationPlan.excluded_content.join(", ")}.</p>
 
@@ -446,11 +439,11 @@ export function DiscoveryOnboarding({
                   <>
                     <div className="observe-status"><b>✓</b><span>The current repository still matches the tested change. CRUX will re-check it again before writing anything.</span></div>
                     {githubInstallationId && githubUserCanWrite ? (
-                      <div className="choice-row" style={{paddingLeft:0,paddingRight:0,paddingBottom:0,background:"transparent",borderTop:0}}>
+                      <div className="choice-row bare">
                         <button className="btn" type="button" onClick={() => void createDraftPullRequest()} disabled={creatingPullRequest}>
                           {creatingPullRequest ? "Preparing review PR…" : "Create review PR"}
                         </button>
-                        <span style={{fontSize:11,color:"rgba(255,255,255,.72)",alignSelf:"center"}}>One reviewable change. CRUX will not merge it.</span>
+                        <span className="on-dark-muted small self-center">One reviewable change. CRUX will not merge it.</span>
                       </div>
                     ) : githubInstallationId ? (
                       <div className="observe-status"><b>○</b><span>This GitHub connection can inspect the repository but cannot create a review branch. Reconnect GitHub with repository write access when you want CRUX to prepare the change.</span></div>
@@ -461,10 +454,10 @@ export function DiscoveryOnboarding({
                 )}
 
                 {pullRequestState?.status === "created" && (
-                  <div className="observe-status"><b>✓</b><span>Draft PR #{pullRequestState.pull_request_number} is ready for review. <a href={pullRequestState.pull_request_url} target="_blank" rel="noreferrer" style={{color:"inherit",textDecoration:"underline"}}>Open it on GitHub</a>. CRUX has not merged it.</span></div>
+                  <div className="observe-status"><b>✓</b><span>Draft PR #{pullRequestState.pull_request_number} is ready for review. <a className="link-inherit" href={pullRequestState.pull_request_url} target="_blank" rel="noreferrer">Open it on GitHub</a>. CRUX has not merged it.</span></div>
                 )}
                 {pullRequestState?.status === "existing_review" && (
-                  <div className="observe-status"><b>✓</b><span>This observation change is already under review in PR #{pullRequestState.pull_request_number}. <a href={pullRequestState.pull_request_url} target="_blank" rel="noreferrer" style={{color:"inherit",textDecoration:"underline"}}>Open the existing review</a>. CRUX did not duplicate or update it.</span></div>
+                  <div className="observe-status"><b>✓</b><span>This observation change is already under review in PR #{pullRequestState.pull_request_number}. <a className="link-inherit" href={pullRequestState.pull_request_url} target="_blank" rel="noreferrer">Open the existing review</a>. CRUX did not duplicate or update it.</span></div>
                 )}
                 {pullRequestState?.status === "blocked" && <div className="observe-status"><b>○</b><span>CRUX did not create a PR: {pullRequestState.reason}</span></div>}
                 {pullRequestState?.status === "error" && <div className="observe-status"><b>○</b><span>CRUX could not create the review PR: {pullRequestState.reason}</span></div>}
@@ -487,7 +480,7 @@ export function DiscoveryOnboarding({
                       </div>
                       <code>{patchProposal.integration_snippet}</code>
                       <div className="patch-list">{patchProposal.review_checks.map((check) => <span key={check}>✓ {check}</span>)}</div>
-                      <div className="detail" style={{color:"rgba(255,255,255,.68)"}}>{patchProposal.generation.reason}</div>
+                      <div className="detail on-dark-muted">{patchProposal.generation.reason}</div>
                     </div>
                   )}
                 </details>
@@ -496,7 +489,7 @@ export function DiscoveryOnboarding({
 
             {observationPlan && patchProposal?.generation.state === "manual_review_required" && (
               <div className="observe-action">
-                <div className="eyebrow2" style={{color:"rgba(255,255,255,.7)"}}>Observation point found</div>
+                <div className="eyebrow2 on-dark-muted">Observation point found</div>
                 <h4>CRUX knows where to look, but will not guess how to edit this project.</h4>
                 <p>{observationPlan.rationale} The technical proposal is available for a developer to review, but CRUX has no tested exact adapter for this code shape yet.</p>
                 <details className="technical-toggle">
@@ -507,7 +500,7 @@ export function DiscoveryOnboarding({
                       {patchProposal.target_path && <span>Edit: {patchProposal.target_path}</span>}
                     </div>
                     <code>{patchProposal.integration_snippet}</code>
-                    <div className="detail" style={{color:"rgba(255,255,255,.68)"}}>{patchProposal.generation.reason}</div>
+                    <div className="detail on-dark-muted">{patchProposal.generation.reason}</div>
                   </div>
                 </details>
               </div>
@@ -524,14 +517,14 @@ export function DiscoveryOnboarding({
                     <div className="observe-box"><strong>Affected</strong><span>{affected || "No groups recorded"}</span></div>
                     <div className="observe-box"><strong>AI can</strong><span>{power.charAt(0).toUpperCase() + power.slice(1)}{power === "act" ? ` · ${actionControlLabel(actionControl)}` : ""}</span></div>
                   </div>
-                  <div className="choice-row" style={{paddingLeft:0,paddingRight:0,paddingBottom:0,background:"transparent",borderTop:0}}>
+                  <div className="choice-row bare">
                     <button className="btn" type="button" onClick={downloadDraft}>Download portable record</button>
                   </div>
                 </div>
               )}
             </details>
 
-            <p className="detail" style={{color:"rgba(255,255,255,.72)"}}>Observed behaviour can challenge the description, but it never silently rewrites what people have declared.</p>
+            <p className="detail on-dark-muted">Observed behaviour can challenge the description, but it never silently rewrites what people have declared.</p>
           </div>
         )}
       </div>

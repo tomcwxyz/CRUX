@@ -80,7 +80,7 @@ export function DurableTestPanel() {
       <p className="body-copy muted">
         This uses the PostgreSQL adapter rather than the stateless demo. First commit should create a durable request ledger, replay should return the stored result without another commit, and conflict should reject changed content under the same idempotency key.
       </p>
-      <div className="toolbar-group" style={{ marginTop: 16 }}>
+      <div className="toolbar-group mt-4">
         <button className="btn primary" type="button" disabled={running !== null} onClick={() => void run("commit")}>
           {running === "commit" ? "Committing…" : "1 · Commit durable batch"}
         </button>
@@ -93,7 +93,7 @@ export function DurableTestPanel() {
       </div>
 
       {results.length > 0 ? (
-        <div className="grid" style={{ marginTop: 18 }}>
+        <div className="grid mt-4">
           {results.map((result, index) => (
             <article className="card" key={`${result.action ?? result.code ?? "result"}-${index}`}>
               <div className="kicker">{result.action ?? "durable result"}</div>
@@ -122,7 +122,7 @@ export function DurableTestPanel() {
         </div>
       ) : null}
 
-      <p className="small muted" style={{ marginTop: 18 }}>
+      <p className="small muted mt-4">
         Synthetic production-safe test. The browser never receives the database credential. `producer.id` remains provenance; the server supplies the authenticated principal and capabilities separately.
       </p>
     </article>

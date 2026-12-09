@@ -117,13 +117,13 @@ export function ReceiptEditor({
   return (
     <div>
       <div className="kicker">Record an outcome</div>
-      <h3 style={{ marginTop: 6 }}>What happened in this particular case?</h3>
-      <p className="body-copy muted" style={{ maxWidth: 760 }}>
+      <h3 className="mt-2">What happened in this particular case?</h3>
+      <p className="body-copy muted narrow">
         Describe the real sequence in plain language. CRUX creates the underlying run, events, trace and receipt; you do not need to author those technical records yourself.
       </p>
 
       {receipts.length ? (
-        <div className="notice" style={{ marginBottom: 18 }}>
+        <div className="notice mb-4">
           {receipts.length} outcome{receipts.length === 1 ? " has" : "s have"} already been recorded for this version.
         </div>
       ) : null}
@@ -196,9 +196,9 @@ export function ReceiptEditor({
           />
         </div>
 
-        <details style={{ marginBottom: 18 }}>
-          <summary className="small" style={{ cursor: "pointer", fontWeight: 700 }}>More details</summary>
-          <div style={{ marginTop: 14 }}>
+        <details className="mb-4">
+          <summary className="small">More details</summary>
+          <div className="mt-3">
             <div className="field">
               <label htmlFor={`receipt-decision-${systemVersionId}`}>Which known decision point does this relate to? · optional</label>
               <select id={`receipt-decision-${systemVersionId}`} className="select" value={decisionId} onChange={(event) => chooseDecision(event.target.value)}>
@@ -207,13 +207,13 @@ export function ReceiptEditor({
               </select>
             </div>
             <div className="grid">
-              <div className="field" style={{ gridColumn: "span 6" }}>
+              <div className="field span-6">
                 <label htmlFor={`receipt-involvement-${systemVersionId}`}>How was AI involved?</label>
                 <select id={`receipt-involvement-${systemVersionId}`} className="select" value={involvement} onChange={(event) => setInvolvement(event.target.value as AIInfluence)}>
                   {involvementOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                 </select>
               </div>
-              <div className="field" style={{ gridColumn: "span 6" }}>
+              <div className="field span-6">
                 <label htmlFor={`receipt-disclosure-${systemVersionId}`}>Who can see this outcome?</label>
                 <select id={`receipt-disclosure-${systemVersionId}`} className="select" value={disclosure} onChange={(event) => setDisclosure(event.target.value as DisclosureLevel)}>
                   {disclosureOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -223,15 +223,15 @@ export function ReceiptEditor({
           </div>
         </details>
 
-        <details style={{ marginBottom: 18 }}>
-          <summary className="small" style={{ cursor: "pointer", fontWeight: 700 }}>What should this outcome record help someone understand?</summary>
-          <div style={{ marginTop: 14 }}><PilotQuestions bundle={bundle} systemVersionId={systemVersionId} /></div>
+        <details className="mb-4">
+          <summary className="small">What should this outcome record help someone understand?</summary>
+          <div className="mt-3"><PilotQuestions bundle={bundle} systemVersionId={systemVersionId} /></div>
         </details>
 
-        <div className="notice" style={{ marginBottom: 14 }}>
+        <div className="notice mb-3">
           CRUX stores metadata about the role AI played and what happened next. It does not copy source material, prompts or model output into this outcome record.
         </div>
-        {error ? <div className="error-box" style={{ marginBottom: 12 }}>{error}</div> : null}
+        {error ? <div className="error-box mb-3">{error}</div> : null}
         <button className="btn primary" type="submit">Record outcome</button>
       </form>
     </div>

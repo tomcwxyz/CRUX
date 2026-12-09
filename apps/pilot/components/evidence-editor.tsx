@@ -90,7 +90,7 @@ export function EvidenceEditor({
     }
   };
 
-  if (compact) return <form onSubmit={submit} style={{display:"grid",gap:12}}>
+  if (compact) return <form className="stack" onSubmit={submit}>
     <label htmlFor={"compact-evidence-"+claimId}>What could someone examine, and what does it show?</label>
     <textarea id={"compact-evidence-"+claimId} className="textarea" rows={3} maxLength={4000} value={summary} onChange={e=>setSummary(e.target.value)} placeholder="Describe existing notes, drafts, records or examples."/>
     <details><summary>What counts as evidence?</summary><ul>{suggestions.map(s=><li key={s}>{s}</li>)}</ul></details>
@@ -107,9 +107,9 @@ export function EvidenceEditor({
 
   return (
     <div>
-      <div className="receipt" style={{ padding: 16, marginBottom: 18 }}>
+      <div className="receipt p-4 mb-4">
         <div className="kicker">SAYS · What you are checking</div>
-        <p className="body-copy" style={{ margin: "8px 0 0" }}>{claim?.statement ?? "Choose a statement first."}</p>
+        <p className="body-copy m-0 mt-2">{claim?.statement ?? "Choose a statement first."}</p>
       </div>
       <p>Use material you already have. You can leave this unanswered and still keep or share your record. A working practice on its own belongs under SAYS, not SHOWS.</p>
       <h3>What could someone look at?</h3>
@@ -129,29 +129,25 @@ export function EvidenceEditor({
 
         <div className="field"><label htmlFor={"availability-"+claimId}>Is the underlying material available?</label><select className="select" id={"availability-"+claimId} value={availability} onChange={e=>{setAvailability(e.target.value as typeof availability);setSourceUri("");}}><option value="described">Only a description is supplied</option><option value="private">It exists, but is not shared</option><option value="shared">Available to the intended audience</option></select><small>No material collected or unavailable? Leave this section unanswered rather than creating evidence.</small></div>
         <label><input type="checkbox" checked={reviewed} onChange={e=>setReviewed(e.target.checked)}/> Someone independent has examined this material (self-reported)</label>
-        <fieldset style={{ border: 0, padding: 0, margin: "20px 0" }}>
-          <legend style={{ fontWeight: 750, marginBottom: 12 }}>Does it support what you're saying?</legend>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(195px,1fr))", gap: 9 }}>
+        <fieldset className="fieldset-bare my-5">
+          <legend className="strong mb-3">Does it support what you're saying?</legend>
+          <div className="auto-grid-sm">
             {relationshipOptions.map((choice) => (
-              <label key={choice.value} style={{
-                border: "1px solid var(--line)", borderRadius: 12, padding: 12,
-                background: relationship === choice.value ? "rgba(64,88,74,.09)" : "rgba(255,255,255,.5)",
-                display: "flex", gap: 9, alignItems: "flex-start", cursor: "pointer",
-              }}>
-                <input type="radio" name={"evidence-relationship-" + claimId} value={choice.value}
+              <label key={choice.value} className="choice-card">
+                <input className="mt-1" type="radio" name={"evidence-relationship-" + claimId} value={choice.value}
                   checked={relationship === choice.value}
-                  onChange={() => setRelationship(choice.value)} style={{ marginTop: 4, accentColor: "var(--moss)" }} />
-                <span><strong style={{ display: "block", fontSize: 14 }}>{choice.label}</strong>
-                  <small style={{ display: "block", color: "var(--muted)", lineHeight: 1.4, marginTop: 4 }}>{relationshipHelp[choice.value]}</small>
+                  onChange={() => setRelationship(choice.value)} />
+                <span><strong className="block small">{choice.label}</strong>
+                  <small className="block muted mt-1">{relationshipHelp[choice.value]}</small>
                 </span>
               </label>
             ))}
           </div>
         </fieldset>
 
-        <details style={{ marginBottom: 18 }}>
-          <summary style={{ cursor: "pointer", fontWeight: 750, fontSize: 14 }}>Add source, limitations or sharing details (optional)</summary>
-          <div style={{ paddingTop: 14 }}>
+        <details className="mb-4">
+          <summary className="small">Add source, limitations or sharing details (optional)</summary>
+          <div className="pt-3">
             <div className="field">
               <label htmlFor={"evidence-source-kind-" + claimId}>Where does this come from?</label>
               <select id={"evidence-source-kind-" + claimId} className="select" value={sourceMode}
@@ -191,15 +187,15 @@ export function EvidenceEditor({
               <small>Choose Public explanation to include this description in your downloaded public HTML. This does not upload underlying material. Review any source link and private details first.</small>
             </div>
         <p className="small muted">This is evidence supplied by your organisation, not independently verified by CRUX. Sharing it requires a separate disclosure decision.</p>
-        {error ? <div className="error-box" role="alert" style={{ margin: "14px 0" }}>{error}</div> : null}
+        {error ? <div className="error-box my-3" role="alert">{error}</div> : null}
         <button className="btn primary" type="submit" disabled={!claim || !summary.trim() || !relationship}>Add evidence description</button>
       </form>
 
       {linked.length ? (
-        <details style={{ marginTop: 20 }}>
-          <summary style={{ cursor: "pointer", fontWeight: 750 }}>Evidence already linked ({linked.length})</summary>
+        <details className="mt-5">
+          <summary>Evidence already linked ({linked.length})</summary>
           {linked.map(({ link, evidence }) => (
-            <div key={link.id} className="receipt" style={{ padding: 16, marginTop: 10 }}>
+            <div key={link.id} className="receipt p-4 mt-3">
               <div className="kicker">SHOWS · {link.relationship.replaceAll("_", " ")}</div>
               <p className="body-copy">{evidence.summary}</p>
               <small>{disclosureLabels[evidence.disclosure]} · {evidence.kind.replaceAll("_", " ")}</small>

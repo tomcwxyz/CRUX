@@ -20,7 +20,7 @@ export function DeclaredPracticeEditor({bundle,onChange,mode="both"}:{bundle:Cru
    return true;
   }catch(e){setError(e instanceof Error?e.message:"Could not update record.");return false;}
  };
- return <section style={{display:"grid",gap:12,paddingTop:12}}>
+ return <section className="stack pt-3">
   {mode!=="tools" && <>
   <label htmlFor="practice">Working practice</label>
   <textarea id="practice" className="textarea" rows={3} maxLength={2000} value={practice} onChange={e=>setPractice(e.target.value)} placeholder="For example: Every blog is written and checked by a person."/>

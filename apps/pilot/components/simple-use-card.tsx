@@ -21,7 +21,7 @@ type SimpleUseCardProps = {
 function CaseSummary({ item }: { item: ReaderCase }) {
   return (
     <section className={styles.caseSummary} aria-label="What happened in this case">
-      <div className={styles.reasonLabel}>HAPPENED <span>One particular case, not proof of every case</span></div>
+      <div className={`${styles.reasonLabel} ${styles.labelHappened}`}>HAPPENED <span>One particular case, not proof of every case</span></div>
       <p><strong>AI contributed:</strong> {item.aiContribution}</p>
       <p><strong>What followed:</strong> {item.effect}</p>
       <p><strong>Outcome:</strong> {item.outcome}</p>
@@ -62,7 +62,7 @@ export function SimpleUseCard({ model, actions, note, observed, showOverview = t
         <div className={styles.checkHeader}><h3>How do we know?</h3><span>{overview.items} visible evidence item{overview.items === 1 ? "" : "s"}</span></div>
         <div className={styles.reasoning}>
           <div className={styles.reasonRow}>
-            <div className={styles.reasonLabel}>SAYS <span>What the organisation declares</span></div>
+            <div className={`${styles.reasonLabel} ${styles.labelSays}`}>SAYS <span>What the organisation declares</span></div>
             <div>
               {overview.claims ? (editor ? model.claims : model.claims.slice(0, 2)).map((claim) => <p key={claim.id}>{claim.statement}</p>) : <p>No statement has been recorded.</p>}
               {!editor && overview.claims > 2 ? <small>More statements appear in the full explanation.</small> : null}
@@ -70,7 +70,7 @@ export function SimpleUseCard({ model, actions, note, observed, showOverview = t
             {editor?.declarations ? <div className={styles.editSlot}>{editor.declarations}</div> : null}
           </div>
           <div className={styles.reasonRow}>
-            <div className={styles.reasonLabel}>SHOWS <span>What the visible evidence says</span></div>
+            <div className={`${styles.reasonLabel} ${styles.labelShows}`}>SHOWS <span>What the visible evidence says</span></div>
             <div>
               {overview.items ? (
                 <div className={styles.checkItems}>
@@ -91,7 +91,7 @@ export function SimpleUseCard({ model, actions, note, observed, showOverview = t
           </div>
           {anyGaps || editor?.unknowns ? (
             <div className={styles.reasonRow}>
-              <div className={`${styles.reasonLabel} ${styles.unknown}`}>UNKNOWN <span>What still needs an answer</span></div>
+              <div className={`${styles.reasonLabel} ${styles.labelUnknown}`}>UNKNOWN <span>What still needs an answer</span></div>
               <div>
                 {overview.withoutEvidence > 0 ? <p>{overview.withoutEvidence} statement{overview.withoutEvidence === 1 ? "" : "s"} without visible evidence in this view.</p> : null}
                 {(editor ? model.unknowns : model.unknowns.slice(0, 2)).map((item) => <p key={item}>{item}</p>)}

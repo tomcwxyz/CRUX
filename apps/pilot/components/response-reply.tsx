@@ -35,7 +35,7 @@ export function ResponseReplyEditor({digest, targetRefs}: {digest:string;targetR
     const url=URL.createObjectURL(new Blob([output],{type:"application/json"}));
     const a=document.createElement("a");a.href=url;a.download="crux-reply.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
-  return <section style={{borderTop:"1px solid currentColor",paddingTop:24,display:"grid",gap:12}}>
+  return <section className="inspect-section">
     <div className="eyebrow">Accountability in dialogue</div><h2>Address a response</h2>
     <p>Open a response to this exact disclosure. Reply to each contribution without altering the original. Files stay in your browser. Nothing is sent automatically.</p>
     <label>Response JSON<input type="file" accept=".json" disabled={busy} onChange={e=>{const f=e.target.files?.[0];if(f)void open(f);}} /></label>
@@ -44,15 +44,15 @@ export function ResponseReplyEditor({digest, targetRefs}: {digest:string;targetR
     {response&&<>
       <p>Response from {response.author||"an unnamed contributor"} (self-declared), dated {response.created_at}. Target fingerprint matches this disclosure. Identity is not verified.</p>
       <label>Replying as (optional)<input maxLength={200} value={author} onChange={e=>{setAuthor(e.target.value);setOutput("");}} /></label>
-      {response.items.map((i,n)=><article key={i.id} style={{borderTop:"1px solid currentColor",paddingTop:12,display:"grid",gap:8}}>
-        <strong>{i.kind} · {i.target_ref||"Whole record"}</strong><p style={{whiteSpace:"pre-wrap"}}>{i.text}</p>
+      {response.items.map((i,n)=><article key={i.id} className="response-item">
+        <strong>{i.kind} · {i.target_ref||"Whole record"}</strong><p className="pre-wrap">{i.text}</p>
         <label>Status<select value={items[n]?.status??"investigating"} onChange={e=>change(n,{status:e.target.value as ReplyState})}>{replyStates.map(s=><option key={s}>{s}</option>)}</select></label>
-        <label>Explanation<textarea rows={4} maxLength={4000} value={items[n]?.explanation??""} onChange={e=>change(n,{explanation:e.target.value})} style={{width:"100%",display:"block"}} /></label>
+        <label>Explanation<textarea rows={4} maxLength={4000} value={items[n]?.explanation??""} onChange={e=>change(n,{explanation:e.target.value})} /></label>
       </article>)}
-      <label>Revised disclosure fingerprint (optional)<input value={revision} maxLength={64} onChange={e=>{setRevision(e.target.value);setOutput("");}} style={{width:"100%",display:"block"}} /></label>
+      <label>Revised disclosure fingerprint (optional)<input value={revision} maxLength={64} onChange={e=>{setRevision(e.target.value);setOutput("");}} /></label>
       <p>This is a declared link to a separately created revision, not proof of its contents or publication. Do not include personal or sensitive information in your reply.</p>
       <button className="btn primary" disabled={items.some(i=>!i.explanation.trim())} onClick={prepare}>Prepare reply</button>
-      {output&&<><p>Review the unsigned reply before sharing.</p><pre style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{output}</pre><button className="btn" onClick={download}>Download reply JSON</button></>}
+      {output&&<><p>Review the unsigned reply before sharing.</p><pre>{output}</pre><button className="btn" onClick={download}>Download reply JSON</button></>}
     </>}
   </section>;
 }

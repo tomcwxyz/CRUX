@@ -73,7 +73,7 @@ export function TransportTestPanel() {
     !result.otlp.response_captured;
 
   return (
-    <div className="grid" style={{ marginTop: 28 }}>
+    <div className="grid">
       <article className="card full">
         <div className="kicker">Test 4 · transport boundary</div>
         <h2>Can CRUX accept observations without becoming an observability dump?</h2>
@@ -98,7 +98,7 @@ export function TransportTestPanel() {
 
             <article className="card wide">
               <div className="kicker">Direct CRUX semantic ingestion</div>
-              <div className="pill-row" style={{ marginTop: 0 }}>
+              <div className="pill-row mt-0">
                 <span className="pill moss">first · {statusText(result.direct.first)}</span>
                 <span className="pill">replay · {statusText(result.direct.replay)}</span>
               </div>
@@ -128,9 +128,9 @@ export function TransportTestPanel() {
                 <span className="pill moss">prompt captured: {result.otlp.prompt_captured ? "yes" : "no"}</span>
                 <span className="pill moss">response captured: {result.otlp.response_captured ? "yes" : "no"}</span>
               </div>
-              <details style={{ marginTop: 18 }}>
-                <summary className="small" style={{ cursor: "pointer", fontWeight: 700 }}>Inspect OTLP-derived CRUX metadata</summary>
-                <pre style={{ overflowX: "auto", fontSize: 12, lineHeight: 1.5, whiteSpace: "pre-wrap" }}>
+              <details className="mt-4">
+                <summary className="small">Inspect OTLP-derived CRUX metadata</summary>
+                <pre>
                   {JSON.stringify(
                     {
                       producer: result.otlp.producer,
