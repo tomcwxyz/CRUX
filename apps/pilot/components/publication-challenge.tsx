@@ -12,7 +12,7 @@ function loadWidget():Promise<Widget>{
   document.head.appendChild(script);
  }).catch(e=>{loading=undefined;throw e;});
 }
-export function PublicationChallenge({siteKey,action,onToken}:{siteKey:string;action:"publish"|"report";onToken:(token:string)=>void}){
+export function PublicationChallenge({siteKey,action,onToken}:{siteKey:string;action:"publish"|"report"|"dialogue";onToken:(token:string)=>void}){
  const host=useRef<HTMLDivElement>(null);const [error,setError]=useState("");const [retry,setRetry]=useState(0);
  useEffect(()=>{let active=true;let id:string|undefined;let widget:Widget|undefined;
   onToken("");setError("");

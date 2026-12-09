@@ -1,0 +1,2 @@
+import Link from "next/link";import {OwnerDialogue} from "../../../components/owner-dialogue";
+export default async function Page({searchParams}:{searchParams:Promise<{id?:string}>}){const {id}=await searchParams;return <main className="shell"><header className="topbar"><Link className="wordmark" href="/">CRUX</Link><Link className="btn" href="/records/published">My published records</Link></header><OwnerDialogue id={typeof id==="string"?id:""}/></main>}

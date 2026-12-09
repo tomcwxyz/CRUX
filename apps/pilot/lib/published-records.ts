@@ -9,7 +9,7 @@ import type { CruxDisclosureBundle } from "@crux/formats";
 let connection: ReturnType<typeof postgres> | undefined;
 const publicationUrl = () => process.env.CRUX_PUBLICATION_DATABASE_URL || process.env.DATABASE_URL;
 export const publicationConfigured = () => Boolean(publicationUrl());
-const db = () => {
+export const publicationDb = () => {
  const url=publicationUrl();
  if (!url) throw new Error("Hosted publishing is not configured.");
  return connection ??= postgres(url,{max:2,prepare:false});
@@ -26,7 +26,7 @@ async function renderPublication(record:PublicRecord){
 export async function createPublication(record:PublicRecord) {
  const {full,embed}=await renderPublication(record);
  const id=randomBytes(16).toString("hex"),key=randomBytes(32).toString("hex");
- await db().begin(async sql=>{
+ await publicationDb().begin(async sql=>{
   await sql`insert into crux_publications (id, management_hash) values (${id},${digest(key)})`;
   await sql`insert into crux_publication_versions (publication_id,version,payload,full_html,embed_html,fingerprint) values (${id},1,${full.json},${full.html},${embed.fragment},${full.hash})`;
  });
@@ -34,19 +34,19 @@ export async function createPublication(record:PublicRecord) {
 }
 export async function getPublication(id:string,version?:number){
  if(!validRecordId(id))return null;
- const rows=await db()`select v.version,v.payload,v.full_html,v.embed_html,v.fingerprint from crux_publication_versions v join crux_publications p on p.id=v.publication_id where p.id=${id} and p.withdrawn_at is null and (${version??null}::integer is null or v.version=${version??null}) order by v.version desc limit 1`;
+ const rows=await publicationDb()`select v.version,v.payload,v.full_html,v.embed_html,v.fingerprint from crux_publication_versions v join crux_publications p on p.id=v.publication_id where p.id=${id} and p.withdrawn_at is null and (${version??null}::integer is null or v.version=${version??null}) order by v.version desc limit 1`;
  return rows[0]??null;
 }
 export async function withdrawPublication(id:string,key:string){
  if(!validRecordId(id)||!validManagementKey(key))return false;
- const rows=await db()`update crux_publications set withdrawn_at=now() where id=${id} and management_hash=${digest(key)} and withdrawn_at is null returning id`;
+ const rows=await publicationDb()`update crux_publications set withdrawn_at=now() where id=${id} and management_hash=${digest(key)} and withdrawn_at is null returning id`;
  return rows.length===1;
 }
 
 export async function appendPublication(id:string,key:string,record:PublicRecord){
  if(!validRecordId(id)||!validManagementKey(key)||record.disclosure_level!=="public")return null;
  const {full,embed}=await renderPublication(record);
- return db().begin(async sql=>{
+ return publicationDb().begin(async sql=>{
   const owned=await sql`select id from crux_publications where id=${id} and management_hash=${digest(key)} and withdrawn_at is null for update`;
   if(!owned.length)return null;
   const latest=await sql`select version,payload from crux_publication_versions where publication_id=${id} order by version desc limit 1`;
@@ -61,8 +61,8 @@ export async function appendPublication(id:string,key:string,record:PublicRecord
 }
 
 /** Atomic counters shared by all serverless instances. No raw IP addresses are persisted. */
-export async function reservePublicRequest(identity:string,action:"publish"|"report",tokenHash:string){
- return db().begin(async sql=>{
+export async function reservePublicRequest(identity:string,action:"publish"|"report"|"dialogue",tokenHash:string){
+ return publicationDb().begin(async sql=>{
   const day=new Date().toISOString().slice(0,10);
   const hour=new Date().toISOString().slice(0,13);
   const limits=[{key:action+":global:"+day,max:action==="publish"?100:200},{key:action+":ip:"+identity+":"+hour,max:action==="publish"?5:10}];
@@ -80,6 +80,6 @@ export async function reservePublicRequest(identity:string,action:"publish"|"rep
 }
 export async function reportPublication(id:string,reason:string){
  if(!validRecordId(id))return false;
- const rows=await db()`insert into crux_publication_reports (publication_id,reason) select id,${reason} from crux_publications where id=${id} and withdrawn_at is null returning id`;
+ const rows=await publicationDb()`insert into crux_publication_reports (publication_id,reason) select id,${reason} from crux_publications where id=${id} and withdrawn_at is null returning id`;
  return rows.length===1;
 }
