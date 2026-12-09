@@ -34,3 +34,14 @@ The pilot's styling lives in `apps/pilot/app/globals.css` (tokens, base elements
 2. Prefer a CSS module beside the component. Avoid inline `style={{}}` except for truly dynamic values.
 3. Check the page at 390px and 1440px.
 4. Motion is reduced automatically under `prefers-reduced-motion`.
+
+## One record view
+
+Every view of a record is built from the same source: the working record in the app, the downloaded HTML, the hosted page (`/r/…`), the hosted and pasted website embed, and the inspector (`/read`).
+
+- **Structure:** `apps/pilot/lib/record-view/record.ts` describes the record as a small, framework-free tree (`tree.ts`). It is rendered to React in the app (`components/record-view.tsx`) and to escaped HTML for exports. Editing controls are added only through named slots (`tools`, `declarations`, `evidence`, `unknowns`, `after`). Slots are never rendered in exports.
+- **Styles:** `lib/record-view/styles.ts` (`recordCss`). The app injects it once in `app/layout.tsx`, and exports carry it inline. Its rules are scoped to `.crux-record`, `.crux-page`, `.crux-scope` and `.crux-embed-scope`, so an embed can't affect, or be affected by, the host page. A test keeps its colours in step with `globals.css`.
+- **Fonts:** downloaded and hosted records include Newsreader and Atkinson Hyperlegible Next as inline data, about 120KB. This keeps them offline and looking like the app. Website embeds don't include the fonts, to keep the pasted snippet small, so they fall back to the host site's serif and sans. To regenerate the fonts, run `node apps/pilot/scripts/build-record-fonts.mjs`.
+- **Hosted pages** are rendered from the stored payload each time they're requested, so older publications pick up the current look. If the payload no longer matches its fingerprint, the page falls back to the stored HTML.
+
+To change how a record looks, change `record.ts` or `styles.ts`. Don't style a single view on its own.

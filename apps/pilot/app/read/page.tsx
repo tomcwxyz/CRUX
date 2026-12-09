@@ -1,6 +1,9 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import type { CruxDisclosureBundle } from "@crux/formats";
+import { RecordView } from "../../components/record-view";
+import { recordBodies } from "../../lib/portable-presentation";
 import { ResponseReplyEditor } from "../../components/response-reply";
 import { RecordResponseEditor } from "../../components/record-response";
 import { readDisclosure, rows, str, type Row } from "../../lib/read-disclosure";
@@ -29,6 +32,16 @@ export default function ReadPage() {
       setBusy(false);
     }
   }
+  // The same record view as the app and exports; fall back to a plain listing
+  // if this file's structure is too unusual to render that way.
+  const bodies = useMemo(() => {
+    if (!record) return null;
+    try {
+      return recordBodies(record as unknown as CruxDisclosureBundle);
+    } catch {
+      return null;
+    }
+  }, [record]);
   const claims = rows(record?.claims),
     evidence = rows(record?.evidence),
     links = rows(record?.claim_evidence_links);
@@ -89,11 +102,7 @@ export default function ReadPage() {
         {record && (
           <article className="inspect-record">
             <header>
-              <h2>
-                {rows(record.ai_uses)
-                  .map((u) => str(u.name))
-                  .join(" / ") || "AI use record"}
-              </h2>
+              <div className="eyebrow">Opened record</div>
               <p>
                 {rows(record.organisations)
                   .map((o) => str(o.name))
@@ -126,6 +135,10 @@ export default function ReadPage() {
                 structure checked; not full schema validation.
               </p>
             </section>
+            {bodies ? (
+              <RecordView tree={bodies} />
+            ) : (
+              <>
             <section className="inspect-section">
               <h3>Where AI is involved</h3>
               {rows(record.ai_uses).map((u, i) => (
@@ -183,8 +196,10 @@ export default function ReadPage() {
                 are not proof of all behaviour.
               </p>
             </section>
-            <section className="inspect-section unknown">
-              <h3>UNKNOWN · Questions worth asking</h3>
+              </>
+            )}
+            <section className="inspect-section">
+              <h3>Questions worth asking</h3>
               {questions.map((q, i) => (
                 <p key={i}>{q}</p>
               ))}

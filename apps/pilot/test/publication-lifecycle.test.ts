@@ -45,7 +45,7 @@ describe("hosted publication lifecycle (in-memory storage adapter)",()=>{
   const first=await get();
   expect(first.status).toBe(200);
   expect(first.headers.get("x-crux-fingerprint")).toBe(hash);
-  expect(await first.text()).toContain("The process at a glance");
+  expect(await first.text()).toContain("Public explanation");
   const json=await get(["json"]);
   expect(await json.json()).toEqual(record);
   expect(await (await get(["embed"])).text()).not.toContain("PRIVATE_SENTINEL");

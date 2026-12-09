@@ -9,7 +9,7 @@ describe("shared process-first portable presentation",()=>{
   const record=redactBundle(bundle,"public");
   const full=await portableRecord(record),embed=await portableEmbed(record);
   for(const html of [full.html,embed.fragment]){
-   expect(html).toContain("The process at a glance");
+   expect(html).toContain("Public explanation");
    expect(html).toContain("How the work happens");
    expect(html).toContain("AI stops here");
    expect(html).toContain("Who decides or acts");
