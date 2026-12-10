@@ -1,0 +1,7 @@
+import {boundedJson} from "../../../../lib/publication-input";
+import {validRecordId,validManagementKey} from "../../../../lib/published-records";
+import {parseRelease} from "../../../../lib/release-connection";
+import {ingestRelease} from "../../../../lib/release-store";
+export const runtime="nodejs";export const dynamic="force-dynamic";
+const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
+export async function POST(req:Request){const token=(req.headers.get("authorization")||"").replace(/^Bearer /,"");if(!validManagementKey(token))return reply({error:"Invalid producer credentials."},401);let id:string,report:ReturnType<typeof parseRelease>;try{const b=await boundedJson(req) as Record<string,unknown>;if(!b||Object.keys(b).length!==2||typeof b.connection_id!=="string"||!validRecordId(b.connection_id))throw new Error("Invalid connection.");id=b.connection_id;report=parseRelease(b.release);}catch(e){return reply({error:e instanceof Error?e.message:"Invalid release."},400);}try{const status=await ingestRelease(id,token,report);return status==="created"?reply({ok:true},201):status==="duplicate"?reply({ok:true,duplicate:true}):status==="missing"?reply({error:"Connection unavailable."},404):status==="limit"?reply({error:"Release limit reached."},429):reply({error:"Conflicting release reference."},409);}catch{return reply({error:"Release reporting unavailable."},503);}}

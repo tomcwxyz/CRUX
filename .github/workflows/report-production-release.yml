@@ -1,0 +1,40 @@
+name: Report successful production deployment to CRUX
+on:
+  workflow_call:
+    inputs:
+      connection_id:
+        required: true
+        type: string
+      release_ref:
+        required: true
+        type: string
+      commit_sha:
+        required: true
+        type: string
+      deployed_at:
+        required: true
+        type: string
+    secrets:
+      release_token:
+        required: true
+permissions: {}
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send metadata only
+        env:
+          CRUX_CONNECTION: ${{ inputs.connection_id }}
+          CRUX_RELEASE_REF: ${{ inputs.release_ref }}
+          CRUX_COMMIT: ${{ inputs.commit_sha }}
+          CRUX_DEPLOYED_AT: ${{ inputs.deployed_at }}
+          CRUX_TOKEN: ${{ secrets.release_token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          e = os.environ
+          body = {"connection_id":e["CRUX_CONNECTION"],"release":{"release_ref":e["CRUX_RELEASE_REF"],"commit_sha":e["CRUX_COMMIT"],"deployed_at":e["CRUX_DEPLOYED_AT"]}}
+          req = urllib.request.Request("https://crux.good-ship.co.uk/api/releases/ingest",data=json.dumps(body).encode(),headers={"Content-Type":"application/json","Authorization":"Bearer "+e["CRUX_TOKEN"]},method="POST")
+          with urllib.request.urlopen(req,timeout=30) as response:
+              print("CRUX release report accepted:",response.status)
+          PY
