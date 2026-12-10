@@ -185,6 +185,26 @@ try{
    assert((await (await c.request.get(url+"/v/2/mark.svg")).text()).includes("AI assisted"));
    assert.equal((await (await c.request.get(url+"/v/1/json")).json()).production,"human_made");
    const enriched=await (await c.request.get(url+"/v/2/json")).json();assert.equal(enriched.format,"crux-declaration/0.2");assert.equal(enriched.detail.safeguards[0].claim,"All drafts receive human review.");
+   const target2=(await c.request.get(url+"/v/2/json")).headers()["x-crux-fingerprint"];
+   const config={claim_id:enriched.detail.safeguards[0].id,type:"human_approval",label:"Synthetic review check",interval_hours:24};
+   const createCheck=async(overrides={})=>c.request.post(base+"/api/commitments",{data:{action:"create",id:rec.id,key:rec.key,version:2,fingerprint:target2,config,confirmPublic:true,...overrides}});
+   assert.equal((await createCheck({key:"a".repeat(64)})).status(),404);
+   assert.equal((await createCheck({confirmPublic:false})).status(),400);
+   const createdCheck=await createCheck();assert.equal(createdCheck.status(),201,await createdCheck.text());const check=await createdCheck.json();
+   const checks=async()=>await (await c.request.get(base+"/api/commitments?id="+rec.id+"&version=2")).json();
+   assert.equal((await checks()).items[0].state.status,"not_reported");assert(!JSON.stringify(await checks()).includes(check.token));
+   const end=new Date(Date.now()+1000).toISOString(),start=new Date(Date.now()-60000).toISOString();
+   const checkReport={report_id:"synthetic-window",window_start:start,window_end:end,total:10,matched:8,unknown:1};
+   const send=async(report=checkReport,token=check.token)=>c.request.post(base+"/api/commitments/ingest",{headers:{authorization:"Bearer "+token},data:{commitment_id:check.id,report}});
+   assert.equal((await send(checkReport,"a".repeat(64))).status(),404);
+   assert.equal((await send({...checkReport,raw_events:[]})).status(),400);
+   assert.equal((await send()).status(),201);
+   assert.equal((await send()).status(),200);
+   assert.equal((await send({...checkReport,matched:9})).status(),409);
+   assert.equal((await send({...checkReport,report_id:"overlap"})).status(),409);
+   assert.equal((await checks()).items[0].state.status,"exception");assert.equal((await checks()).items[0].exception_count,1);
+   await page.goto(base+"/evidence?id="+rec.id+"&version=2");await visible(page.getByText("Synthetic review check",{exact:true}));await assertNoOverflow(page,"Observable commitment at 390px");
+   const disabled=await c.request.post(base+"/api/commitments",{data:{action:"disable",id:rec.id,key:rec.key,checkId:check.id,confirmPublic:true}});assert.equal(disabled.status(),200);assert.equal((await checks()).items[0].state.status,"disabled");assert.equal((await send()).status(),404);
    const evidence={claim_id:"declaration",kind:"repository",finding:"contradicts",summary:"Synthetic review check was bypassed.",source:"Synthetic commit",observed_at:"2026-01-01",limitations:"Fixture, not actual evidence"};
    const addEvidence=async(overrides={})=>c.request.post(base+"/api/evidence",{data:{id:rec.id,key:rec.key,version:1,fingerprint:rec.fingerprint,entry:evidence,confirmPublic:true,...overrides}});
    assert.equal((await addEvidence({key:"a".repeat(64)})).status(),404);
@@ -248,7 +268,7 @@ try{
    console.log("Passed: pending privacy, moderation access, approved challenge, owner authentication, correction link, pending reply privacy and persistent challenge mark.");
    const withdrawn=await c.request.delete(base+"/api/publications",{data:{id:rec.id,key:rec.key}});assert.equal(withdrawn.status(),200);
    assert((await (await c.request.get(url+"/v/1/mark.svg")).text()).includes("Record unavailable"));
-   assert.equal((await c.request.get(url)).status(),404);assert.equal((await c.request.get(url+"/history.json")).status(),404);assert.equal((await c.request.get(base+"/api/evidence?id="+rec.id+"&version=1")).status(),404);await c.close();
+   assert.equal((await c.request.get(url)).status(),404);assert.equal((await c.request.get(url+"/history.json")).status(),404);assert.equal((await c.request.get(base+"/api/evidence?id="+rec.id+"&version=1")).status(),404);assert.equal((await c.request.get(base+"/api/commitments?id="+rec.id+"&version=2")).status(),404);await c.close();
   }
   // A synthetic GitHub session tests the private-repository UI handoff without
   // obtaining real credentials or reading a private repository in CI.

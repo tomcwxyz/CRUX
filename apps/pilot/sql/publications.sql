@@ -77,3 +77,34 @@ create table if not exists crux_living_evidence (
  foreign key(publication_id,publication_version) references crux_publication_versions(publication_id,version)
 );
 create index if not exists crux_living_evidence_target_idx on crux_living_evidence(publication_id,publication_version,created_at,id);
+
+-- Explicitly public observable commitments and narrowly scoped producer tokens.
+create table if not exists crux_commitments (
+ id text primary key,
+ publication_id text not null,
+ publication_version integer not null,
+ target_fingerprint text not null,
+ claim_id text not null,
+ type text not null check(type in ('human_approval','allowed_model','required_step')),
+ label text not null check(char_length(label) between 1 and 200),
+ interval_hours integer not null check(interval_hours between 1 and 8760),
+ token_hash text not null unique,
+ created_at timestamptz not null default now(),
+ disabled_at timestamptz,
+ foreign key(publication_id,publication_version) references crux_publication_versions(publication_id,version)
+);
+create index if not exists crux_commitments_target_idx on crux_commitments(publication_id,publication_version);
+create table if not exists crux_commitment_reports (
+ commitment_id text not null references crux_commitments(id),
+ report_id text not null,
+ window_start timestamptz not null,
+ window_end timestamptz not null,
+ total integer not null check(total between 0 and 100000000),
+ matched integer not null check(matched >= 0),
+ unknown integer not null check(unknown >= 0),
+ received_at timestamptz not null default now(),
+ primary key(commitment_id,report_id),
+ check(matched+unknown<=total),
+ check(window_start<window_end)
+);
+create index if not exists crux_commitment_reports_window_idx on crux_commitment_reports(commitment_id,window_end desc);
