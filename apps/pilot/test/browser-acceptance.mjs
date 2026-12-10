@@ -183,6 +183,16 @@ try{
    assert((await (await c.request.get(url+"/v/1/mark.svg")).text()).includes("Record superseded"));
    assert((await (await c.request.get(url+"/v/2/mark.svg")).text()).includes("AI assisted"));
    assert.equal((await (await c.request.get(url+"/v/1/json")).json()).production,"human_made");
+   const evidence={claim_id:"declaration",kind:"repository",finding:"contradicts",summary:"Synthetic review check was bypassed.",source:"Synthetic commit",observed_at:"2026-01-01",limitations:"Fixture, not actual evidence"};
+   const addEvidence=async(overrides={})=>c.request.post(base+"/api/evidence",{data:{id:rec.id,key:rec.key,version:1,fingerprint:rec.fingerprint,entry:evidence,confirmPublic:true,...overrides}});
+   assert.equal((await addEvidence({key:"a".repeat(64)})).status(),404);
+   assert.equal((await addEvidence({fingerprint:"a".repeat(64)})).status(),404);
+   assert.equal((await addEvidence({confirmPublic:false})).status(),400);
+   assert.equal((await addEvidence()).status(),201);
+   const evidenceHistory=await (await c.request.get(base+"/api/evidence?id="+rec.id+"&version=1")).json();assert.equal(evidenceHistory.items.length,1);assert.equal(evidenceHistory.items[0].finding,"contradicts");
+   assert.equal((await (await c.request.get(base+"/api/evidence?id="+rec.id+"&version=2")).json()).items.length,0);
+   assert.equal((await c.request.get(url+"/v/1/json")).headers()["x-crux-fingerprint"],rec.fingerprint);
+   await page.goto(base+"/evidence?id="+rec.id+"&version=1");await visible(page.getByText("Synthetic review check was bypassed.",{exact:true}));await assertNoOverflow(page,"Living evidence at 390px");
    const history=await (await c.request.get(url+"/history.json")).json();assert.deepEqual(history.versions.map(v=>v.version),[2,1]);assert.equal(history.versions[1].fingerprint,rec.fingerprint);
    await page.goto(base+"/history?id="+rec.id);await visible(page.getByRole("heading",{name:"Version 2 · latest"}));
    await page.goto(base+"/gallery/human-article");await visible(page.getByRole("heading",{name:"A handwritten field note"}));
@@ -236,7 +246,7 @@ try{
    console.log("Passed: pending privacy, moderation access, approved challenge, owner authentication, correction link, pending reply privacy and persistent challenge mark.");
    const withdrawn=await c.request.delete(base+"/api/publications",{data:{id:rec.id,key:rec.key}});assert.equal(withdrawn.status(),200);
    assert((await (await c.request.get(url+"/v/1/mark.svg")).text()).includes("Record unavailable"));
-   assert.equal((await c.request.get(url)).status(),404);assert.equal((await c.request.get(url+"/history.json")).status(),404);await c.close();
+   assert.equal((await c.request.get(url)).status(),404);assert.equal((await c.request.get(url+"/history.json")).status(),404);assert.equal((await c.request.get(base+"/api/evidence?id="+rec.id+"&version=1")).status(),404);await c.close();
   }
   // A synthetic GitHub session tests the private-repository UI handoff without
   // obtaining real credentials or reading a private repository in CI.

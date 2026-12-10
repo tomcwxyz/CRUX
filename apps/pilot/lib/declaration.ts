@@ -1,5 +1,7 @@
 import {parseDetail,type RecordDetail} from "./living-record";
-import {recordEmbed} from "./portable-presentation";
+import {recordBodies} from "./portable-presentation";
+import {recordCss} from "./record-view/styles";
+import {toHTML} from "./record-view/tree";
 export const labels={human_made:"100% human made",ai_assisted:"AI assisted",collaboration:"Human–AI collaboration",ai_generated:"AI generated",unknown:"Not known"} as const;
 export type Production=keyof typeof labels;
 export const kinds=["article","image","audio","video","report","software","process","decision","other"] as const;
@@ -28,7 +30,7 @@ export function detailFragment(d:Declaration){
  const responsibility=section("Responsibility and consequences",paragraph("Could people be materially affected?",v.consequential==="yes"?"Yes":v.consequential==="no"?"No (creator declaration)":"Not established")+paragraph("Who could be affected?",v.affected)+paragraph("Who has authority?",v.authority)+paragraph("Tools and models:",v.tools));
  const safeguards=section("Declared safeguards",v.safeguards.length?'<ul>'+v.safeguards.map(s=>'<li>'+esc(s.claim)+' · '+(s.review_days===null?"No review interval declared":"Review every "+s.review_days+" days")+'</li>').join("")+'</ul>':"");
  const related=section("Related records",v.related.length?'<ul>'+v.related.map(x=>'<li>'+esc(x.relationship.replace("_"," "))+' · <a target="_blank" rel="noopener noreferrer" href="https://crux.good-ship.co.uk/r/'+x.publication_id+'/v/'+x.version+'">Inspect referenced declaration, version '+x.version+'</a></li>').join("")+'</ul>':"");
- const disclosure=v.disclosure?'<details><summary>Explore detailed AI use, process and evidence</summary>'+recordEmbed(v.disclosure,"")+'</details>':"";
+ const disclosure=v.disclosure?'<details><summary>Explore detailed AI use, process and evidence</summary>'+'<style>'+recordCss.replace(/<\//g,"<\\/")+'</style>'+toHTML(recordBodies(v.disclosure,{foldDetail:"Explore the process and evidence"}))+'</details>':"";
  return process+responsibility+safeguards+related+disclosure;
 }
 export function declarationFragment(d:Declaration){

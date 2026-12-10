@@ -59,3 +59,21 @@ create index if not exists crux_dialogue_replies_idx on crux_dialogue_replies(di
 
 -- One pending reply per thread, enforced across concurrent requests.
 create unique index if not exists crux_dialogue_one_pending_reply on crux_dialogue_replies(dialogue_id) where moderation='pending';
+
+-- Append-only evidence observations, pinned to the reviewed declaration snapshot.
+create table if not exists crux_living_evidence (
+ id text primary key,
+ publication_id text not null,
+ publication_version integer not null,
+ target_fingerprint text not null check(target_fingerprint ~ '^[a-f0-9]{64}$'),
+ claim_id text not null check(char_length(claim_id) between 1 and 80),
+ kind text not null check(kind in ('document','repository','runtime','attestation','other')),
+ finding text not null check(finding in ('supports','contradicts','inconclusive')),
+ summary text not null check(char_length(summary) between 10 and 2000),
+ source text not null check(char_length(source) between 1 and 1000),
+ observed_at timestamptz not null,
+ limitations text not null check(char_length(limitations)<=1500),
+ created_at timestamptz not null default now(),
+ foreign key(publication_id,publication_version) references crux_publication_versions(publication_id,version)
+);
+create index if not exists crux_living_evidence_target_idx on crux_living_evidence(publication_id,publication_version,created_at,id);
