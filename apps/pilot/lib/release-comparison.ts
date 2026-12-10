@@ -26,7 +26,7 @@ export function reviewChanges(files:ChangedFile[],scope:string,relationship:stri
   const lines=patch.slice(0,100000).split("\n");
   const plus=lines.filter(l=>l.startsWith("+")&&!l.startsWith("+++")).map(l=>l.slice(1)),minus=lines.filter(l=>l.startsWith("-")&&!l.startsWith("---")).map(l=>l.slice(1));
   for(const [category,pattern] of Object.entries(rules) as [Category,RegExp][]){
-   const added=plus.filter(l=>pattern.test(l)).length,removed=minus.filter(l=>pattern.test(l)).length;
+   const added=plus.filter(l=>pattern.test(l.replace(/([a-z0-9])([A-Z])/g,"$1 $2"))||pattern.test(l)).length,removed=minus.filter(l=>pattern.test(l.replace(/([a-z0-9])([A-Z])/g,"$1 $2"))||pattern.test(l)).length;
    if(added||removed)counts.push({category,added,removed});
   }
   if(/(?:^|\/)(?:package(?:-lock)?\.json|pnpm-lock\.yaml|yarn\.lock|requirements[^/]*\.txt|pyproject\.toml)$/.test(f.filename)&&!counts.some(c=>c.category==="dependency"))counts.push({category:"dependency",added:0,removed:0});
