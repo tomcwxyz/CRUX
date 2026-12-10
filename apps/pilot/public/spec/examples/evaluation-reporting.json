@@ -1,0 +1,67 @@
+{
+  "format": "crux-declaration/0.2",
+  "disclosure_level": "public",
+  "subject": {
+    "id": "example-evaluation-reporting",
+    "title": "Evaluating a community programme",
+    "kind": "process",
+    "url": "",
+    "version": "illustrative",
+    "sha256": ""
+  },
+  "creator": "Fictional example",
+  "production": "ai_assisted",
+  "scope": "Routine synthesis of monitoring data, outcome reports and participant feedback for a programme evaluation.",
+  "explanation": "Evaluators use AI to suggest themes and draft short summaries of anonymised material. Humans check quotations, numbers and limitations. The evaluation team determines conclusions and the commissioners decide what action to take.",
+  "evidence": [
+    "A sampling log, coding notes and checked claims register could support the evaluation account."
+  ],
+  "created_at": "2026-08-01T00:00:00Z",
+  "detail": {
+    "process": [
+      {
+        "name": "Agree evaluation questions",
+        "actor": "human",
+        "description": "Agree what counts as evidence and whose perspectives are needed."
+      },
+      {
+        "name": "Prepare evidence",
+        "actor": "human",
+        "description": "Check data quality and anonymise feedback."
+      },
+      {
+        "name": "Explore findings",
+        "actor": "collaboration",
+        "description": "AI suggests themes; evaluators test them against the evidence."
+      },
+      {
+        "name": "Check conclusions",
+        "actor": "human",
+        "description": "Review counterexamples, quotations and alternative explanations."
+      },
+      {
+        "name": "Publish and learn",
+        "actor": "human",
+        "description": "Publish limitations and invite corrections."
+      }
+    ],
+    "consequential": "yes",
+    "affected": "Participants, delivery organisations and future programme beneficiaries if findings influence funding decisions.",
+    "authority": "The evaluation lead signs off findings; the commissioning group decides any funding or programme changes.",
+    "tools": "Approved writing and qualitative-analysis assistant; aggregate monitoring data and anonymised extracts only.",
+    "safeguards": [
+      {
+        "id": "quotes",
+        "claim": "Quotations and numerical claims are checked against the source.",
+        "review_days": 30
+      },
+      {
+        "id": "limitations",
+        "claim": "Each report states material evidence gaps and alternative explanations.",
+        "review_days": 30
+      }
+    ],
+    "related": [],
+    "disclosure": null
+  }
+}

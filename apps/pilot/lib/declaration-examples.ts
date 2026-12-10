@@ -1,3 +1,4 @@
+import {processExamples} from "./process-examples";
 import {parseDeclaration} from "./declaration";
 const fixtures=[
   {
@@ -52,4 +53,6 @@ const fixtures=[
     "evidence": []
   }
 ] as const;
-export const declarationExamples=fixtures.map(x=>({slug:x.slug,record:parseDeclaration({format:"crux-declaration/0.1",disclosure_level:"public",subject:{id:"example-"+x.slug,title:x.title,kind:x.kind,url:"",version:"illustrative",sha256:""},creator:"Fictional example",production:x.production,scope:x.scope,explanation:x.explanation,evidence:[...x.evidence],created_at:"2026-12-09T00:00:00Z"})}));
+export const outputExamples=fixtures.map(x=>({slug:x.slug,record:parseDeclaration({format:"crux-declaration/0.1",disclosure_level:"public",subject:{id:"example-"+x.slug,title:x.title,kind:x.kind,url:"",version:"illustrative",sha256:""},creator:"Fictional example",production:x.production,scope:x.scope,explanation:x.explanation,evidence:[...x.evidence],created_at:"2026-12-09T00:00:00Z"})}));
+
+export const declarationExamples=[...outputExamples,...processExamples];

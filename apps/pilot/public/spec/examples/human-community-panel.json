@@ -1,0 +1,57 @@
+{
+  "format": "crux-declaration/0.2",
+  "disclosure_level": "public",
+  "subject": {
+    "id": "example-human-community-panel",
+    "title": "A community panel without AI",
+    "kind": "process",
+    "url": "",
+    "version": "illustrative",
+    "sha256": ""
+  },
+  "creator": "Fictional example",
+  "production": "human_made",
+  "scope": "Preparation, deliberation, decisions and written minutes of a small community grants panel. Excludes the ordinary software used to store documents.",
+  "explanation": "Panel members read applications, deliberate and write decisions without AI assistance. A staff member checks conflicts of interest and records reasons. The absence of AI does not remove the need for accountability.",
+  "evidence": [
+    "Signed minutes and a conflict register could support the declared process."
+  ],
+  "created_at": "2026-08-01T00:00:00Z",
+  "detail": {
+    "process": [
+      {
+        "name": "Read applications",
+        "actor": "human",
+        "description": "Members review submitted material."
+      },
+      {
+        "name": "Declare conflicts",
+        "actor": "human",
+        "description": "Members disclose conflicts and recuse themselves where necessary."
+      },
+      {
+        "name": "Discuss and decide",
+        "actor": "human",
+        "description": "The panel considers applications against agreed criteria."
+      },
+      {
+        "name": "Record reasons",
+        "actor": "human",
+        "description": "Staff record decisions and explain review arrangements."
+      }
+    ],
+    "consequential": "yes",
+    "affected": "Local groups seeking small grants and their beneficiaries.",
+    "authority": "Panel members decide jointly; the chair records recusals and manages the review process.",
+    "tools": "Ordinary document and spreadsheet software; no AI contribution within the stated scope.",
+    "safeguards": [
+      {
+        "id": "conflicts",
+        "claim": "Conflicts and recusals are recorded before decisions.",
+        "review_days": 90
+      }
+    ],
+    "related": [],
+    "disclosure": null
+  }
+}
