@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import postgres from "postgres";
-import {randomBytes} from "node:crypto";
+import {randomBytes,createHash} from "node:crypto";
 import {readFile,mkdir} from "node:fs/promises";
 import {pathToFileURL} from "node:url";
 
@@ -205,6 +205,22 @@ try{
    assert.equal((await checks()).items[0].state.status,"exception");assert.equal((await checks()).items[0].exception_count,1);
    await page.goto(base+"/evidence?id="+rec.id+"&version=2");await visible(page.getByText("Synthetic review check",{exact:true}));await assertNoOverflow(page,"Observable commitment at 390px");
    const disabled=await c.request.post(base+"/api/commitments",{data:{action:"disable",id:rec.id,key:rec.key,checkId:check.id,confirmPublic:true}});assert.equal(disabled.status(),200);assert.equal((await checks()).items[0].state.status,"disabled");assert.equal((await send()).status(),404);
+   const software={...enriched,subject:{...enriched.subject,id:"synthetic-software-"+randomBytes(8).toString("hex"),title:"Synthetic application",kind:"software"}};
+   const softwareFingerprint=createHash("sha256").update(JSON.stringify(software,null,2)).digest("hex");
+   const softwareRes=await c.request.post(base+"/api/publications",{headers:{authorization:"Bearer "+invitation},data:{record:software,fingerprint:softwareFingerprint,confirmPublic:true}});assert.equal(softwareRes.status(),201,await softwareRes.text());const app=await softwareRes.json();
+   const connect=async(key=app.key)=>c.request.post(base+"/api/releases",{data:{action:"connect",id:app.id,key,label:"Synthetic production",confirmPublic:true}});
+   assert.equal((await connect("a".repeat(64))).status(),404);
+   const connected=await connect();assert.equal(connected.status(),201,await connected.text());const connection=await connected.json();
+   const report={release_ref:"deployment-1",commit_sha:"b".repeat(40),deployed_at:new Date().toISOString()};
+   const sendRelease=async(release=report,token=connection.token)=>c.request.post(base+"/api/releases/ingest",{headers:{authorization:"Bearer "+token},data:{connection_id:connection.id,release}});
+   assert.equal((await sendRelease(report,"a".repeat(64))).status(),404);assert.equal((await sendRelease({...report,private_data:"no"})).status(),400);assert.equal((await sendRelease()).status(),201);assert.equal((await sendRelease()).status(),200);assert.equal((await sendRelease({...report,commit_sha:"c".repeat(40)})).status(),409);
+   const getReleases=async()=>await (await c.request.get(base+"/api/releases?id="+app.id)).json();
+   let feed=await getReleases();assert.equal(feed.items.length,1);assert.equal(feed.items[0].reviews.length,0);assert(!JSON.stringify(feed).includes(connection.token));
+   const review=async(fingerprint=app.fingerprint)=>c.request.post(base+"/api/releases",{data:{action:"review",id:app.id,key:app.key,release_id:feed.items[0].id,version:1,fingerprint,note:"Synthetic release checked against declaration.",confirmPublic:true}});
+   assert.equal((await review("a".repeat(64))).status(),404);assert.equal((await review()).status(),200);feed=await getReleases();assert.equal(feed.items[0].reviews[0].publication_version,1);assert.equal(feed.connections[0].pending_count,0);
+   await page.goto(base+"/releases?id="+app.id);await visible(page.getByText("Synthetic release checked against declaration.",{exact:true}));await assertNoOverflow(page,"Release history at 390px");
+   const disabledConnection=await c.request.post(base+"/api/releases",{data:{action:"disable",id:app.id,key:app.key,connection_id:connection.id,confirmPublic:true}});assert.equal(disabledConnection.status(),200);assert.equal((await sendRelease()).status(),404);assert.equal((await getReleases()).items.length,1);
+   assert.equal((await c.request.delete(base+"/api/publications",{data:{id:app.id,key:app.key}})).status(),200);assert.equal((await c.request.get(base+"/api/releases?id="+app.id)).status(),404);
    const evidence={claim_id:"declaration",kind:"repository",finding:"contradicts",summary:"Synthetic review check was bypassed.",source:"Synthetic commit",observed_at:"2026-01-01",limitations:"Fixture, not actual evidence"};
    const addEvidence=async(overrides={})=>c.request.post(base+"/api/evidence",{data:{id:rec.id,key:rec.key,version:1,fingerprint:rec.fingerprint,entry:evidence,confirmPublic:true,...overrides}});
    assert.equal((await addEvidence({key:"a".repeat(64)})).status(),404);

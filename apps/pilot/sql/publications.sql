@@ -108,3 +108,34 @@ create table if not exists crux_commitment_reports (
  check(window_start<window_end)
 );
 create index if not exists crux_commitment_reports_window_idx on crux_commitment_reports(commitment_id,window_end desc);
+
+-- Application release connections (public, owner-authorised, append-only releases and reviews).
+create table if not exists crux_release_connections (
+ id text primary key,
+ publication_id text not null references crux_publications(id),
+ label text not null check(char_length(label) between 1 and 120),
+ token_hash text not null unique,
+ created_at timestamptz not null default now(),
+ disabled_at timestamptz
+);
+create index if not exists crux_release_connections_publication_idx on crux_release_connections(publication_id);
+create table if not exists crux_application_releases (
+ id text primary key,
+ connection_id text not null references crux_release_connections(id),
+ release_ref text not null,
+ commit_sha text not null check(commit_sha ~ '^[a-f0-9]{40}$'),
+ deployed_at timestamptz not null,
+ received_at timestamptz not null default now(),
+ unique(connection_id,release_ref)
+);
+create index if not exists crux_application_releases_connection_idx on crux_application_releases(connection_id,deployed_at desc);
+create table if not exists crux_release_reviews (
+ release_id text not null references crux_application_releases(id),
+ publication_id text not null,
+ publication_version integer not null,
+ target_fingerprint text not null,
+ note text not null check(char_length(note) between 1 and 1500),
+ reviewed_at timestamptz not null default now(),
+ primary key(release_id,publication_version),
+ foreign key(publication_id,publication_version) references crux_publication_versions(publication_id,version)
+);
