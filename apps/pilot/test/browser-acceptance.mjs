@@ -173,6 +173,7 @@ try{
    await page.goto(base+"/declare?id="+rec.id);
    await visible(page.getByRole("heading",{name:"Revise a declaration"}));
    await page.getByRole("radio",{name:/AI assisted/}).check();
+   await page.getByRole("button",{name:"Add process and responsibility"}).click();await page.getByRole("button",{name:"Add process stage"}).click();await page.locator("legend").filter({hasText:/^Stage 1$/}).locator("..").locator("input").first().fill("Human review");await page.getByRole("button",{name:"Add safeguard",exact:true}).click();await page.locator("legend").filter({hasText:/^Safeguard 1$/}).locator("..").locator("textarea").first().fill("All drafts receive human review.");await page.locator("legend").filter({hasText:/^Safeguard 1$/}).locator("..").locator("input[type=number]").first().fill("30");
    await page.getByLabel("Explain how the work was made").fill("Human-written with AI editing assistance.");
    await page.getByRole("button",{name:"Preview declaration"}).click();
    await page.getByLabel(/I confirm this exact record may be published/).check();
@@ -183,6 +184,17 @@ try{
    assert((await (await c.request.get(url+"/v/1/mark.svg")).text()).includes("Record superseded"));
    assert((await (await c.request.get(url+"/v/2/mark.svg")).text()).includes("AI assisted"));
    assert.equal((await (await c.request.get(url+"/v/1/json")).json()).production,"human_made");
+   const enriched=await (await c.request.get(url+"/v/2/json")).json();assert.equal(enriched.format,"crux-declaration/0.2");assert.equal(enriched.detail.safeguards[0].claim,"All drafts receive human review.");
+   const evidence={claim_id:"declaration",kind:"repository",finding:"contradicts",summary:"Synthetic review check was bypassed.",source:"Synthetic commit",observed_at:"2026-01-01",limitations:"Fixture, not actual evidence"};
+   const addEvidence=async(overrides={})=>c.request.post(base+"/api/evidence",{data:{id:rec.id,key:rec.key,version:1,fingerprint:rec.fingerprint,entry:evidence,confirmPublic:true,...overrides}});
+   assert.equal((await addEvidence({key:"a".repeat(64)})).status(),404);
+   assert.equal((await addEvidence({fingerprint:"a".repeat(64)})).status(),404);
+   assert.equal((await addEvidence({confirmPublic:false})).status(),400);
+   assert.equal((await addEvidence()).status(),201);
+   const evidenceHistory=await (await c.request.get(base+"/api/evidence?id="+rec.id+"&version=1")).json();assert.equal(evidenceHistory.items.length,1);assert.equal(evidenceHistory.items[0].finding,"contradicts");
+   assert.equal((await (await c.request.get(base+"/api/evidence?id="+rec.id+"&version=2")).json()).items.length,0);
+   assert.equal((await c.request.get(url+"/v/1/json")).headers()["x-crux-fingerprint"],rec.fingerprint);
+   await page.goto(base+"/evidence?id="+rec.id+"&version=1");await visible(page.getByText("Synthetic review check was bypassed.",{exact:true}));await assertNoOverflow(page,"Living evidence at 390px");
    const history=await (await c.request.get(url+"/history.json")).json();assert.deepEqual(history.versions.map(v=>v.version),[2,1]);assert.equal(history.versions[1].fingerprint,rec.fingerprint);
    await page.goto(base+"/history?id="+rec.id);await visible(page.getByRole("heading",{name:"Version 2 · latest"}));
    await page.goto(base+"/gallery/human-article");await visible(page.getByRole("heading",{name:"A handwritten field note"}));
@@ -236,7 +248,7 @@ try{
    console.log("Passed: pending privacy, moderation access, approved challenge, owner authentication, correction link, pending reply privacy and persistent challenge mark.");
    const withdrawn=await c.request.delete(base+"/api/publications",{data:{id:rec.id,key:rec.key}});assert.equal(withdrawn.status(),200);
    assert((await (await c.request.get(url+"/v/1/mark.svg")).text()).includes("Record unavailable"));
-   assert.equal((await c.request.get(url)).status(),404);assert.equal((await c.request.get(url+"/history.json")).status(),404);await c.close();
+   assert.equal((await c.request.get(url)).status(),404);assert.equal((await c.request.get(url+"/history.json")).status(),404);assert.equal((await c.request.get(base+"/api/evidence?id="+rec.id+"&version=1")).status(),404);await c.close();
   }
   // A synthetic GitHub session tests the private-repository UI handoff without
   // obtaining real credentials or reading a private repository in CI.

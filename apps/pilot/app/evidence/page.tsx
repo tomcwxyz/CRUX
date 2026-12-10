@@ -1,0 +1,3 @@
+import Link from "next/link";import {EvidenceWorkbench} from "../../components/evidence-workbench";
+export const metadata={robots:{index:false,follow:false}};
+export default async function Page({searchParams}:{searchParams:Promise<{id?:string;version?:string}>}){const {id,version}=await searchParams;return <main className="shell public-journey"><header className="topbar"><Link className="wordmark" href="/">CRUX</Link><Link className="btn" href="/records/published">My published records</Link></header><EvidenceWorkbench id={typeof id==="string"?id:""} version={typeof version==="string"?version:""}/></main>}

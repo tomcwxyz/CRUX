@@ -1,0 +1,313 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crux.good-ship.co.uk/spec/declaration-0.2.schema.json",
+  "title": "CRUX enriched production declaration 0.2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "disclosure_level",
+    "subject",
+    "creator",
+    "production",
+    "scope",
+    "explanation",
+    "evidence",
+    "created_at",
+    "detail"
+  ],
+  "properties": {
+    "format": {
+      "const": "crux-declaration/0.2"
+    },
+    "disclosure_level": {
+      "const": "public"
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "kind",
+        "url",
+        "version",
+        "sha256"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "\\S"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "\\S"
+        },
+        "kind": {
+          "enum": [
+            "article",
+            "image",
+            "audio",
+            "video",
+            "report",
+            "software",
+            "process",
+            "decision",
+            "other"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "maxLength": 2000,
+          "pattern": "^(?:https?://[^\\s]+)?$"
+        },
+        "version": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^(?:[a-f0-9]{64})?$"
+        }
+      }
+    },
+    "creator": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "\\S"
+    },
+    "production": {
+      "enum": [
+        "human_made",
+        "ai_assisted",
+        "collaboration",
+        "ai_generated",
+        "unknown"
+      ]
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1500,
+      "pattern": "\\S"
+    },
+    "explanation": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 5000,
+      "pattern": "\\S"
+    },
+    "evidence": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000,
+        "pattern": "\\S"
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 40
+    },
+    "detail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "process",
+        "consequential",
+        "affected",
+        "authority",
+        "tools",
+        "safeguards",
+        "related",
+        "disclosure"
+      ],
+      "properties": {
+        "process": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "actor",
+              "description"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 150,
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "actor": {
+                "enum": [
+                  "human",
+                  "ai",
+                  "collaboration",
+                  "unknown"
+                ]
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 1500
+              }
+            }
+          },
+          "maxItems": 30
+        },
+        "consequential": {
+          "enum": [
+            "yes",
+            "no",
+            "unknown"
+          ]
+        },
+        "affected": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "authority": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "tools": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "safeguards": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "claim",
+              "review_days"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9_-]{1,80}$",
+                "not": {
+                  "const": "declaration"
+                }
+              },
+              "claim": {
+                "type": "string",
+                "maxLength": 1500,
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "review_days": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3650
+                  }
+                ]
+              }
+            }
+          },
+          "maxItems": 30
+        },
+        "related": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "publication_id",
+              "version",
+              "relationship"
+            ],
+            "properties": {
+              "publication_id": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{32}$"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999999999
+              },
+              "relationship": {
+                "enum": [
+                  "follows",
+                  "instance_of"
+                ]
+              }
+            }
+          },
+          "maxItems": 10
+        },
+        "disclosure": {
+          "description": "Optional public projected crux-disclosure/0.1; additionally validated by the existing public disclosure validator.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "format",
+                "source_format",
+                "disclosure_level"
+              ],
+              "properties": {
+                "format": {
+                  "const": "crux-disclosure/0.1"
+                },
+                "source_format": {
+                  "const": "crux-bundle/0.1"
+                },
+                "disclosure_level": {
+                  "const": "public"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "consequential": {
+                "const": "yes"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "affected": {
+                "type": "string",
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "authority": {
+                "type": "string",
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

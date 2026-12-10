@@ -34,7 +34,7 @@ export async function createPublication(record:PublicRecord) {
 }
 export async function getPublication(id:string,version?:number){
  if(!validRecordId(id))return null;
- const rows=await publicationDb()`select v.version,v.payload,v.full_html,v.embed_html,v.fingerprint from crux_publication_versions v join crux_publications p on p.id=v.publication_id where p.id=${id} and p.withdrawn_at is null and (${version??null}::integer is null or v.version=${version??null}) order by v.version desc limit 1`;
+ const rows=await publicationDb()`select v.version,v.payload,v.full_html,v.embed_html,v.fingerprint,v.created_at from crux_publication_versions v join crux_publications p on p.id=v.publication_id where p.id=${id} and p.withdrawn_at is null and (${version??null}::integer is null or v.version=${version??null}) order by v.version desc limit 1`;
  return rows[0]??null;
 }
 export async function withdrawPublication(id:string,key:string){
