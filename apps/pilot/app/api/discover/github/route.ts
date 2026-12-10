@@ -1,3 +1,4 @@
+import {reviewChanges,validScope,type ChangedFile} from "../../../../lib/release-comparison";
 import { cookies } from "next/headers";
 import { discoverAIFromSourceSnapshot } from "@crux/core";
 import {
@@ -266,13 +267,29 @@ export async function GET(request: Request) {
   );
 }
 
+async function compareRevisions(repoValue:unknown,installationId:number|undefined,from:unknown,to:unknown,scope:unknown){
+ if(typeof repoValue!=="string"||typeof from!=="string"||typeof to!=="string"||! /^[a-f0-9]{40}$/i.test(from)||! /^[a-f0-9]{40}$/i.test(to)||typeof scope!=="string"||!validScope(scope))return Response.json({ok:false,message:"Enter a repository, two full commit SHAs and an optional relative directory."},{status:400});
+ const ref=parseRepo(repoValue);if(!ref)return Response.json({ok:false,message:"Invalid repository."},{status:400});
+ try{
+ const access=await installationContextFor(installationId),token=access?.token;
+ const url="https://api.github.com/repos/"+encodeURIComponent(ref.owner)+"/"+encodeURIComponent(ref.repo);
+ const repo=await fetchJson<{id:number;full_name:string;private:boolean}>(url,token);
+ if((repo.private&&!access)||(access&&!access.repositoryIds.has(repo.id)))return Response.json({ok:false,message:"Repository access is not authorised."},{status:403,headers:{"Cache-Control":"no-store"}});
+ const [oldRevision,newRevision]=await Promise.all([fetchJson<{sha:string}>(url+"/commits/"+from,token),fetchJson<{sha:string}>(url+"/commits/"+to,token)]);
+ if(oldRevision.sha.toLowerCase()!==from.toLowerCase()||newRevision.sha.toLowerCase()!==to.toLowerCase())throw Error("Could not resolve exact revisions.");
+ const comparison=await fetchJson<{status:string;files?:ChangedFile[]}>(url+"/compare/"+from+"..."+to+"?per_page=1&page=1",token);
+ if(!Array.isArray(comparison.files))throw Error("Changed file data unavailable.");
+ return Response.json({ok:true,comparison:{repository:repo.full_name,from,to,...reviewChanges(comparison.files,scope,comparison.status)}},{headers:{"Cache-Control":"no-store","Referrer-Policy":"no-referrer"}});
+ }catch{return Response.json({ok:false,message:"Could not compare these revisions. Verify access and both exact commits."},{status:502,headers:{"Cache-Control":"no-store"}});}
+}
 export async function POST(request: Request) {
-  let body: { repo?: string; installation_id?: number;commit?:string };
+  let body: { repo?: string; installation_id?: number;commit?:string;compare?:boolean;from?:string;to?:string;scope?:string };
   try {
-    body = (await request.json()) as { repo?: string; installation_id?: number;commit?:string };
+    body = (await request.json()) as { repo?: string; installation_id?: number;commit?:string;compare?:boolean;from?:string;to?:string;scope?:string };
   } catch {
     return Response.json({ ok: false, code: "invalid_json" }, { status: 400 });
   }
+  if(body?.compare===true)return compareRevisions(body.repo,Number.isSafeInteger(body.installation_id)&&(body.installation_id??0)>0?body.installation_id:undefined,body.from,body.to,body.scope??"");
   return respond(
     body.repo ?? "",
     Number.isSafeInteger(body.installation_id) && (body.installation_id ?? 0) > 0
