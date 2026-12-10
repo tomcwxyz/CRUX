@@ -329,6 +329,7 @@ try{
   await page.locator("#application-feature-notes-0").fill("Conventional geometry rendering; no model call established.");
   await page.getByRole("button",{name:"Prepare application declaration"}).click();
   await visible(page.locator("#declaration-title"));
+  await page.waitForFunction(()=>document.querySelector("#declaration-title")?.value==="private-workflow",null,{timeout:15000});
   assert.equal(await page.locator("#declaration-title").inputValue(),"private-workflow");
   assert((await page.locator("#declaration-explanation").inputValue()).includes("Conventional software / algorithms"));
   assert.equal(await page.locator("#declaration-version").inputValue(),"");
