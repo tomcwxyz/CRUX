@@ -9,8 +9,8 @@ export default function DiscoverPage() {
         <Link className="btn ghost" href="/author">Describe it yourself</Link>
       </header>
       <section className="hero compact">
-        <div><h1 className="text-3xl">Find the AI in your project.</h1></div>
-        <p className="hero-copy">We'll look for technical signals. You confirm what the AI is for, who it affects and who decides.</p>
+        <div><h1 className="text-3xl">Understand how your application was made and how it operates.</h1></div>
+        <p className="hero-copy">Review the whole application, including conventional software, AI inference and external assistants. Technical signals are a starting point, not proof of runtime behaviour.</p>
       </section>
       <GithubDiscoveryExperience />
     </main>
