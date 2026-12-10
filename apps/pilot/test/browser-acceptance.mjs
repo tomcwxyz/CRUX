@@ -173,6 +173,7 @@ try{
    await page.goto(base+"/declare?id="+rec.id);
    await visible(page.getByRole("heading",{name:"Revise a declaration"}));
    await page.getByRole("radio",{name:/AI assisted/}).check();
+   await page.getByRole("button",{name:"Add process and responsibility"}).click();await page.getByRole("button",{name:"Add process stage"}).click();await page.getByLabel("Stage name",{exact:true}).fill("Human review");await page.getByRole("button",{name:"Add safeguard",{exact:true}}).click();await page.getByLabel("Declared safeguard",{exact:false}).fill("All drafts receive human review.");await page.getByLabel("Review interval in days (optional)",{exact:false}).fill("30");
    await page.getByLabel("Explain how the work was made").fill("Human-written with AI editing assistance.");
    await page.getByRole("button",{name:"Preview declaration"}).click();
    await page.getByLabel(/I confirm this exact record may be published/).check();
@@ -183,6 +184,7 @@ try{
    assert((await (await c.request.get(url+"/v/1/mark.svg")).text()).includes("Record superseded"));
    assert((await (await c.request.get(url+"/v/2/mark.svg")).text()).includes("AI assisted"));
    assert.equal((await (await c.request.get(url+"/v/1/json")).json()).production,"human_made");
+   const enriched=await (await c.request.get(url+"/v/2/json")).json();assert.equal(enriched.format,"crux-declaration/0.2");assert.equal(enriched.detail.safeguards[0].claim,"All drafts receive human review.");
    const evidence={claim_id:"declaration",kind:"repository",finding:"contradicts",summary:"Synthetic review check was bypassed.",source:"Synthetic commit",observed_at:"2026-01-01",limitations:"Fixture, not actual evidence"};
    const addEvidence=async(overrides={})=>c.request.post(base+"/api/evidence",{data:{id:rec.id,key:rec.key,version:1,fingerprint:rec.fingerprint,entry:evidence,confirmPublic:true,...overrides}});
    assert.equal((await addEvidence({key:"a".repeat(64)})).status(),404);

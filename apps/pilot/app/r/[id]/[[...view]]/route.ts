@@ -1,3 +1,4 @@
+import {safeguardChanges} from "../../../../lib/safeguard-history";
 import {evidenceFor} from "../../../../lib/evidence-store";
 import {claimState} from "../../../../lib/living-record";
 import {esc} from "../../../../lib/declaration";
@@ -52,6 +53,7 @@ export async function GET(_request:Request,{params}:{params:Promise<{id:string;v
   let evidenceHtml="";
   try{const entries=await evidenceFor(id,version),claims=isDeclaration(payload)?parseDeclaration(payload).detail?.safeguards??[]:[];
   evidenceHtml='<p>'+entries.length+' dated evidence entries · '+entries.filter(e=>e.finding==="contradicts").length+' contradictory entries. Owner-submitted, not independently verified.</p>'+claims.map(c=>{const s=claimState(c,entries);return '<p><strong>'+esc(c.claim)+'</strong> · '+(s.count===0?"No dated evidence":s.stale?"Evidence review overdue":"Latest observation "+esc(s.latest?.slice(0,10)||""))+(s.contradiction?" · Contradictory evidence on record":"")+'</p>';}).join("");
+  const changes=await safeguardChanges(id,version,payload);if(changes.length)evidenceHtml+='<h3>Changes since the preceding declaration</h3><p>These are changes in declared safeguards, not proof of changes in practice.</p>'+changes.map(c=>'<p><strong>'+esc(c.kind)+'</strong> · '+esc(c.before?.claim||c.after?.claim||"")+(c.kind==="changed"?' → '+esc(c.after!.claim)+' (review interval: '+(c.before!.review_days??"not set")+' → '+(c.after!.review_days??"not set")+' days)':'')+'</p>').join("");
   }catch{evidenceHtml="<p>Current evidence could not be loaded. This does not change the declaration.</p>";}
   body=body.replace("</body>",'<section style="max-width:760px;margin:24px auto;padding:16px;border:1px solid #a9baaa;font:16px/1.6 system-ui;overflow-wrap:anywhere"><h2>Living evidence</h2>'+evidenceHtml+'<a target="_blank" rel="noopener noreferrer" href="https://crux.good-ship.co.uk/evidence?id='+id+'&amp;version='+version+'">Inspect dated evidence and observations</a> · <a target="_blank" rel="noopener noreferrer" href="https://crux.good-ship.co.uk/api/evidence?id='+id+'&amp;version='+version+'">Evidence JSON</a></section></body>');
  }

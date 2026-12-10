@@ -34,3 +34,12 @@ export function claimState(claim:Safeguard,entries:EvidenceEntry[],now=Date.now(
  const stale=!!latest&&claim.review_days!==null&&now-Date.parse(latest.observed_at)>claim.review_days*86400000;
  return {count:items.length,contradiction:items.some(e=>e.finding==="contradicts"),stale,latest:latest?.observed_at??null};
 }
+
+export type SafeguardChange={id:string;kind:"removed"|"changed"|"added";before:Safeguard|null;after:Safeguard|null};
+/** Compare declared safeguards, not actual practice. Stable IDs identify retained claims. */
+export function compareSafeguards(before:Safeguard[],after:Safeguard[]):SafeguardChange[]{
+ const changes:SafeguardChange[]=[];
+ for(const old of before){const next=after.find(s=>s.id===old.id);if(!next)changes.push({id:old.id,kind:"removed",before:old,after:null});else if(next.claim!==old.claim||next.review_days!==old.review_days)changes.push({id:old.id,kind:"changed",before:old,after:next});}
+ for(const next of after)if(!before.some(s=>s.id===next.id))changes.push({id:next.id,kind:"added",before:null,after:next});
+ return changes;
+}
