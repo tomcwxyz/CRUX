@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { DiscoveryReportSchema, type DiscoveryReport } from "@crux/schemas";
+import { ApplicationDiscoveryPanel } from "./application-discovery-panel";
 import { DiscoveryOnboarding } from "./discovery-onboarding";
 import type { CruxPortableBundle } from "@crux/formats";
 
@@ -12,6 +13,8 @@ type ScanResponse = {
     repository: string;
     private?: boolean;
     branch: string;
+    commit?: string;
+    eligible_files?: number;
     tree_truncated: boolean;
     files_considered: number;
     files_read: number;
@@ -40,6 +43,7 @@ type ConnectedRepository = {
 
 export function GithubDiscoveryExperience({ onReviewConfirmedUse, onBeforeGithubConnect }: { onReviewConfirmedUse?: (bundle: CruxPortableBundle) => void; onBeforeGithubConnect?: () => boolean } = {}) {
   const [repo, setRepo] = useState("");
+  const [commit,setCommit]=useState("");
   const [report, setReport] = useState<DiscoveryReport | null>(null);
   const [scan, setScan] = useState<ScanResponse["scan"] | null>(null);
   const [loading, setLoading] = useState(false);
@@ -126,6 +130,7 @@ export function GithubDiscoveryExperience({ onReviewConfirmedUse, onBeforeGithub
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           repo: repository,
+          ...(commit.trim()&&endpoint==="/api/discover/github"?{commit:commit.trim()}:{}),
           ...(installationId ? { installation_id: installationId } : {}),
         }),
       });
@@ -175,6 +180,7 @@ export function GithubDiscoveryExperience({ onReviewConfirmedUse, onBeforeGithub
           </div>
           <button className="btn ghost" type="button" onClick={() => { setReport(null); setScan(null); }}>Scan another repository</button>
         </div>
+        <ApplicationDiscoveryPanel key={report.source.label} report={report} scan={scan??null}/>
         <DiscoveryOnboarding
           key={report.source.label}
           reportData={report}
@@ -208,6 +214,7 @@ export function GithubDiscoveryExperience({ onReviewConfirmedUse, onBeforeGithub
           </section>
           <section className="gh-method"><h3>Public repository</h3><p className="method-note">GitHub, GitLab, Framagit, Codeberg, Gitea or Bitbucket.</p><form className="repo-row" onSubmit={e=>{e.preventDefault();if(!loading&&repo.trim())void scanRepo();}}><label htmlFor="public-repo">Repository URL</label><input id="public-repo" className="repo-input" placeholder="https://github.com/owner/repository" value={repo} onChange={e=>setRepo(e.target.value)} disabled={loading}/><button className="btn" type="submit" disabled={loading||!repo.trim()}>Scan public repository</button></form></section>
         </div>
+        <details className="gh-foot"><summary>Scan a particular GitHub revision (optional)</summary><label>Full Git commit SHA<input className="repo-input" maxLength={40} value={commit} onChange={e=>setCommit(e.target.value)} disabled={loading}/></label><p>Use the exact deployed commit for a release-specific declaration. Other Git forges currently scan their default branch.</p></details>
         {loading&&<p role="status" aria-live="polite">Scanning source and configuration files…</p>}
         {error&&<div className="gh-error" role="alert">{error}</div>}
         <details className="gh-foot"><summary>What does CRUX read?</summary><p>CRUX reads a bounded set of source and configuration files. It detects technical evidence, not organisational intent or runtime behaviour. Prompt and response content is not included in the discovery report.</p></details>

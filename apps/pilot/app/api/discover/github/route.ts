@@ -43,7 +43,10 @@ const sourcePath = (path: string) =>
     !/(?:^|\/)(?:docs?|tests?|__tests__|fixtures?|coverage|dist|build|node_modules)(?:\/|$)|\.(?:test|spec)\.[cm]?[jt]sx?$|(?:^|\/)(?:test_[^/]+|[^/]+_test)\.py$/i.test(path));
 
 const priority = (path: string) => {
-  if (path === "package.json") return 0;
+  if (/(?:^|\/)package\.json$/i.test(path)) return 0;
+  if (/(?:^|\/)(?:lib\/ai|ai|llm|models|inference|providers?)(?:\/|$)/i.test(path)) return 1;
+  if (/(?:^|\/)(?:lib\/)?(?:aiDiscovery|modelRegistry|modelLifecycle)\.[cm]?[jt]sx?$/i.test(path)) return 1;
+  if (/(?:^|\/)api\/(?:ai|mcp)(?:\/|$)/i.test(path)) return 1;
   if (/\/app\/api\//i.test(path)) return 1;
   if (/(?:^|\/)(?:ask|chat|agent|extract|extraction|search)(?:\/|$)/i.test(path)) return 1;
   if (/\/jobs?\//i.test(path)) return 2;
@@ -149,7 +152,7 @@ const fetchSourceFile = async ({
   return { path: entry.path, content: (await response.text()).slice(0, MAX_FILE_CHARS) };
 };
 
-const scanRepo = async (repoRef: RepoRef, installationId?: number) => {
+const scanRepo = async (repoRef: RepoRef, installationId?: number, commit?: string) => {
   const installation = await installationContextFor(installationId);
   const token = installation?.token;
   const repoUrl = `https://api.github.com/repos/${encodeURIComponent(repoRef.owner)}/${encodeURIComponent(repoRef.repo)}`;
@@ -164,20 +167,21 @@ const scanRepo = async (repoRef: RepoRef, installationId?: number) => {
   if (installation && !installation.repositoryIds.has(repo.id)) {
     throw new Error("This GitHub user connection is not allowed to read that repository.");
   }
-  const branch = repo.default_branch;
+  if(commit){const revision=await fetchJson<{sha:string}>(`${repoUrl}/commits/${encodeURIComponent(commit)}`,token);if(revision.sha.toLowerCase()!==commit.toLowerCase())throw new Error("Requested revision was not resolved to that exact commit.");}
+  const branch = commit || repo.default_branch;
   const tree = await fetchJson<{
     truncated?: boolean;
     tree: Array<{ path?: string; type?: string; size?: number; sha?: string }>;
   }>(`${repoUrl}/git/trees/${encodeURIComponent(branch)}?recursive=1`, token);
 
-  const entries: TreeEntry[] = tree.tree
+  const eligible: TreeEntry[] = tree.tree
     .filter((item): item is { path: string; type: string; size?: number; sha: string } =>
       item.type === "blob" && Boolean(item.path && item.sha) && sourcePath(item.path!),
     )
     .filter((item) => !item.size || item.size <= MAX_FILE_CHARS * 4)
     .map((item) => ({ path: item.path, sha: item.sha, ...(item.size ? { size: item.size } : {}) }))
-    .sort((left, right) => priority(left.path) - priority(right.path) || left.path.localeCompare(right.path))
-    .slice(0, MAX_FILES);
+    .sort((left, right) => priority(left.path) - priority(right.path) || left.path.localeCompare(right.path));
+  const entries=eligible.slice(0,MAX_FILES);
 
   const fetched = await mapWithConcurrency(
     entries,
@@ -216,6 +220,8 @@ const scanRepo = async (repoRef: RepoRef, installationId?: number) => {
       private: repo.private,
       branch,
       tree_truncated: Boolean(tree.truncated),
+      ...(commit?{commit}:{}),
+      eligible_files:eligible.length,
       files_considered: entries.length,
       files_read: files.length,
       content_chars_read: totalChars,
@@ -224,7 +230,8 @@ const scanRepo = async (repoRef: RepoRef, installationId?: number) => {
   };
 };
 
-const respond = async (value: string, installationId?: number) => {
+const respond = async (value: string, installationId?: number, commit?: unknown) => {
+  if(commit!==undefined&&(typeof commit!=="string"||! /^[a-f0-9]{40}$/i.test(commit)))return Response.json({ok:false,code:"invalid_commit",message:"Use a full 40-character Git commit SHA."},{status:400});
   const repoRef = parseRepo(value);
   if (!repoRef) {
     return Response.json({
@@ -235,7 +242,7 @@ const respond = async (value: string, installationId?: number) => {
   }
 
   try {
-    const result = await scanRepo(repoRef, installationId);
+    const result = await scanRepo(repoRef, installationId,commit as string|undefined);
     return Response.json(result);
   } catch (error) {
     const message = error instanceof Error ? error.message : "CRUX could not scan this repository.";
@@ -255,13 +262,14 @@ export async function GET(request: Request) {
   return respond(
     url.searchParams.get("repo") ?? "",
     Number.isSafeInteger(installationId) && (installationId ?? 0) > 0 ? installationId : undefined,
+    url.searchParams.get("commit")??undefined,
   );
 }
 
 export async function POST(request: Request) {
-  let body: { repo?: string; installation_id?: number };
+  let body: { repo?: string; installation_id?: number;commit?:string };
   try {
-    body = (await request.json()) as { repo?: string; installation_id?: number };
+    body = (await request.json()) as { repo?: string; installation_id?: number;commit?:string };
   } catch {
     return Response.json({ ok: false, code: "invalid_json" }, { status: 400 });
   }
@@ -270,5 +278,6 @@ export async function POST(request: Request) {
     Number.isSafeInteger(body.installation_id) && (body.installation_id ?? 0) > 0
       ? body.installation_id
       : undefined,
+    body.commit,
   );
 }

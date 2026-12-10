@@ -308,6 +308,34 @@ try{
   await page.getByRole("button",{name:"Share record",exact:true}).click();
   await visible(page.getByText("This discovered record is private by default.",{exact:false}));
   await capture(page,1440,"discovery-working-record");
+  // Separate whole-application draft with no model signals, exact commit and local handoff.
+  await page.unroute("**/api/discover/github");
+  await page.route("**/api/discover/github",async route=>{
+    const input=route.request().postDataJSON();
+    assert.equal(input.repo,"synthetic/private-workflow");assert.equal(input.commit,"a".repeat(40));
+    await route.fulfill({json:{ok:true,report:{...report,signals:[]},scan:{repository:"synthetic/private-workflow",private:true,branch:input.commit,commit:input.commit,tree_truncated:false,eligible_files:300,files_considered:30,files_read:18,content_chars_read:1000,mode:"github-app"}}});
+  });
+  await page.goto(base+"/discover");
+  await visible(page.locator("#gh-project"));
+  await page.getByText("Scan a particular GitHub revision (optional)",{exact:true}).click();
+  await page.getByLabel("Full Git commit SHA",{exact:true}).fill("a".repeat(40));
+  await page.getByRole("button",{name:"Discover AI uses",exact:true}).click();
+  await visible(page.getByRole("heading",{name:"Review the whole application"}));
+  await visible(page.getByText("No model-call signals found in the inspected files.",{exact:false}));
+  await page.getByLabel("Creator or organisation",{exact:true}).fill("Synthetic creator");
+  await page.getByLabel("Development account",{exact:true}).fill("Development provenance not established.");
+  await page.getByLabel("Feature name",{exact:true}).fill("Map rendering");
+  await page.locator("#application-feature-type-0").selectOption("conventional");
+  await page.locator("#application-feature-notes-0").fill("Conventional geometry rendering; no model call established.");
+  await page.getByRole("button",{name:"Prepare application declaration"}).click();
+  await visible(page.locator("#declaration-title"));
+  await page.waitForFunction(()=>document.querySelector("#declaration-title")?.value==="private-workflow",null,{timeout:15000});
+  assert.equal(await page.locator("#declaration-title").inputValue(),"private-workflow");
+  assert((await page.locator("#declaration-explanation").inputValue()).includes("Conventional software / algorithms"));
+  assert.equal(await page.locator("#declaration-version").inputValue(),"");
+  await page.getByRole("button",{name:"Preview declaration",exact:true}).click();
+  await visible(page.getByRole("heading",{name:"Review your declaration"}));
+  await assertNoOverflow(page,"Application declaration draft");
   await context.close();
   console.log("Passed: synthetic private-repository discovery, prefill, confirmation, working record handoff and private-by-default disclosure.");
   assert.deepEqual(errors,[]);
