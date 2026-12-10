@@ -28,11 +28,13 @@ export function parseEvidence(x:unknown,now=Date.now()):EvidenceInput{
  if(!obj(x)||!exact(x,["claim_id","kind","finding","summary","source","observed_at","limitations"])||typeof x.claim_id!=="string"||!/^[a-zA-Z0-9_-]{1,80}$/.test(x.claim_id)||!sourceKinds.includes(x.kind as EvidenceInput["kind"])||!findings.includes(x.finding as EvidenceInput["finding"])||!str(x.summary,2000,10)||!str(x.source,1000,1)||!str(x.limitations,1500)||!str(x.observed_at,40)||!Number.isFinite(Date.parse(x.observed_at))||Date.parse(x.observed_at)>now+300000)throw new Error("Provide a source, observation date and a description of the evidence.");
  return x as unknown as EvidenceInput;
 }
-export function claimState(claim:Safeguard,entries:EvidenceEntry[],now=Date.now()){
+export function claimState(claim:Safeguard,entries:EvidenceEntry[],now=Date.now(),publishedAt?:string){
  const items=entries.filter(e=>e.claim_id===claim.id);
  const latest=items.reduce<EvidenceEntry|undefined>((a,b)=>!a||Date.parse(b.observed_at)>Date.parse(a.observed_at)?b:a,undefined);
- const stale=!!latest&&claim.review_days!==null&&now-Date.parse(latest.observed_at)>claim.review_days*86400000;
- return {count:items.length,contradiction:items.some(e=>e.finding==="contradicts"),stale,latest:latest?.observed_at??null};
+ const baseline=latest?.observed_at??publishedAt;
+ const due=baseline&&claim.review_days!==null&&Number.isFinite(Date.parse(baseline))?Date.parse(baseline)+claim.review_days*86400000:null;
+ const stale=due!==null&&now>due;
+ return {count:items.length,contradiction:items.some(e=>e.finding==="contradicts"),stale,due_at:due===null?null:new Date(due).toISOString(),latest:latest?.observed_at??null};
 }
 
 export type SafeguardChange={id:string;kind:"removed"|"changed"|"added";before:Safeguard|null;after:Safeguard|null};

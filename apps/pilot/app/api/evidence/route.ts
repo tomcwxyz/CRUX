@@ -8,7 +8,7 @@ const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{"Cach
 export async function GET(request:Request){
  const url=new URL(request.url),id=url.searchParams.get("id")||"",raw=url.searchParams.get("version");
  if(!validRecordId(id)||(raw!==null&&!/^[1-9][0-9]{0,8}$/.test(raw)))return reply({error:"Invalid record reference."},400);
- try{const row=await getPublication(id,raw?Number(raw):undefined);if(!row)return reply({error:"Record unavailable."},404);return reply({format:"crux-evidence-history/0.1",publication_id:id,publication_version:Number(row.version),target_fingerprint:String(row.fingerprint),changes:await safeguardChanges(id,Number(row.version),JSON.parse(String(row.payload))),items:await evidenceFor(id,Number(row.version))});}catch{return reply({error:"Evidence unavailable."},503);}
+ try{const row=await getPublication(id,raw?Number(raw):undefined);if(!row)return reply({error:"Record unavailable."},404);return reply({format:"crux-evidence-history/0.1",publication_id:id,publication_version:Number(row.version),target_fingerprint:String(row.fingerprint),published_at:new Date(row.created_at as string).toISOString(),changes:await safeguardChanges(id,Number(row.version),JSON.parse(String(row.payload))),items:await evidenceFor(id,Number(row.version))});}catch{return reply({error:"Evidence unavailable."},503);}
 }
 export async function POST(request:Request){
  let input:Record<string,unknown>,entry:ReturnType<typeof parseEvidence>;

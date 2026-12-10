@@ -173,7 +173,7 @@ try{
    await page.goto(base+"/declare?id="+rec.id);
    await visible(page.getByRole("heading",{name:"Revise a declaration"}));
    await page.getByRole("radio",{name:/AI assisted/}).check();
-   await page.getByRole("button",{name:"Add process and responsibility"}).click();await page.getByRole("button",{name:"Add process stage"}).click();await page.getByLabel("Stage name",{exact:true}).fill("Human review");await page.getByRole("button",{name:"Add safeguard",exact:true}).click();await page.getByLabel("Declared safeguard",{exact:false}).fill("All drafts receive human review.");await page.getByLabel("Review interval in days (optional)",{exact:false}).fill("30");
+   await page.getByRole("button",{name:"Add process and responsibility"}).click();await page.getByRole("button",{name:"Add process stage"}).click();await page.locator("legend").filter({hasText:/^Stage 1$/}).locator("..").locator("input").first().fill("Human review");await page.getByRole("button",{name:"Add safeguard",exact:true}).click();await page.locator("legend").filter({hasText:/^Safeguard 1$/}).locator("..").locator("textarea").first().fill("All drafts receive human review.");await page.locator("legend").filter({hasText:/^Safeguard 1$/}).locator("..").locator("input[type=number]").first().fill("30");
    await page.getByLabel("Explain how the work was made").fill("Human-written with AI editing assistance.");
    await page.getByRole("button",{name:"Preview declaration"}).click();
    await page.getByLabel(/I confirm this exact record may be published/).check();
