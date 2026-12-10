@@ -43,7 +43,10 @@ const sourcePath = (path: string) =>
     !/(?:^|\/)(?:docs?|tests?|__tests__|fixtures?|coverage|dist|build|node_modules)(?:\/|$)|\.(?:test|spec)\.[cm]?[jt]sx?$|(?:^|\/)(?:test_[^/]+|[^/]+_test)\.py$/i.test(path));
 
 const priority = (path: string) => {
-  if (path === "package.json") return 0;
+  if (/(?:^|\/)package\.json$/i.test(path)) return 0;
+  if (/(?:^|\/)(?:lib\/ai|ai|llm|models|inference|providers?)(?:\/|$)/i.test(path)) return 1;
+  if (/(?:^|\/)(?:lib\/)?(?:aiDiscovery|modelRegistry|modelLifecycle)\.[cm]?[jt]sx?$/i.test(path)) return 1;
+  if (/(?:^|\/)api\/(?:ai|mcp)(?:\/|$)/i.test(path)) return 1;
   if (/\/app\/api\//i.test(path)) return 1;
   if (/(?:^|\/)(?:ask|chat|agent|extract|extraction|search)(?:\/|$)/i.test(path)) return 1;
   if (/\/jobs?\//i.test(path)) return 2;
@@ -164,6 +167,7 @@ const scanRepo = async (repoRef: RepoRef, installationId?: number, commit?: stri
   if (installation && !installation.repositoryIds.has(repo.id)) {
     throw new Error("This GitHub user connection is not allowed to read that repository.");
   }
+  if(commit){const revision=await fetchJson<{sha:string}>(`${repoUrl}/commits/${encodeURIComponent(commit)}`,token);if(revision.sha.toLowerCase()!==commit.toLowerCase())throw new Error("Requested revision was not resolved to that exact commit.");}
   const branch = commit || repo.default_branch;
   const tree = await fetchJson<{
     truncated?: boolean;
@@ -258,6 +262,7 @@ export async function GET(request: Request) {
   return respond(
     url.searchParams.get("repo") ?? "",
     Number.isSafeInteger(installationId) && (installationId ?? 0) > 0 ? installationId : undefined,
+    url.searchParams.get("commit")??undefined,
   );
 }
 
