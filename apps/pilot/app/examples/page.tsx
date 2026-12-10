@@ -14,7 +14,7 @@ export default function ExamplesPage() {
         <h1>Where does AI fit in?</h1>
         <p>Start with the process. Open the evidence when you want to look more closely.</p>
       </section>
-      <SimpleExamples />
+      <p><Link className="btn" href="/gallery">See declarations and process examples together →</Link></p><SimpleExamples />
     </main>
   );
 }

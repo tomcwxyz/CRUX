@@ -1,0 +1,67 @@
+{
+  "format": "crux-declaration/0.2",
+  "disclosure_level": "public",
+  "subject": {
+    "id": "example-service-triage",
+    "title": "Triage for a community advice service",
+    "kind": "process",
+    "url": "",
+    "version": "illustrative",
+    "sha256": ""
+  },
+  "creator": "Fictional example",
+  "production": "collaboration",
+  "scope": "Routing new enquiries to advice teams and identifying requests requiring urgent human attention. Not eligibility or entitlement decisions.",
+  "explanation": "AI suggests a service category from a minimal enquiry summary. A practitioner reviews uncertain or urgent cases, confirms routing and can override suggestions. No enquiry is rejected automatically.",
+  "evidence": [
+    "A routing rule configuration and de-identified review counts could support the account."
+  ],
+  "created_at": "2026-08-01T00:00:00Z",
+  "detail": {
+    "process": [
+      {
+        "name": "Receive enquiry",
+        "actor": "human",
+        "description": "Staff explain the service and capture only necessary details."
+      },
+      {
+        "name": "Suggest route",
+        "actor": "ai",
+        "description": "A classifier suggests a team and identifies uncertainty."
+      },
+      {
+        "name": "Review and escalate",
+        "actor": "human",
+        "description": "Duty practitioner confirms the route and reviews urgent or unclear cases."
+      },
+      {
+        "name": "Allocate support",
+        "actor": "human",
+        "description": "Staff allocate an appointment or make a referral."
+      },
+      {
+        "name": "Review delays",
+        "actor": "human",
+        "description": "Managers investigate misrouting and missed escalation."
+      }
+    ],
+    "consequential": "yes",
+    "affected": "People seeking advice, especially people with urgent needs or communication barriers.",
+    "authority": "A duty practitioner decides routing and escalation; the service manager reviews missed or delayed responses.",
+    "tools": "Approved classification model, with version recorded in deployment records. Only necessary, appropriately handled enquiry information is processed.",
+    "safeguards": [
+      {
+        "id": "urgent-review",
+        "claim": "Urgent or uncertain enquiries receive practitioner review before routing.",
+        "review_days": 7
+      },
+      {
+        "id": "no-rejection",
+        "claim": "No enquiry is closed solely on an AI suggestion.",
+        "review_days": 30
+      }
+    ],
+    "related": [],
+    "disclosure": null
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "format": "crux-declaration/0.2",
+  "disclosure_level": "public",
+  "subject": {
+    "id": "example-grant-writing",
+    "title": "Writing a grant application",
+    "kind": "process",
+    "url": "",
+    "version": "illustrative",
+    "sha256": ""
+  },
+  "creator": "Fictional example",
+  "production": "collaboration",
+  "scope": "Development, drafting, checking and approval of a charity's funding application. Not the funder's assessment.",
+  "explanation": "Staff decide what the project will do and develop the budget. AI helps structure the case for support and produces draft passages from approved material. Staff check all factual claims and make the final submission.",
+  "evidence": [
+    "A checked budget, source register and approval record could support this declaration. None is attached."
+  ],
+  "created_at": "2026-08-01T00:00:00Z",
+  "detail": {
+    "process": [
+      {
+        "name": "Define the project",
+        "actor": "human",
+        "description": "Staff agree the intended outcomes, activities and costs."
+      },
+      {
+        "name": "Review funder criteria",
+        "actor": "collaboration",
+        "description": "AI summarises published guidance; staff check the original eligibility rules."
+      },
+      {
+        "name": "Draft the application",
+        "actor": "collaboration",
+        "description": "AI proposes text; staff revise and add local knowledge."
+      },
+      {
+        "name": "Verify claims and budget",
+        "actor": "human",
+        "description": "Check statistics, commitments and costs against source material."
+      },
+      {
+        "name": "Approve and submit",
+        "actor": "human",
+        "description": "An authorised person signs off the exact application."
+      }
+    ],
+    "consequential": "no",
+    "affected": "The immediate work is drafting; inaccuracies could nevertheless affect the organisation and the communities it hopes to support.",
+    "authority": "The project lead owns the content; the finance lead approves the budget; the authorised signatory approves submission.",
+    "tools": "An approved generative writing assistant, using non-sensitive project material. Model/version not recorded in this illustrative account.",
+    "safeguards": [
+      {
+        "id": "claims",
+        "claim": "Every submitted factual claim and budget figure is checked against an identified source.",
+        "review_days": null
+      },
+      {
+        "id": "approval",
+        "claim": "An authorised person approves the final version before submission.",
+        "review_days": null
+      }
+    ],
+    "related": [],
+    "disclosure": null
+  }
+}

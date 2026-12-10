@@ -1,0 +1,17 @@
+import type {Declaration} from "../lib/declaration";
+import {exampleAsOf,type ExampleTimeline,type ExampleCheck} from "../lib/process-examples";
+import {claimState,type EvidenceEntry} from "../lib/living-record";
+import {evaluateReport,statusLabels,commitmentState,type CheckReport,type Commitment} from "../lib/commitments";
+const date=(s:string)=>new Date(s).toISOString().slice(0,10);
+export function ExampleEvidence({record,story,timeline,check}:{record:Declaration;story:string;timeline:ExampleTimeline[];check?:ExampleCheck}){
+ const claims=record.detail?.safeguards??[];
+ const entries:EvidenceEntry[]=timeline.map((e,i)=>({id:"example-"+i,publication_id:"fictional",publication_version:1,target_fingerprint:"fictional",submitted_by:"record_owner",claim_id:e.claim_id,kind:"document",finding:e.finding,summary:e.summary,source:"Fictional example",observed_at:e.date,created_at:e.date,limitations:e.limitations}));
+ const reports:CheckReport[]=check?.reports.map(([d,total,matched,unknown],i)=>({report_id:"example-"+i,window_start:new Date(Date.parse(d)-86400000).toISOString(),window_end:new Date(d).toISOString(),total,matched,unknown}))??[];
+ const latest=reports.at(-1)??null;
+ const state=check?commitmentState({created_at:record.created_at,interval_hours:check.interval,latest,disabled_at:null} as Commitment,Date.parse(exampleAsOf)):null;
+ return <section className="stack-lg" style={{maxWidth:760,width:"100%",margin:"0 auto",minWidth:0}}><h2>Living evidence — illustrated</h2><p>{story}</p><p>Fictional observations as at 10 December 2026. These are teaching examples, not published evidence or live monitoring results.</p>
+ {claims.length>0&&<section className="stack"><h3>Safeguard review</h3>{claims.map(c=>{const s=claimState(c,entries,Date.parse(exampleAsOf),record.created_at);return <article key={c.id} className="stack" style={{border:"1px solid var(--line)",padding:14,minWidth:0}}><strong>{c.claim}</strong><p>{s.stale?(s.count===0?"No dated evidence — first review overdue":"Evidence review overdue"):s.latest?"Latest observation: "+date(s.latest):"No dated evidence"}{s.contradiction?" · Contradictory evidence on record":""}</p>{s.due_at&&<p>Review due: {date(s.due_at)}</p>}</article>})}</section>}
+ <h3>Evidence timeline</h3>{entries.length?entries.map(e=><article className="stack" key={e.id} style={{borderLeft:"3px solid var(--line)",padding:12,minWidth:0}}><strong>{date(e.observed_at)} · {e.finding==="supports"?"Supporting evidence":e.finding==="contradicts"?"Potential contradiction":"Inconclusive evidence"}</strong><p>{claims.find(c=>c.id===e.claim_id)?.claim}</p><p>{e.summary}</p><p>Limitation: {e.limitations}</p></article>):<p>No dated evidence is supplied in this example. This does not prove the safeguards were absent or followed.</p>}
+ {check&&state&&<section className="stack"><h3>Observable commitment</h3><p>{check.label} · every {check.interval} hours</p><strong>{statusLabels[state.status]}</strong><p>Reported aggregate counts, not independent verification. Earlier exceptions remain visible when new reports arrive.</p>{reports.map(r=>{const e=evaluateReport(r);return <article className="stack" key={r.report_id} style={{border:"1px solid var(--line)",padding:12}}><strong>{date(r.window_end)} · {statusLabels[e.status]}</strong><p>{r.total} cases reported · {r.matched} matched · {e.exceptions} exceptions · {r.unknown} unknown</p></article>})}<p>Next report due: {date(state.due_at)}. A missing report is not proof of a failed safeguard.</p></section>}
+ </section>;
+}

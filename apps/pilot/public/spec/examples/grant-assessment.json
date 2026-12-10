@@ -1,0 +1,72 @@
+{
+  "format": "crux-declaration/0.2",
+  "disclosure_level": "public",
+  "subject": {
+    "id": "example-grant-assessment",
+    "title": "Assessing grant applications",
+    "kind": "process",
+    "url": "",
+    "version": "illustrative",
+    "sha256": ""
+  },
+  "creator": "Fictional example",
+  "production": "collaboration",
+  "scope": "A funding round's eligibility screening, assessment, moderation and decision process.",
+  "explanation": "AI extracts information and suggests criterion-level summaries. Assessors verify the source application, make their own judgements and record reasons. The panel retains final authority; AI is not permitted to reject or award a grant.",
+  "evidence": [
+    "An approved assessment procedure could support the intended safeguards; decision and moderation logs could show what actually occurred."
+  ],
+  "created_at": "2026-08-01T00:00:00Z",
+  "detail": {
+    "process": [
+      {
+        "name": "Receive applications",
+        "actor": "human",
+        "description": "Staff accept submissions and explain the assessment process."
+      },
+      {
+        "name": "Extract relevant information",
+        "actor": "ai",
+        "description": "AI produces structured summaries against published criteria."
+      },
+      {
+        "name": "Assess eligibility and merits",
+        "actor": "collaboration",
+        "description": "Assessors check source material, correct summaries and apply criteria independently."
+      },
+      {
+        "name": "Moderate and decide",
+        "actor": "human",
+        "description": "Panel considers assessments, conflicts and disagreements; signs off outcomes."
+      },
+      {
+        "name": "Communicate and review",
+        "actor": "human",
+        "description": "Staff give reasons and handle review requests."
+      }
+    ],
+    "consequential": "yes",
+    "affected": "Applicant organisations, their staff and the communities who may receive or lose funding.",
+    "authority": "Named assessors recommend decisions; a funding panel approves awards and refusals. Applicants can request a review through the funder's normal procedure.",
+    "tools": "An approved language model for extraction and summarisation; its identity and version should be recorded per round. No autonomous decision tool.",
+    "safeguards": [
+      {
+        "id": "human-review",
+        "claim": "Every completed funding decision has a recorded human approval before notification.",
+        "review_days": 30
+      },
+      {
+        "id": "source-check",
+        "claim": "Assessors check AI-generated summaries against the original application.",
+        "review_days": 30
+      },
+      {
+        "id": "bias-review",
+        "claim": "A sample of outcomes is reviewed for uneven treatment across applicant groups.",
+        "review_days": 90
+      }
+    ],
+    "related": [],
+    "disclosure": null
+  }
+}

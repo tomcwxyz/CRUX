@@ -23,7 +23,7 @@ try{
   for(const width of [320,360,390,768]){
    const context=await browser.newContext({viewport:{width,height:850}}),page=await context.newPage();
    page.on("pageerror",error=>errors.push(error.message));
-   for(const path of ["/","/declare?template=crux","/gallery","/gallery/collaborative-software","/spec","/integrate","/read","/records/published","/moderate"]){
+   for(const path of ["/","/declare?template=crux","/gallery","/gallery/collaborative-software","/gallery/grant-writing","/gallery/grant-assessment","/gallery/needs-assessment","/gallery/human-community-panel","/gallery/service-triage","/gallery/evaluation-reporting","/spec","/integrate","/read","/records/published","/moderate"]){
     await page.goto(base+path);await page.locator("main h1").first().waitFor({state:"visible"});
     await page.evaluate(()=>document.fonts.ready);
     await assertNoOverflow(page,path+" at "+width);

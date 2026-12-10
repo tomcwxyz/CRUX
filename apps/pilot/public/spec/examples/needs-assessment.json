@@ -1,0 +1,72 @@
+{
+  "format": "crux-declaration/0.2",
+  "disclosure_level": "public",
+  "subject": {
+    "id": "example-needs-assessment",
+    "title": "Community needs assessment",
+    "kind": "process",
+    "url": "",
+    "version": "illustrative",
+    "sha256": ""
+  },
+  "creator": "Fictional example",
+  "production": "ai_assisted",
+  "scope": "Synthesis of public statistics, anonymised consultation themes and community feedback to inform local priorities. Not individual eligibility decisions.",
+  "explanation": "Researchers lead the assessment. AI suggests themes and helps organise anonymised notes, but practitioners validate the themes against source material and consult residents before agreeing priorities. AI-generated summaries are not treated as new evidence.",
+  "evidence": [
+    "A redaction checklist, coding framework and community validation notes could support this account."
+  ],
+  "created_at": "2026-08-01T00:00:00Z",
+  "detail": {
+    "process": [
+      {
+        "name": "Frame questions",
+        "actor": "human",
+        "description": "Agree what needs to be understood with residents and practitioners."
+      },
+      {
+        "name": "Gather evidence",
+        "actor": "human",
+        "description": "Collect statistics and anonymised consultation material; note coverage gaps."
+      },
+      {
+        "name": "Identify themes",
+        "actor": "collaboration",
+        "description": "AI suggests categories; researchers review context and minority views."
+      },
+      {
+        "name": "Validate with communities",
+        "actor": "human",
+        "description": "Discuss interpretations with residents, including people missing from the initial sample."
+      },
+      {
+        "name": "Agree and publish priorities",
+        "actor": "human",
+        "description": "Commissioners consider limitations and publish the basis for priorities."
+      }
+    ],
+    "consequential": "yes",
+    "affected": "Residents, especially underrepresented groups, and services whose resources may be redirected by the findings.",
+    "authority": "The research team owns the analysis; community representatives challenge interpretations; the commissioning group decides priorities and publishes reasons.",
+    "tools": "Approved text-analysis assistant and spreadsheet software. No raw personal interview records sent to the assistant.",
+    "safeguards": [
+      {
+        "id": "anonymisation",
+        "claim": "Personal consultation records are excluded from AI inputs.",
+        "review_days": 30
+      },
+      {
+        "id": "validation",
+        "claim": "Community representatives review draft priorities before they are adopted.",
+        "review_days": 60
+      },
+      {
+        "id": "coverage",
+        "claim": "The assessment documents gaps in participation and evidence.",
+        "review_days": 60
+      }
+    ],
+    "related": [],
+    "disclosure": null
+  }
+}
