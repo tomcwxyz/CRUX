@@ -4,11 +4,10 @@ import HomePage from "../app/page";
 import { SimpleAIUseWorkbench } from "../components/simple-ai-use-workbench";
 
 describe("one AI-use journey", () => {
-  it("starts both homepage routes inside the same workbench", () => {
+  it("offers both the detailed AI-use workbench and whole-application review", () => {
     const html = renderToStaticMarkup(<HomePage />);
     expect(html).toContain('href="/author"');
-    expect(html).toContain('href="/author#connect"');
-    expect(html).not.toContain('href="/discover"');
+    expect(html).toContain('href="/discover"');
   });
 
   it("lets a person describe, connect or open an existing use from one screen", () => {

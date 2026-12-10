@@ -325,8 +325,8 @@ try{
   await page.getByLabel("Creator or organisation",{exact:true}).fill("Synthetic creator");
   await page.getByLabel("Development account",{exact:true}).fill("Development provenance not established.");
   await page.getByLabel("Feature name",{exact:true}).fill("Map rendering");
-  await page.getByLabel("How it operates",{exact:true}).selectOption("conventional");
-  await page.getByLabel("What happens and what is unknown",{exact:true}).fill("Conventional geometry rendering; no model call established.");
+  await page.locator("#application-feature-type-0").selectOption("conventional");
+  await page.locator("#application-feature-notes-0").fill("Conventional geometry rendering; no model call established.");
   await page.getByRole("button",{name:"Prepare application declaration"}).click();
   await visible(page.locator("#declaration-title"));
   assert.equal(await page.locator("#declaration-title").inputValue(),"private-workflow");
