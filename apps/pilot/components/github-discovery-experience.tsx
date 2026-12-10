@@ -180,7 +180,7 @@ export function GithubDiscoveryExperience({ onReviewConfirmedUse, onBeforeGithub
           </div>
           <button className="btn ghost" type="button" onClick={() => { setReport(null); setScan(null); }}>Scan another repository</button>
         </div>
-        <ApplicationDiscoveryPanel key={report.source.label} report={report} scan={scan}/>
+        <ApplicationDiscoveryPanel key={report.source.label} report={report} scan={scan??null}/>
         <DiscoveryOnboarding
           key={report.source.label}
           reportData={report}
