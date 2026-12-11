@@ -1,3 +1,13 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "CRUX | Open AI production declarations and provenance",
+  description: "Declare human-made, AI-assisted or AI-generated work, share an open CRUX mark, and build a transparent record of evidence, processes and safeguards.",
+  alternates: { canonical: "https://crux.good-ship.co.uk/" },
+  openGraph: { type: "website", url: "https://crux.good-ship.co.uk/", siteName: "CRUX", locale: "en_GB", title: "CRUX | Open AI production declarations and provenance", description: "Declare human-made, AI-assisted or AI-generated work, share an open CRUX mark, and build a transparent record of evidence, processes and safeguards." },
+  twitter: { card: "summary", title: "CRUX | Open AI production declarations and provenance", description: "Declare human-made, AI-assisted or AI-generated work, share an open CRUX mark, and build a transparent record of evidence, processes and safeguards." }
+};
+
 import Link from "next/link";
 import {CruxOwnMark} from "../components/crux-own-mark";
 import {labels,markSvg,type Production} from "../lib/declaration";
